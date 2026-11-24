@@ -1,0 +1,95 @@
+* { 
+	box-sizing: border-box; margin: 0; padding: 0; 
+	font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+}
+
+:root {
+	font-size: 2dvh;
+
+	--wa-border-radius-scale: 0;
+
+	/* --red: #E99B9B;
+	--yellow: #E9D68F;
+	--green: #9BCBAA;
+	--blue: #9DBCE3;
+
+	--gray-90: #F0EDE9;
+	--gray-80: #E3DED7;
+	--gray-70: #D4CEC5;
+	--gray-60: #C5BDB2;
+	--gray-50: #B5AA9D;
+	--gray-40: #9D9184;
+	--gray-30: #827568;
+	--gray-20: #685D53; */
+}
+
+body { background: var(--wa-color-gray-90); }
+
+aside#frets { 
+	padding: 0.5rem; height: 100dvh; right: 50%; top: 0; position: fixed;
+	display: flex;
+
+	& .string,
+	& #dots {
+		display: grid; grid-template-rows: repeat(13, 1fr);
+	}
+
+	& .dot {
+		color: var(--wa-color-gray-70); text-align: center; writing-mode: sideways-rl;
+	}
+
+	& .fret { 
+		text-align: center; font-weight: bold; writing-mode: sideways-rl;
+		width: min(10dvw, 2.2em); height: calc((100dvh - 1rem) / 13); line-height: min(10dvw, 2.2em);
+		background: #fff;
+		display: grid; 
+
+		&.zero        { border-bottom: 4px solid var(--wa-color-gray-40); }
+		&:not(:empty) { background: var(--wa-color-gray-80); color: var(--wa-color-gray-20); }
+	}
+}
+
+main {
+	padding: 0.5rem 0.5rem 0.5rem calc(50% + 0.5rem);
+	min-height: 100dvh; 
+
+	display: inline-flex; flex-direction: column; gap: 1em;
+
+	#chords {
+		display: inline-flex; flex-direction: column; gap: 1.5em;
+		& .chord {
+			display: inline-grid; grid-template-columns: auto auto; gap: 0.1em;
+
+			& .diagram {
+				display: inline-grid;
+
+				& .string {
+					display: flex; flex-direction: row-reverse;
+
+					& .fret { 
+						background: #fff;
+						width: 1.25em; height: 1em; 
+
+						&.zero { border-left: 2px solid var(--wa-color-gray-40); }
+
+						/* &.scale { background: var(--wa-color-gray-80); } */
+
+						&.down {
+							background: var(--wa-color-gray-40);
+							/* border: 1px solid #fff; */
+						}
+					}
+				}
+			}
+
+			& .name {
+				writing-mode: sideways-rl;
+			}
+		}
+	}
+
+	/* &:has(.note:not(:empty)) { background: var(--wa-color-red-90); } */
+	/* &:has(.note:not(:empty)) { background: var(--wa-color-yellow-90); } */
+	/* &:has(.note:not(:empty)) { background: var(--wa-color-green-90); } */
+	/* &:has(.note:not(:empty)) { background: var(--wa-color-cyan-90); } */
+}

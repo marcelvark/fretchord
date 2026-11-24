@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+	<html lang="en" class="wa-theme-default wa-palette-default wa-brand-gray">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		
+		<!-- favicon -->
+		<link rel="icon" href="data:,">
+
+		<title>Ukulele</title>
+
+		<!-- Web Awesome -->
+		<link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.10.0/styles/themes/default.css">
+		<script type="module" src="https://ka-f.webawesome.com/webawesome@3.10.0/webawesome.loader.js"></script>
+		<link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.10.0/styles/native.css">
+		<link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.10.0/styles/themes/awesome.css">
+
+		<!-- Google font -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+		<!-- my own stuff -->
+		<link rel="stylesheet" href="./styles.css">
+
+		<script type="module" src="./main.js"></script>
+	</head>
+	
+	<body x-data="data">
+
+		<main>
+			<wa-button id="scale" size="m" appearance="accent" variant="neutral">
+				<!-- <wa-icon name="gear"></wa-icon> -->
+				<span x-text="settings.key"></span>
+				<span x-text="settings.scale"></span>
+			</wa-button>
+
+			<div id="chords">
+				<template x-for="chord in primaryChords" :key="chord.name">
+					<section class="chord">
+						<div class="diagram">
+							<template x-for="(string, stringIndex) in settings.tuning" :key="stringIndex">
+								<div class="string">
+									<template x-for="fret in 6" :key="fret">
+										<span
+											class="fret"
+											:class="{
+												zero: fret === 1,
+												down: chord.shape?.[stringIndex] === fret - 1,
+												scale: isInScale(stringIndex, fret - 1)
+											}"
+										></span>
+									</template>
+								</div>
+							</template>
+						</div>
+						<div class="name" x-text="chord.name"></div>
+					</section>
+				</template>
+			</div>
+		</main>
+
+		<aside id="frets">
+			<div id="dots">
+				<template x-for="fret in 13":key="fret">
+					<span class="dot" x-text="settings.dots.includes(fret - 1) ?'&#9632;':''"></span>
+				</template>
+			</div>
+			<template x-for="(string, index) in notesPerString":key="index">
+				<div class="string">
+					<template x-for="fret in 13":key="fret">
+						<span 
+							class="fret" 
+							x-bind:class="fret == 1 ? 'fret zero' : 'fret'" 
+							x-text="string[fret - 1]">
+						</span>
+					</template>
+				</div>
+			</template>
+		</aside>
+
+	</body>
+</html>
