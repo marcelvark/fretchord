@@ -1,6 +1,9 @@
-import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/module.esm.js';
+import Alpine from 'alpinejs';
 import chordData from './chords.js';
 import scales from './scales.js';
+import '@awesome.me/webawesome/dist/styles/webawesome.css';
+import '@awesome.me/webawesome/dist/components/button/button.js';
+import '@fontsource-variable/space-grotesk';
 
 const noteIndices = {
 	'C':   0, 'B#':  0,
