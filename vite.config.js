@@ -6,8 +6,8 @@ export default defineConfig({
 		VitePWA({
 			registerType: 'autoUpdate',
 			manifest: {
-				name: 'Ukulele',
-				short_name: 'Ukulele',
+				name: 'Fretchord',
+				short_name: 'Fretchord',
 				description: 'Ukulele chords and frets',
 				theme_color: '#ffffff',
 				background_color: '#ffffff',

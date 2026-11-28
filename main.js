@@ -1,5 +1,8 @@
 import Alpine from 'alpinejs';
+import { icon } from '@fortawesome/fontawesome-svg-core';
+import { faGuitar } from '@fortawesome/free-solid-svg-icons';
 import chordData from './chords.js';
+import packageJson from './package.json';
 import scales from './scales.js';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/button/button.js';
@@ -41,6 +44,9 @@ window.uke = () => JSON.parse(JSON.stringify(
 ));
 
 Alpine.data('data', () => ({
+	appVersion: packageJson.version,
+	selectedChord: null,
+
 	/*
 		User- and app settings go here.
 	*/
@@ -71,6 +77,72 @@ Alpine.data('data', () => ({
 			tuning.length === this.settings.tuning.length &&
 			tuning.every((note, index) => note === this.settings.tuning[index])
 		));
+	},
+
+	get selectedChordIndex() {
+		return this.primaryChords.findIndex(chord => chord.name === this.selectedChord);
+	},
+
+	get selectedChordPitchClasses() {
+		const chord = this.primaryChords.find(chord => chord.name === this.selectedChord);
+
+		if (!chord) return [];
+
+		const rootIndex = this.noteIndex(chord.root);
+		return this.chordIntervals[chord.type].map(interval =>
+			(rootIndex + interval) % 12
+		);
+	},
+
+	isInSelectedChord(stringIndex, fret) {
+		const pitchClass = this.noteIndex(this.getNoteAt(stringIndex, fret));
+		return this.selectedChordPitchClasses.includes(pitchClass);
+	},
+
+	getFretNoteClasses(stringIndex, fret) {
+		const inScale = this.isInScale(stringIndex, fret);
+
+		return {
+			'in-scale': inScale,
+			'out-of-scale': !inScale,
+			'in-chord': this.isInSelectedChord(stringIndex, fret)
+		};
+	},
+
+	handleChordKeydown(event, chordName) {
+		const chords = this.primaryChords;
+		const currentIndex = chords.findIndex(chord => chord.name === chordName);
+		let nextIndex;
+
+		switch (event.key) {
+			case ' ':
+			case 'Enter':
+				event.preventDefault();
+				this.selectedChord = chordName;
+				return;
+			case 'ArrowDown':
+			case 'ArrowRight':
+				nextIndex = (currentIndex + 1) % chords.length;
+				break;
+			case 'ArrowUp':
+			case 'ArrowLeft':
+				nextIndex = (currentIndex - 1 + chords.length) % chords.length;
+				break;
+			case 'Home':
+				nextIndex = 0;
+				break;
+			case 'End':
+				nextIndex = chords.length - 1;
+				break;
+			default:
+				return;
+		}
+
+		event.preventDefault();
+		this.selectedChord = chords[nextIndex].name;
+		event.currentTarget.parentElement
+			.querySelectorAll('[role="radio"]')[nextIndex]
+			.focus();
 	},
 
 	/*
@@ -111,8 +183,7 @@ Alpine.data('data', () => ({
 	},
 
 	/*
-		Names for notes in the scale and key per string.
-		(used for the fretboard rendering)
+		Labels are shown for scale notes; chromatic frets remain blank.
 	*/
 	get notesPerString() {
 		return this.settings.tuning.map(openNote => {
@@ -123,9 +194,7 @@ Alpine.data('data', () => ({
 				const index = (first + fret) % 12;
 				const scaleIndex = this.scaleIndices.indexOf(index);
 
-				names.push(
-					scaleIndex !== -1 ? this.scaleNotes[scaleIndex] : ''
-				);
+				names.push(scaleIndex !== -1 ? this.scaleNotes[scaleIndex] : '');
 			}
 
 			return names;

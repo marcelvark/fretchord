@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-	<html lang="en" class="wa-theme-default wa-palette-default wa-brand-gray">
+	<html lang="en" class="wa-theme-default wa-palette-default wa-brand-yellow">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<meta name="theme-color" content="#ffffff">
 		
 		<!-- favicon -->
-		<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+		<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 
 		<title>Fretchord</title>
 
@@ -19,15 +19,27 @@
 	<body x-data="data">
 
 		<main>
-			<wa-button id="scaleKeyButton" data-drawer="open scaleKeyDrawer" size="m">
-				<!-- <wa-icon name="gear"></wa-icon> -->
+			<wa-button 
+				id="scaleKeyButton" 
+				data-drawer="open scaleKeyDrawer" 
+				size="m" 
+				variant="brand"
+			>
 				<span x-text="scaleKey"></span>
 				<span x-text="settings.scale"></span>
 			</wa-button>
 
-			<div id="chords">
-				<template x-for="chord in primaryChords" :key="chord.name">
-					<section class="chord">
+			<div id="chords" role="radiogroup" aria-label="Chords in the selected scale">
+				<template x-for="(chord, index) in primaryChords" :key="chord.name">
+					<section
+						class="chord"
+						role="radio"
+						:aria-checked="selectedChord === chord.name"
+						:tabindex="selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
+						:class="{ selected: selectedChord === chord.name }"
+						@click="selectedChord = chord.name"
+						@keydown="handleChordKeydown($event, chord.name)"
+					>
 						<div class="diagram">
 							<template x-for="(string, stringIndex) in settings.tuning" :key="stringIndex">
 								<div class="string">
@@ -36,10 +48,13 @@
 											class="fret"
 											:class="{
 												zero: fret === 1,
-												down: chord.shape?.[stringIndex] === fret - 1,
 												scale: isInScale(stringIndex, fret - 1)
 											}"
-										></span>
+										>
+											<template x-if="chord.shape?.[stringIndex] === fret - 1">
+												<span class="down" aria-hidden="true"></span>
+											</template>
+										</span>
 									</template>
 								</div>
 							</template>
@@ -50,7 +65,7 @@
 			</div>
 		</main>
 
-		<aside id="frets">
+		<aside id="frets" @click="selectedChord = null">
 			<div id="dots">
 				<template x-for="fret in 13" :key="fret">
 					<span class="dot" x-text="settings.dots.includes(fret - 1) ?'&#9679;':''"></span>
@@ -59,24 +74,26 @@
 			<template x-for="(string, index) in notesPerString" :key="index">
 				<div class="string">
 					<template x-for="fret in 13" :key="fret">
-						<span 
-							class="fret" 
-							x-bind:class="fret == 1 ? 'fret zero' : 'fret'" 
-							x-text="string[fret - 1]">
+						<span class="fret" :class="{ zero: fret === 1 }">
+							<span
+								class="note"
+								:class="getFretNoteClasses(index, fret - 1)"
+								x-text="string[fret - 1]"
+							></span>
 						</span>
 					</template>
 				</div>
 			</template>
 		</aside>
 
-		<wa-drawer id="scaleKeyDrawer" label="Fretchord" placement="top">
+		<wa-drawer id="scaleKeyDrawer" label="Settings" placement="top">
 			<section id="scaleSettings" aria-label="Scale, key, and tuning">
 				<wa-select
 					id="scaleSelect"
 					label="Scale"
 					:value="settings.scale"
 					@change="settings.scale = $event.currentTarget.value"
-					appearance="filled-outlined"
+					appearance="filled"
 				>
 					<template x-for="scale in availableScales" :key="scale">
 						<wa-option :value="scale" x-text="scale"></wa-option>
@@ -88,7 +105,7 @@
 					label="Key"
 					:value="scaleKey"
 					@change="settings.key = $event.currentTarget.value"
-					appearance="filled-outlined"
+					appearance="filled"
 				>
 					<template x-for="key in availableKeys" :key="key">
 						<wa-option :value="key" x-text="key"></wa-option>
@@ -100,13 +117,26 @@
 					label="Tuning"
 					:value="tuningIndex"
 					@change="settings.tuning = [...tunings[Number($event.currentTarget.value)]]"
-					appearance="filled-outlined"
+					appearance="filled"
 				>
 					<template x-for="(tuning, index) in tunings" :key="index">
 						<wa-option :value="String(index)" x-text="tuning.join(' - ')"></wa-option>
 					</template>
 				</wa-select>
+				<wa-button
+					id="closeSettingsButton"
+					size="m"
+					variant="brand"
+					aria-label="Close settings"
+					data-drawer="close"
+				>
+					Play
+				</wa-button>
 			</section>
+			<div slot="footer" id="drawerFooter">
+				<img src="/favicon.svg?v=3" alt="">
+				<span>Fretchord v<span x-text="appVersion"></span></span>
+			</div>
 		</wa-drawer>
 
 	</body>
