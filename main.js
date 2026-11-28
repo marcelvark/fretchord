@@ -66,6 +66,13 @@ Alpine.data('data', () => ({
 		return Object.keys(this.scales[this.settings.scale]);
 	},
 
+	get tuningIndex() {
+		return String(this.tunings.findIndex(tuning =>
+			tuning.length === this.settings.tuning.length &&
+			tuning.every((note, index) => note === this.settings.tuning[index])
+		));
+	},
+
 	/*
 		The scale's key, using its preferred notation.
 		(i.e. Bb Major instead of A# Major)

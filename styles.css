@@ -6,7 +6,7 @@
 :root {
 	font-size: 2dvh;
 
-	--wa-border-radius-scale: 0;
+	/* --wa-border-radius-scale: 0; */
 
 	/* --red: #E99B9B;
 	--yellow: #E9D68F;
@@ -23,6 +23,11 @@
 	--gray-20: #685D53; */
 }
 
+html, body {
+	height: 100%;
+	overflow: hidden;
+}
+
 body { background: var(--wa-color-gray-90); }
 
 #scaleKeyDrawer { --size: 100dvh; }
@@ -31,6 +36,11 @@ body { background: var(--wa-color-gray-90); }
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 	gap: 1rem;
+}
+
+#scaleSettings wa-option {
+	min-height: 48px;
+	font-size: max(1rem, 16px);
 }
 
 aside#frets { 
@@ -58,10 +68,19 @@ aside#frets {
 }
 
 main {
-	padding: 0.5rem 0.5rem 0.5rem calc(50% + 0.5rem);
-	min-height: 100dvh; 
+	position: fixed;
+	top: 0;
+	left: 50%;
+	width: max-content;
+	max-width: 50%;
+	padding: 0.5rem;
+	height: 100dvh;
+	overflow-y: auto;
+	overscroll-behavior-y: contain;
+	/* RTL moves the scrollbar left; child content is reset below. */
+	direction: rtl;
 
-	display: inline-flex; flex-direction: column; gap: 1em;
+	display: flex; flex-direction: column; gap: 1em;
 
 	#chords {
 		display: inline-flex; flex-direction: column; gap: 1.5em;
@@ -101,3 +120,5 @@ main {
 	/* &:has(.note:not(:empty)) { background: var(--wa-color-green-90); } */
 	/* &:has(.note:not(:empty)) { background: var(--wa-color-cyan-90); } */
 }
+
+main > * { direction: ltr; }

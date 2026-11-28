@@ -19,7 +19,7 @@
 	<body x-data="data">
 
 		<main>
-			<wa-button id="scaleKeyButton" data-drawer="open scaleKeyDrawer" size="m" appearance="accent" variant="neutral">
+			<wa-button id="scaleKeyButton" data-drawer="open scaleKeyDrawer" size="m">
 				<!-- <wa-icon name="gear"></wa-icon> -->
 				<span x-text="scaleKey"></span>
 				<span x-text="settings.scale"></span>
@@ -53,7 +53,7 @@
 		<aside id="frets">
 			<div id="dots">
 				<template x-for="fret in 13" :key="fret">
-					<span class="dot" x-text="settings.dots.includes(fret - 1) ?'&#9632;':''"></span>
+					<span class="dot" x-text="settings.dots.includes(fret - 1) ?'&#9679;':''"></span>
 				</template>
 			</div>
 			<template x-for="(string, index) in notesPerString" :key="index">
@@ -69,14 +69,14 @@
 			</template>
 		</aside>
 
-		<wa-drawer id="scaleKeyDrawer" label="Settings" placement="top">
-			<section id="scaleSettings" aria-label="Scale and key">
+		<wa-drawer id="scaleKeyDrawer" label="Fretchord" placement="top">
+			<section id="scaleSettings" aria-label="Scale, key, and tuning">
 				<wa-select
 					id="scaleSelect"
 					label="Scale"
 					:value="settings.scale"
 					@change="settings.scale = $event.currentTarget.value"
-					appearance="filled"
+					appearance="filled-outlined"
 				>
 					<template x-for="scale in availableScales" :key="scale">
 						<wa-option :value="scale" x-text="scale"></wa-option>
@@ -88,10 +88,22 @@
 					label="Key"
 					:value="scaleKey"
 					@change="settings.key = $event.currentTarget.value"
-					appearance="filled"
+					appearance="filled-outlined"
 				>
 					<template x-for="key in availableKeys" :key="key">
 						<wa-option :value="key" x-text="key"></wa-option>
+					</template>
+				</wa-select>
+
+				<wa-select
+					id="tuningSelect"
+					label="Tuning"
+					:value="tuningIndex"
+					@change="settings.tuning = [...tunings[Number($event.currentTarget.value)]]"
+					appearance="filled-outlined"
+				>
+					<template x-for="(tuning, index) in tunings" :key="index">
+						<wa-option :value="String(index)" x-text="tuning.join(' - ')"></wa-option>
 					</template>
 				</wa-select>
 			</section>
