@@ -3,6 +3,8 @@ import chordData from './chords.js';
 import scales from './scales.js';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/button/button.js';
+import '@awesome.me/webawesome/dist/components/drawer/drawer.js';
+import '@awesome.me/webawesome/dist/components/select/select.js';
 import '@fontsource-variable/space-grotesk';
 
 const noteIndices = {
@@ -54,6 +56,14 @@ Alpine.data('data', () => ({
 		tuning: ['G','C','E','A'],
 		// tuning: ['D','G','B','E'],
 		dots: [5, 7, 10],
+	},
+
+	get availableScales() {
+		return Object.keys(this.scales);
+	},
+
+	get availableKeys() {
+		return Object.keys(this.scales[this.settings.scale]);
 	},
 
 	/*

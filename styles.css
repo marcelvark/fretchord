@@ -25,6 +25,14 @@
 
 body { background: var(--wa-color-gray-90); }
 
+#scaleKeyDrawer { --size: 100dvh; }
+
+#scaleSettings {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: 1rem;
+}
+
 aside#frets { 
 	padding: 0.5rem; height: 100dvh; right: 50%; top: 0; position: fixed;
 	display: flex;
