@@ -2,12 +2,38 @@ import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/module.esm.
 import chordData from './chords.js';
 import scales from './scales.js';
 
-/*
-	Use uke()... to access the Alpine data in the browser console.
-*/
-function uke() {
-	return Alpine.$data(document.querySelector('[x-data]'))
+const noteIndices = {
+	'C':   0, 'B#':  0,
+	'C#':  1, 'Db':  1,
+	'D':   2,
+	'D#':  3, 'Eb':  3,
+	'E':   4, 'Fb':  4,
+	'E#':  5, 'F':   5,
+	'F#':  6, 'Gb':  6,
+	'G':   7,
+	'G#':  8, 'Ab':  8,
+	'A':   9,
+	'A#': 10, 'Bb': 10,
+	'B':  11, 'Cb': 11,
+};
+
+const missingScaleNotes = [...new Set(
+	Object.values(scales).flatMap(scale =>
+		Object.entries(scale).flatMap(([root, notes]) => [root, ...notes])
+	).filter(note => !Object.hasOwn(noteIndices, note))
+)];
+
+if (missingScaleNotes.length) {
+	throw new Error(`Missing pitch-class indices for scale notes: ${missingScaleNotes.join(', ')}`);
 }
+
+/*
+	Use uke() to inspect a plain snapshot of the Alpine data in the console.
+	Methods are omitted by JSON serialization.
+*/
+window.uke = () => JSON.parse(JSON.stringify(
+	Alpine.$data(document.querySelector('[x-data]'))
+));
 
 Alpine.data('data', () => ({
 	/*
@@ -61,11 +87,7 @@ Alpine.data('data', () => ({
 		The index of the given note in the current scale and key.
 	*/
 	noteIndex(note) {
-		if (this.names.sharp.includes(note))
-			return this.names.sharp.indexOf(note);
-
-		if (this.names.flat.includes(note))
-			return this.names.flat.indexOf(note);
+		return noteIndices[note];
 	},
 
 	/*
@@ -152,32 +174,16 @@ Alpine.data('data', () => ({
 	},
 
 	/*
-		Returns a chord shape for the given root, type and tuning.
-		Uses existing shapes and supports semitone transposition.
+		Returns the first voicing for the given chord and tuning.
 	*/
 	getChordShape(root, type) {
 		const tuningOffset = this.settings.tuning[0] === 'D' ? 5 : 0;
 
-		const shapeRoot = this.names.preferred[
+		const chordRoot = this.names.preferred[
 			(this.noteIndex(root) + tuningOffset) % 12
 		];
 
-		const shapeRef = this.chords[type]?.[shapeRoot]?.[0];
-		if (!shapeRef) return null;
-
-		const match = shapeRef.match(/^(.+?)(?:([+-])(\d+))?$/);
-		if (!match) return null;
-
-		const [, baseChord, direction, amount] = match;
-
-		const shape = this.chordShapes[baseChord];
-		if (!shape) return null;
-
-		const offset = direction
-			? Number(amount) * (direction === '+' ? 1 : -1)
-			: 0;
-
-		return shape.map(fret => fret < 0 ? -1 : fret + offset);
+		return this.chords[chordRoot + type]?.[0] ?? null;
 	},
 
 	/*
@@ -217,7 +223,7 @@ Alpine.data('data', () => ({
 
 	/*
 		Supported ukulele tunings.
-		(only shifted standard tuning is allowed)
+		(only shifted standard tuning intervals are allowed)
 	*/
 	tunings: [['G','C','E','A'], ['D','G','B','E']],
 }));

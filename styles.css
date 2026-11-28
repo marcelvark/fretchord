@@ -68,7 +68,7 @@ main {
 
 					& .fret { 
 						background: #fff;
-						width: 1.25em; height: 1em; 
+						width: 1.15em; height: 0.95em; 
 
 						&.zero { border-left: 2px solid var(--wa-color-gray-40); }
 
