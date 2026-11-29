@@ -131,6 +131,10 @@ main {
 
 	display: flex; flex-direction: column; gap: 0.5em;
 
+	#scaleKeyButton {
+		min-width: 9em;
+	}
+
 	#chords {
 		display: inline-flex; flex-direction: column;
 		& .chord {
