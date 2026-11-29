@@ -1,0 +1,44 @@
+[project]
+site_name = "Fretchord"
+site_description = "Ukulele chords and frets"
+site_url = "https://marcelvark.github.io/fretchord/"
+repo_url = "https://github.com/marcelvark/fretchord"
+repo_name = "marcelvark/fretchord"
+extra_css = ["stylesheets/extra.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Usage" = "usage.md" },
+  { "Development" = "development.md" },
+  { "Chord diagrams" = "chord-diagrams.md" },
+]
+
+[project.theme]
+language = "en"
+logo = "images/favicon.svg"
+favicon = "images/favicon.svg"
+# Use system fonts, so pages load nothing from Google Fonts.
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"

@@ -1,2 +1,6 @@
 node_modules/
 dist/
+
+# Documentation site (Zensical)
+site/
+.cache/
