@@ -1,5 +1,7 @@
 # Fretchord
 
+![Fretchord banner: the logo next to a ukulele fretboard showing an F chord](docs/banner.svg)
+
 Ukulele chords and frets: pick a scale, key and tuning, and see which notes and chords
 belong to it. Fretchord is a web app that can be installed on your phone and used offline.
 
