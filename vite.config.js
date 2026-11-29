@@ -11,7 +11,7 @@ export default defineConfig({
 				description: 'Ukulele chords and frets',
 				theme_color: '#ffffff',
 				background_color: '#ffffff',
-				display: 'standalone',
+				display: 'fullscreen',
 				start_url: '/',
 				scope: '/',
 				icons: [

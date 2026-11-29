@@ -99,6 +99,12 @@ Alpine.data('data', () => ({
 		return this.selectedChordPitchClasses.includes(pitchClass);
 	},
 
+	toggleChord(chord) {
+		this.selectedChord = this.selectedChord === chord.name
+			? null
+			: chord.name;
+	},
+
 	getFretNoteClasses(stringIndex, fret) {
 		const inScale = this.isInScale(stringIndex, fret);
 

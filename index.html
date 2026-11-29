@@ -37,7 +37,7 @@
 						:aria-checked="selectedChord === chord.name"
 						:tabindex="selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
 						:class="{ selected: selectedChord === chord.name }"
-						@click="selectedChord = chord.name"
+						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
 						<div class="diagram">
@@ -65,7 +65,7 @@
 			</div>
 		</main>
 
-		<aside id="frets" @click="selectedChord = null">
+		<aside id="frets">
 			<div id="dots">
 				<template x-for="fret in 13" :key="fret">
 					<span class="dot" x-text="settings.dots.includes(fret - 1) ?'&#9679;':''"></span>
@@ -135,7 +135,7 @@
 			</section>
 			<div slot="footer" id="drawerFooter">
 				<img src="/favicon.svg?v=3" alt="">
-				<span>Fretchord v<span x-text="appVersion"></span></span>
+				<span>Fretchord <span x-text="appVersion"></span></span>
 			</div>
 		</wa-drawer>
 

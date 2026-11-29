@@ -97,13 +97,17 @@ aside#frets {
 			border-radius: 50%;
 		}
 
-		&.zero .in-scale { background: var(--wa-color-yellow-80); }
+		&.zero .in-scale { 
+			background: var(--wa-color-yellow-95);
+		}
 		& .in-chord {
 			background: var(--wa-color-yellow-50);
-			color: #fff;
+			color: var(--wa-color-yellow-95);
 			border-radius: 50%;
 		}
-		&.zero .in-chord { background: var(--wa-color-yellow-50); }
+		&.zero .in-chord {
+			background: var(--wa-color-yellow-50);
+		}
 	}
 }
 
@@ -113,7 +117,7 @@ main {
 	left: 50%;
 	width: max-content;
 	max-width: 50%;
-	padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+	padding: 0.5rem 0.5rem 1.5rem 0.75rem;
 	height: 100dvh;
 	overflow-y: auto;
 	overscroll-behavior-y: contain;
@@ -155,6 +159,10 @@ main {
 							height: 100%;
 							background: var(--wa-color-yellow-50);
 							border-radius: 50%;
+						}
+
+						&.zero .down {
+							background: var(--wa-color-yellow-95);
 						}
 					}
 				}
