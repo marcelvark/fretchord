@@ -2,9 +2,12 @@
 [data-md-color-scheme="default"] {
   --md-typeset-a-color: #b45f04;
   --md-accent-fg-color: #8a4803;
+  --md-accent-fg-color--transparent: #ffe49599;
 }
 
 [data-md-color-scheme="slate"] {
   --md-typeset-a-color: #fac22b;
   --md-accent-fg-color: #ffe495;
+  --md-accent-fg-color--transparent: #fac22b26;
+  --md-accent-bg-color: #3d2100;
 }

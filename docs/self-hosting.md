@@ -1,3 +1,7 @@
+---
+icon: lucide/server
+---
+
 # Self-hosting
 
 Fretchord has no backend: a build produces static files that any web server can serve.

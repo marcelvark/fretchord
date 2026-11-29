@@ -1,3 +1,7 @@
+---
+icon: lucide/music
+---
+
 # Usage
 
 ## Choose a scale, key and tuning

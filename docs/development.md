@@ -1,3 +1,7 @@
+---
+icon: lucide/code
+---
+
 # Development
 
 ## Run the app

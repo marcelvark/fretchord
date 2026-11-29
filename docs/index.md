@@ -1,3 +1,7 @@
+---
+icon: lucide/house
+---
+
 # ![Fretchord](banner.svg)
 
 Pick a scale, key and tuning, and see which notes and chords belong to it. Fretchord is a

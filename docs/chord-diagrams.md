@@ -1,3 +1,7 @@
+---
+icon: lucide/grid-3x3
+---
+
 # Chord diagrams
 
 Chords are drawn as text in `chords.js`. For example, C major:
