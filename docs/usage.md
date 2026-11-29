@@ -4,15 +4,29 @@ icon: lucide/music
 
 # Usage
 
+## Read the screen
+
+The app is made for a phone on its side. Turn the top of your phone to the left, so you can
+read the text. You then see the chord diagrams above the fretboard.
+
+- **Fretboard:** the open strings are on the left. The strings run from G at the bottom to A
+  at the top, or from D to E in the other tuning. The dots below it mark frets 5, 7 and 10.
+- **Notes:** a circle with a name is a note of the scale. Frets without a name are outside
+  the scale.
+- **Chord diagrams:** the open strings are the darker row at the top, and the G string is on
+  the left. A dot is a position to play; a light dot in the top row is an open string.
+- **Highlights:** dark circles on the fretboard show the selected chord, or the frets you
+  selected in the chord finder.
+
 ## Choose a scale, key and tuning
 
-Tap the button above the chord diagrams to open the settings, and **Play** to close them.
+Tap the button with the key and scale, such as **Bb Major**, to open the settings, and **Play** to close them.
 Settings are not saved, so reloading restores the defaults.
 
 | Scale | Chords shown |
 | --- | --- |
 | Major, Minor, Dorian, Mixolydian, Lydian, Phrygian | Diatonic: all notes belong to the scale |
-| Minor Pentatonic, Major Pentatonic, Blues | Suggestions that suit the scale |
+| Minor Pent., Major Pent. (pentatonic), Blues | Suggestions that suit the scale |
 
 ## Show a chord on the fretboard
 

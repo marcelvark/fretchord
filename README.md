@@ -3,6 +3,8 @@
 Ukulele chords and frets: pick a scale, key and tuning, and see which notes and chords
 belong to it. Fretchord is a web app that can be installed on your phone and used offline.
 
+**[Open Fretchord](https://marcel.website/)**
+
 ## Features
 
 - A fretboard from the open strings to fret 12, showing the notes of the selected scale.
@@ -19,6 +21,7 @@ Read the documentation at
 [marcelvark.github.io/fretchord](https://marcelvark.github.io/fretchord/):
 
 - [Usage](https://marcelvark.github.io/fretchord/usage/): scales, chords and the chord finder.
+- [Install](https://marcelvark.github.io/fretchord/install/): add the app to your phone or computer.
 - [Development](https://marcelvark.github.io/fretchord/development/): project structure,
   builds, app icons and this documentation.
 - [Chord diagrams](https://marcelvark.github.io/fretchord/chord-diagrams/): how chords are

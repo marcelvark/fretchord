@@ -7,6 +7,8 @@ icon: lucide/house
 Pick a scale, key and tuning, and see which notes and chords belong to it. Fretchord is a
 web app for ukulele that can be installed on your phone and used offline.
 
+[Open Fretchord](https://marcel.website/){ .md-button .md-button--primary }
+
 ## Features
 
 - A fretboard from the open strings to fret 12, showing the notes of the selected scale.
@@ -18,6 +20,7 @@ web app for ukulele that can be installed on your phone and used offline.
 ## Where to go next
 
 - [Usage](usage.md): how to play with scales, chords and the chord finder.
+- [Install](install.md): add the app to your phone or computer.
 - [Development](development.md): run and build the app yourself.
 - [Chord diagrams](chord-diagrams.md): how chords are written in the code.
 - [Self-hosting](self-hosting.md): host your own copy of the app.
