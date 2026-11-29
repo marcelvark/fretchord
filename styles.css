@@ -71,7 +71,7 @@ aside#frets {
 	}
 
 	& .dot {
-		color: var(--wa-color-yellow-70); text-align: center; writing-mode: sideways-rl;
+		color: var(--wa-color-yellow-50); text-align: center; writing-mode: sideways-rl;
 	}
 
 	& .fret { 
@@ -168,6 +168,7 @@ main {
 
 			& .name {
 				writing-mode: sideways-rl;
+				font-size: 1.8dvh;
 			}
 		}
 	}
