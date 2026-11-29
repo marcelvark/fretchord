@@ -7,6 +7,12 @@ icon: lucide/map
 These features are planned, but not available yet. The order says nothing about priority,
 and plans may change.
 
+## Local storage
+
+- **Remember settings:** keep the selected scale, key and tuning after a reload.
+- **Basis for other features:** pinned chords, preferred shapes and saved arrangements also
+  need to be stored on your device.
+
 ## Playback
 
 - **Play chords:** hear how a chord sounds.
