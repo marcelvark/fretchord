@@ -76,7 +76,7 @@ aside#frets {
 
 	& .fret { 
 		text-align: center; font-weight: bold; writing-mode: sideways-rl;
-		width: min(10dvw, 2.2em); height: calc((100dvh - 1rem) / 13); line-height: min(10dvw, 2.2em);
+		width: min(10dvw, 2.2em); height: calc((100dvh - 1rem) / 13);
 		background: var(--wa-color-yellow-95);
 		display: grid;
 		padding: 2px;
@@ -115,9 +115,7 @@ main {
 	position: fixed;
 	top: 0;
 	left: 50%;
-	width: max-content;
-	max-width: 50%;
-	padding: 0.5rem 0.5rem 1.5rem 0.75rem;
+	padding: 0.5rem 0.5rem 1.5rem 0.65rem;
 	height: 100dvh;
 	overflow-y: auto;
 	overscroll-behavior-y: contain;
