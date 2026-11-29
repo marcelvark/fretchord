@@ -46,6 +46,7 @@ window.uke = () => JSON.parse(JSON.stringify(
 Alpine.data('data', () => ({
 	appVersion: packageJson.version,
 	selectedChord: null,
+	chordSelectionLevel: 0,
 
 	/*
 		User- and app settings go here.
@@ -94,15 +95,35 @@ Alpine.data('data', () => ({
 		);
 	},
 
+	get selectedChordShape() {
+		return this.primaryChords.find(chord => chord.name === this.selectedChord)?.shape ?? null;
+	},
+
 	isInSelectedChord(stringIndex, fret) {
+		if (this.chordSelectionLevel === 1) {
+			return this.selectedChordShape?.[stringIndex] === fret;
+		}
+
+		if (this.chordSelectionLevel !== 2) return false;
+
 		const pitchClass = this.noteIndex(this.getNoteAt(stringIndex, fret));
 		return this.selectedChordPitchClasses.includes(pitchClass);
 	},
 
+	selectChord(chord) {
+		this.selectedChord = chord.name;
+		this.chordSelectionLevel = 1;
+	},
+
 	toggleChord(chord) {
-		this.selectedChord = this.selectedChord === chord.name
-			? null
-			: chord.name;
+		if (this.selectedChord !== chord.name) {
+			this.selectChord(chord);
+		} else if (this.chordSelectionLevel === 1) {
+			this.chordSelectionLevel = 2;
+		} else {
+			this.selectedChord = null;
+			this.chordSelectionLevel = 0;
+		}
 	},
 
 	getFretNoteClasses(stringIndex, fret) {
@@ -124,7 +145,7 @@ Alpine.data('data', () => ({
 			case ' ':
 			case 'Enter':
 				event.preventDefault();
-				this.selectedChord = chordName;
+				this.toggleChord(chords[currentIndex]);
 				return;
 			case 'ArrowDown':
 			case 'ArrowRight':
@@ -145,7 +166,7 @@ Alpine.data('data', () => ({
 		}
 
 		event.preventDefault();
-		this.selectedChord = chords[nextIndex].name;
+		this.selectChord(chords[nextIndex]);
 		event.currentTarget.parentElement
 			.querySelectorAll('[role="radio"]')[nextIndex]
 			.focus();
