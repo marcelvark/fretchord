@@ -13,9 +13,15 @@ and plans may change.
 - **Play scales:** hear the notes of a scale.
 - **Metronome:** keep time while you play.
 
-## Chord shapes
+## Chords
 
+- **Pin chords:** pin the chords you have settled on, so they appear first in the list.
 - **Preferred shapes:** save the shapes you prefer for chords.
+
+## Arrangements
+
+- **Save arrangements:** save an arrangement of chords to use again later. This does not
+  depend on sound or recording.
 
 ## Recording an accompaniment
 
