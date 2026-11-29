@@ -20,6 +20,11 @@ and plans may change.
   chord while you record.
 - **Play back:** play the recording and improvise a melody over it.
 
+## Android and iOS apps
+
+- **App stores:** an idea for later is to package the app with
+  [Capacitor](https://capacitorjs.com), so it can be published in the Android and iOS stores.
+
 ## Already available
 
 - **Highlight chord notes:** [show the notes of a selected chord](usage.md#show-a-chord-on-the-fretboard)
