@@ -9,6 +9,8 @@ web app for ukulele that can be installed on your phone and used offline.
 
 [Open Fretchord](https://marcel.website/){ .md-button .md-button--primary }
 
+![The app in Bb Major: a row of chord diagrams above the fretboard with the notes of the scale](images/screenshots/main.png){ .screenshot }
+
 ## Features
 
 - A fretboard from the open strings to fret 12, showing the notes of the selected scale.

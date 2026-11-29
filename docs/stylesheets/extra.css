@@ -19,3 +19,7 @@
   color: #3d2100;
   background-color: #fac22b;
 }
+
+.md-typeset .screenshot {
+  border-radius: 0.6rem;
+}
