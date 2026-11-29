@@ -1,0 +1,26 @@
+# Roadmap
+
+These features are planned, but not available yet. The order says nothing about priority,
+and plans may change.
+
+## Playback
+
+- **Play chords:** hear how a chord sounds.
+- **Play scales:** hear the notes of a scale.
+- **Metronome:** keep time while you play.
+
+## Chord shapes
+
+- **Preferred shapes:** save the shapes you prefer for chords.
+
+## Recording an accompaniment
+
+- **Record:** make a simple chord accompaniment, with strums and their timing.
+- **Chord keyboard:** a separate screen with all chord diagrams. Tap a diagram to hear the
+  chord while you record.
+- **Play back:** play the recording and improvise a melody over it.
+
+## Already available
+
+- **Highlight chord notes:** [show the notes of a selected chord](usage.md#show-a-chord-on-the-fretboard)
+  on the fretboard.

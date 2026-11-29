@@ -31,6 +31,12 @@ The app is built with [Alpine.js](https://alpinejs.dev),
 
 To inspect the app's current state, call `uke()` in the browser console.
 
+## App icons
+
+The browser favicon and footer use `public/favicon-round.svg`. The PWA manifest uses it
+as the standard scalable icon and `public/favicon-square.svg` as its maskable icon.
+For broader install support, square 192×192 and 512×512 PNG icons can also be added.
+
 ## Documentation
 
 This site is built with [Zensical](https://zensical.org) from the Markdown files in `docs/`.

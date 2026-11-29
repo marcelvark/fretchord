@@ -10,6 +10,7 @@ nav = [
   { "Usage" = "usage.md" },
   { "Development" = "development.md" },
   { "Chord diagrams" = "chord-diagrams.md" },
+  { "Roadmap" = "roadmap.md" },
 ]
 
 [project.theme]
