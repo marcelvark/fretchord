@@ -36,6 +36,13 @@ and plans may change.
   chord while you record.
 - **Play back:** play the recording and improvise a melody over it.
 
+## Help in the app
+
+- **Help link:** open this documentation from the settings.
+- **Offline help:** a short explanation in the app itself, for when you are offline.
+- **Help per screen:** links to the right part of the documentation, for example from the
+  chord finder.
+
 ## Android and iOS apps
 
 - **App stores:** an idea for later is to package the app with
