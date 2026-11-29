@@ -26,8 +26,10 @@ Read the documentation at
   builds, app icons and this documentation.
 - [Chord diagrams](https://marcelvark.github.io/fretchord/chord-diagrams/): how chords are
   written in the code.
-- [Roadmap](https://marcelvark.github.io/fretchord/roadmap/): planned features, such as chord
-  playback, recording and a metronome.
+- [Self-hosting](https://marcelvark.github.io/fretchord/self-hosting/): host your own copy of
+  the app.
+- [Roadmap](https://marcelvark.github.io/fretchord/roadmap/): planned and suggested features, such
+  as chord playback, recording and a metronome.
 
 ## Development
 

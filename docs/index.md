@@ -26,4 +26,4 @@ web app for ukulele that can be installed on your phone and used offline.
 - [Development](development.md): run and build the app yourself.
 - [Chord diagrams](chord-diagrams.md): how chords are written in the code.
 - [Self-hosting](self-hosting.md): host your own copy of the app.
-- [Roadmap](roadmap.md): features that are planned.
+- [Roadmap](roadmap.md): features that are planned or suggested.

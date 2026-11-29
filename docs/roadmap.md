@@ -4,8 +4,8 @@ icon: lucide/map
 
 # Roadmap
 
-These features are planned, but not available yet. The order says nothing about priority,
-and plans may change.
+These features are planned or suggested, but not available yet. Unless stated otherwise,
+the order says nothing about priority, and plans may change.
 
 ## Local storage
 
