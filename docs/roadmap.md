@@ -48,6 +48,24 @@ and plans may change.
 - **App stores:** an idea for later is to package the app with
   [Capacitor](https://capacitorjs.com), so it can be published in the Android and iOS stores.
 
+## Project structure
+
+These are suggestions for developers, and do not change how the app works. Each step can be
+done separately, in this order.
+
+1. **Chord test:** check every chord shape against the intervals of its chord, in `tests/`.
+2. **Source folder:** move the app code to `src/`, with the chords and scales in `src/data/`.
+   `index.html` stays in the root, where Vite expects it.
+3. **Music logic:** move the music logic from `main.js` to `src/music/`, as functions that
+   can be tested without a browser.
+
+Other suggestions:
+
+- **Hosting configuration:** record the Netlify settings in `netlify.toml`.
+- **Clean up:** remove unused code and packages, and keep one copy of the round icon.
+- **Later:** add `src/audio/` and `src/storage/` when playback and local storage are built,
+  and `android/` and `ios/` for Capacitor.
+
 ## Already available
 
 - **Highlight chord notes:** [show the notes of a selected chord](usage.md#show-a-chord-on-the-fretboard)
