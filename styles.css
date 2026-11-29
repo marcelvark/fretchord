@@ -81,7 +81,7 @@ aside#frets {
 		display: grid;
 		padding: 2px;
 
-		&.zero { background: var(--wa-color-yellow-70); }
+		&.zero { background: var(--wa-color-yellow-80); }
 
 		& .in-scale,
 		& .out-of-scale {
@@ -150,8 +150,8 @@ main {
 						place-items: center;
 
 						&.zero {
-							background: var(--wa-color-yellow-70);
-							border-color: var(--wa-color-yellow-70);
+							background: var(--wa-color-yellow-80);
+							border-color: var(--wa-color-yellow-80);
 						}
 
 						& .down {
