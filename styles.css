@@ -64,6 +64,7 @@ body { background: var(--wa-color-yellow-90); }
 aside#frets { 
 	padding: 0.5rem; height: 100dvh; right: 50%; top: 0; position: fixed;
 	display: flex;
+	touch-action: manipulation;
 
 	& .string,
 	& #dots {
@@ -107,6 +108,11 @@ aside#frets {
 		}
 		&.zero .in-chord {
 			background: var(--wa-color-yellow-50);
+		}
+		& .finder-selected {
+			background: var(--wa-color-yellow-50) !important;
+			color: var(--wa-color-yellow-95) !important;
+			border-radius: 50%;
 		}
 	}
 }

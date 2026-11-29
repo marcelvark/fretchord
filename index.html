@@ -29,7 +29,11 @@
 				<span x-text="settings.scale"></span>
 			</wa-button>
 
-			<div id="chords" role="radiogroup" aria-label="Chords in the selected scale">
+			<div
+				id="chords"
+				role="radiogroup"
+				:aria-label="isChordFinderActive ? 'Chords matching selected notes' : 'Chords in the selected scale'"
+			>
 				<template x-for="(chord, index) in primaryChords" :key="chord.name">
 					<section
 						class="chord"
@@ -74,7 +78,11 @@
 			<template x-for="(string, index) in notesPerString" :key="index">
 				<div class="string">
 					<template x-for="fret in 13" :key="fret">
-						<span class="fret" :class="{ zero: fret === 1 }">
+						<span
+							class="fret"
+							:class="{ zero: fret === 1 }"
+							@pointerdown="handleFretPointerDown(index, fret - 1, $event)"
+						>
 							<span
 								class="note"
 								:class="getFretNoteClasses(index, fret - 1)"
