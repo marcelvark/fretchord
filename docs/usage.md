@@ -35,3 +35,9 @@ These keys work when the chord list has focus.
 ## Use it offline
 
 Open the app online once, so your browser can store it. After that it also works offline.
+
+## Update the app
+
+Fretchord updates itself when you are online. Reload the page or restart the app to check
+for a new version. It is downloaded in the background, so reload or restart once more to
+see it. The version number is at the bottom of the settings.
