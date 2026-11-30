@@ -21,6 +21,7 @@ Pick a scale, key and tuning, and see which notes and chords belong to it. Fretc
 ## Where to go next
 
 - [Usage](usage.md): how to play with scales, chords and the chord finder.
+- [Scales](scales.md): how the scales differ, and their chords.
 - [Chord names](chord-names.md): what names like m7b5 and sus4 mean.
 - [Install](install.md): add the app to your phone or computer.
 - [FAQ](faq.md): answers to common questions.

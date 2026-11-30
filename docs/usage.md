@@ -17,7 +17,7 @@ The app is made for a phone on its side. Turn the top of your phone to the left,
 
 ## Choose a scale, key and tuning
 
-Tap the button with the key and scale, such as **Bb Major**, to open the settings, and **Play** to close them. Settings are not saved, so reloading restores the defaults.
+Tap the button with the key and scale, such as **Bb Major**, to open the settings, and **Play** to close them. Settings are not saved, so reloading restores the defaults. See [Scales](scales.md) for how the scales differ.
 
 | Scale | Chords shown |
 | --- | --- |
