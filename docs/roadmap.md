@@ -49,6 +49,7 @@ These are suggestions for developers, and do not change how the app works. Each 
 1. **Chord test:** check every chord shape against the intervals of its chord, in `tests/`.
 2. **Source folder:** move the app code to `src/`, with the chords and scales in `src/data/`. `index.html` stays in the root, where Vite expects it.
 3. **Music logic:** move the music logic from `main.js` to `src/music/`, as functions that can be tested without a browser.
+4. **Chord data:** split `chords.js` into the diagrams, the intervals and the chords for each scale in `src/data/`, and move the diagram parser to `src/music/`. The data stays in JavaScript, so it can contain comments and be used in tests.
 
 Other suggestions:
 
