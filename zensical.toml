@@ -9,7 +9,9 @@ nav = [
   { "Home" = "index.md" },
   { "Play" = [
     { "Usage" = "usage.md" },
+    { "Chord names" = "chord-names.md" },
     { "Install" = "install.md" },
+    { "FAQ" = "faq.md" },
   ] },
   { "Develop" = [
     { "Development" = "development.md" },

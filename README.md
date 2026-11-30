@@ -17,7 +17,9 @@ Ukulele chords and frets: pick a scale, key and tuning, and see which notes and 
 Read the documentation at [marcelvark.github.io/fretchord](https://marcelvark.github.io/fretchord/):
 
 - [Usage](https://marcelvark.github.io/fretchord/usage/): scales, chords and the chord finder.
+- [Chord names](https://marcelvark.github.io/fretchord/chord-names/): what names like m7b5 and sus4 mean.
 - [Install](https://marcelvark.github.io/fretchord/install/): add the app to your phone or computer.
+- [FAQ](https://marcelvark.github.io/fretchord/faq/): answers to common questions.
 - [Development](https://marcelvark.github.io/fretchord/development/): project structure, builds, app icons and this documentation.
 - [Chord diagrams](https://marcelvark.github.io/fretchord/chord-diagrams/): how chords are written in the code.
 - [Self-hosting](https://marcelvark.github.io/fretchord/self-hosting/): host your own copy of the app.
