@@ -17,6 +17,7 @@ nav = [
   { "Develop" = [
     { "Development" = "development.md" },
     { "Chord diagrams" = "chord-diagrams.md" },
+    { "Add a scale or chord" = "extend.md" },
     { "Self-hosting" = "self-hosting.md" },
   ] },
   { "Roadmap" = "roadmap.md" },

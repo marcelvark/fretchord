@@ -27,5 +27,6 @@ Pick a scale, key and tuning, and see which notes and chords belong to it. Fretc
 - [FAQ](faq.md): answers to common questions.
 - [Development](development.md): run and build the app yourself.
 - [Chord diagrams](chord-diagrams.md): how chords are written in the code.
+- [Add a scale or chord](extend.md): extend the app with new data.
 - [Self-hosting](self-hosting.md): host your own copy of the app.
 - [Roadmap](roadmap.md): features that are planned or suggested.

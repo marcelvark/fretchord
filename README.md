@@ -23,6 +23,7 @@ Read the documentation at [marcelvark.github.io/fretchord](https://marcelvark.gi
 - [FAQ](https://marcelvark.github.io/fretchord/faq/): answers to common questions.
 - [Development](https://marcelvark.github.io/fretchord/development/): project structure, builds, app icons and this documentation.
 - [Chord diagrams](https://marcelvark.github.io/fretchord/chord-diagrams/): how chords are written in the code.
+- [Add a scale or chord](https://marcelvark.github.io/fretchord/extend/): extend the app with new data.
 - [Self-hosting](https://marcelvark.github.io/fretchord/self-hosting/): host your own copy of the app.
 - [Roadmap](https://marcelvark.github.io/fretchord/roadmap/): planned and suggested features, such as chord playback, recording and a metronome.
 
