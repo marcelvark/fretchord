@@ -4,8 +4,7 @@ icon: lucide/house
 
 # ![Fretchord](banner.svg)
 
-Pick a scale, key and tuning, and see which notes and chords belong to it. Fretchord is a
-web app for ukulele that can be installed on your phone and used offline.
+Pick a scale, key and tuning, and see which notes and chords belong to it. Fretchord is a web app for ukulele that can be installed on your phone and used offline.
 
 [Open Fretchord](https://marcel.website/){ .md-button .md-button--primary }
 
