@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" class="wa-theme-default wa-palette-default wa-brand-yellow">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+	<title>Layout</title>
+	<script type="module" src="../main.js"></script>
+	<style>
+		:root {
+			--theme-app:              var(--wa-color-yellow-90);
+
+			--theme-toolbar:          var(--wa-color-yellow-80);
+			--theme-toolbar-icons:    var(--wa-color-yellow-20);
+			--theme-toolbar-scale:    var(--wa-color-yellow-20);
+
+			--theme-chords:           var(--wa-color-yellow-95);
+			--theme-chords-zero:      var(--wa-color-yellow-80);
+			--theme-chords-dots:      var(--wa-color-yellow-50);
+			--theme-chords-names:     var(--wa-color-yellow-20);
+
+			--theme-fretboard:        var(--wa-color-yellow-95);
+			--theme-fretboard-dots:   var(--wa-color-yellow-50);
+
+			--theme-frets-notes:      var(--wa-color-yellow-80);
+			--theme-frets-names:      var(--wa-color-yellow-20);
+			--theme-frets-zero:       var(--wa-color-yellow-80);
+			--theme-frets-zero-notes: var(--wa-color-yellow-95);
+			
+			--theme-scrollbars:       var(--wa-color-yellow-80) var(--wa-color-yellow-95);
+		}
+
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		body { background: var(--theme-app); }
+
+		#layout {
+			gap: 0.5rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); display: grid;
+			width: 100dvw; height: 100dvh;
+
+			nav {
+				background: var(--theme-toolbar);
+				--wa-form-control-height: 2rem;
+				display: flex; flex-direction: row; align-items: stretch;
+				gap: 0.5rem; padding: 0.5rem 0.5rem 0;
+
+				.toolbar {
+					display: flex; flex: 1; align-items: center;
+					gap: 0.5rem; justify-content: flex-end; padding-bottom: 0.5rem;
+				}
+
+				#tabs {
+					display: flex; align-items: stretch;
+
+					.tab {
+						background: transparent;
+						border: 0; 
+						border-radius: var(--wa-border-radius-l) var(--wa-border-radius-l) 0 0;
+						color: var(--theme-toolbar-icons);
+						height: 100%;
+						font-size: 1.5rem; font-weight: 500;
+						padding: 0 1.5rem;
+
+						&.selected { background: var(--theme-app); }
+					}
+				}
+
+				& wa-icon {
+					color: var(--theme-toolbar-icons);
+					font-size: 1.9rem;
+				}
+
+				#scale {
+					background: transparent;
+					border: 0;
+					color: var(--theme-toolbar-scale);
+					cursor: pointer;
+					font-size: 1.5rem;
+					font-weight: 600;
+					white-space: nowrap;
+					padding: 0 1.5rem;
+				}
+
+			}
+
+			main {
+				grid-template-rows: 6fr auto; gap: 0.5rem; display: grid; min-width: 0;
+				padding: 0 0.5rem;
+
+
+				#chords {
+					container-type: size;
+					scrollbar-color: var(--theme-scrollbars);
+					display: flex;
+					min-width: 0; overflow-x: auto; white-space: nowrap;
+					padding-right: 1rem;
+
+					> * { flex: 0 0 auto; }
+
+					.chord {
+						display: flex; flex-direction: column; align-items: center;
+						width: 9rem;
+						width: calc(66.667cqh - 0.8rem);
+						height: 100%; padding: 0.25rem 0.5rem 0.5rem;
+
+						.diagram {
+							background: var(--theme-chords);
+							aspect-ratio: 4 / 6;
+							width: 100%;
+							flex: 1; min-height: 0;
+							grid-template-columns: repeat(4, minmax(0, 1fr));
+							grid-template-rows: minmax(0, 1fr);
+							display: grid;
+
+							.string {
+								grid-template-rows: repeat(6, minmax(0, 1fr)); display: grid;
+
+								.fret {
+									width: 100%; height: 100%;
+									display: grid; place-items: center;
+									border-bottom: 2px solid var(--theme-app);
+
+									&.zero { background: var(--theme-chords-zero); border-color: var(--theme-chords-zero); }
+
+									.down, .skip {
+										width: 0.9rem; height: 0.9rem;
+										border-radius: 50%;
+									}
+
+									.down { background: var(--theme-chords-dots); }
+									.skip { background: var(--theme-app); }
+								}
+							}
+						}
+
+						.name {
+							align-self: flex-start;
+							color: var(--theme-chords-names);
+							font-size: 1.2rem; 
+							font-weight: 500;
+						}
+					}
+				}
+
+				#fretboard {
+					grid-template-rows: repeat(4, minmax(0, 1fr)) auto; display: grid;
+					padding: 0 0.5rem; height: 100%;
+
+					.string {
+						background: var(--theme-fretboard);
+						display: grid;  grid-template-columns: repeat(13, 1fr);
+						text-align: center;
+					}
+
+					#dots {
+						display: grid; grid-template-columns: repeat(13, 1fr);
+						text-align: center;
+						min-height: 1rem;
+
+						& .dot.draw {
+							background: radial-gradient(
+								circle,
+								var(--theme-fretboard-dots) 0,
+								var(--theme-fretboard-dots) 0.25rem,
+								transparent calc(0.25rem + 1px)
+							);
+						}
+					}
+
+					.fret {
+						border: 2px solid transparent;
+						font-size: 2.5dvw;
+						font-weight: 500;
+						display: flex;
+
+						& .note {
+							color: var(--theme-frets-names);
+							border-radius: 50%;
+							flex: 1;
+						}
+
+						& .note.in-scale {
+							background: var(--theme-frets-notes);
+						}
+
+						&.zero {
+							background: var(--theme-frets-zero);
+
+							& .note.in-scale {
+								background: var(--theme-frets-zero-notes);
+							}
+						}
+					}
+				}
+			}
+		}
+	</style>
+</head>
+<body x-data="data">
+	<div id="layout">
+		<nav>
+			<div id="tabs" x-data="{ selectedTab: 'all' }">
+				<button class="tab" :class="{ selected: selectedTab === 'all' }" @click="selectedTab = 'all'" type="button">All</button>
+				<button class="tab" :class="{ selected: selectedTab === '7th' }" @click="selectedTab = '7th'" type="button">7th</button>
+				<button class="tab" :class="{ selected: selectedTab === 'misc' }" @click="selectedTab = 'misc'" type="button">other</button>
+				<button class="tab" :class="{ selected: selectedTab === 'mine' }" @click="selectedTab = 'mine'" type="button">
+					<wa-icon name="star" style="font-size: 1.5rem"></wa-icon>
+				</button>
+			</div>
+			<div class="toolbar">
+				<button id="scale" type="button">
+					<span x-text="scaleKey"></span>&nbsp;
+					<span x-text="settings.scale"></span>
+				</button>
+				<wa-button size="m" variant="neutral" appearance="plain">
+					<wa-icon name="search"></wa-icon>
+				</wa-button>
+				<wa-button size="m" variant="neutral" appearance="plain">
+					<wa-icon name="music"></wa-icon>
+				</wa-button>
+				<wa-button id="settings" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="ellipsis-vertical"></wa-icon>
+				</wa-button>
+			</div>
+		</nav>
+		<main>
+			<section id="chords" tabindex="0">
+				<template x-for="chord in primaryChords" :key="chord.name">
+					<section class="chord">
+						<span class="name" x-text="chord.name"></span>
+						<div class="diagram">
+							<template x-for="(string, stringIndex) in settings.tuning" :key="stringIndex">
+								<div class="string">
+									<template x-for="fret in 6" :key="fret">
+										<span
+											class="fret"
+											:class="{ zero: fret === 1 }"
+										>
+											<template x-if="chord.shape?.[stringIndex] === fret - 1">
+												<span class="down"></span>
+											</template>
+											<template x-if="fret === 1 && chord.shape?.[stringIndex] === -2">
+												<span class="skip"></span>
+											</template>
+										</span>
+									</template>
+								</div>
+							</template>
+						</div>
+					</section>
+				</template>
+			</section>
+			<section id="frets">
+				<section id="fretboard">
+					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
+						<div class="string">
+							<template x-for="fret in 13" :key="fret">
+								<span
+									class="fret"
+									:class="{ zero: fret === 1 }"
+								>
+									<span
+										class="note"
+										:class="{ 'in-scale': isInScale(notesPerString.length - displayStringIndex - 1, fret - 1) }"
+										x-text="string[fret - 1]"
+									></span>
+								</span>
+							</template>
+						</div>
+					</template>
+					<div id="dots">
+						<template x-for="fret in 13" :key="fret">
+							<span class="dot" :class="{ draw: settings.dots.includes(fret - 1) }"></span>
+						</template>
+					</div>
+				</section>
+			</section>
+		</main>
+	</div>
+</body>
+</html>

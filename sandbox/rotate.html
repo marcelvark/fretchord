@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+	<meta name="theme-color" content="#20252b">
+
+	<title>Landscape App Test</title>
+
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		html,
+		body {
+			margin: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			font-family: Arial, sans-serif;
+			background: #20252b;
+			color: white;
+		}
+
+		/* Normal landscape application */
+
+		#app {
+			position: fixed;
+			inset: 0;
+
+			width: 100dvw;
+			height: 100dvh;
+
+			display: flex;
+			flex-direction: column;
+
+			padding:
+				env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+
+			background: #20252b;
+			overflow: auto;
+		}
+
+		/* Application header */
+
+		header {
+			padding: 16px;
+			background: #343c46;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		main {
+			flex: 1;
+			padding: 24px;
+			display: flex;
+			flex-direction: column;
+			gap: 16px;
+		}
+
+		button {
+			padding: 12px 18px;
+			border: 0;
+			border-radius: 6px;
+			background: #2878d0;
+			color: white;
+			font-size: 15px;
+			cursor: pointer;
+		}
+
+		button:active {
+			opacity: 0.7;
+		}
+
+		.status {
+			padding: 12px;
+			background: #343c46;
+			border-radius: 6px;
+			font-size: 14px;
+		}
+
+		/* CSS landscape fallback:
+		   Rotate the COMPLETE application clockwise. */
+
+		@media (orientation: portrait) {
+
+			body.css-landscape #app {
+				width: 100dvh;
+				height: 100vw;
+
+				position: fixed;
+
+				top: 0;
+				left: 100vw;
+
+				right: auto;
+				bottom: auto;
+
+				transform: rotate(90deg);
+				transform-origin: top left;
+			}
+		}
+
+		/* Optional warning outside the application */
+
+		#portrait-warning {
+			display: none;
+			position: fixed;
+			inset: 0;
+			z-index: 1000;
+			background: #15191e;
+			color: white;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			padding: 30px;
+		}
+
+		body.show-warning #portrait-warning {
+			display: flex;
+		}
+	</style>
+</head>
+
+<body>
+
+	<div id="app">
+
+		<header>
+			<strong>Landscape App</strong>
+			<span id="orientation">Detecting...</span>
+		</header>
+
+		<main>
+
+			<h2>Orientation test</h2>
+
+			<div class="status" id="status">
+				Initialising...
+			</div>
+
+			<button onclick="requestLandscape()">
+				Fullscreen + lock landscape
+			</button>
+
+			<button onclick="enableCssLandscape()">
+				Rotate using CSS
+			</button>
+
+			<button onclick="disableCssLandscape()">
+				Disable CSS rotation
+			</button>
+
+			<button onclick="exitFullscreen()">
+				Exit fullscreen
+			</button>
+
+			<p>
+				This is your landscape workspace.
+				Replace this content with your actual application.
+			</p>
+
+		</main>
+
+	</div>
+
+	<div id="portrait-warning">
+		<div>
+			<h2>Landscape required</h2>
+			<p>Please use the landscape option to continue.</p>
+		</div>
+	</div>
+
+	<script>
+
+		const status = document.getElementById("status");
+		const orientation = document.getElementById("orientation");
+
+		function updateStatus(message) {
+			status.textContent = message;
+			updateOrientation();
+		}
+
+		function updateOrientation() {
+
+			const portrait = window.matchMedia(
+				"(orientation: portrait)"
+			).matches;
+
+			const cssMode = document.body.classList.contains(
+				"css-landscape"
+			);
+
+			orientation.textContent =
+				portrait ? "Physical: Portrait" : "Physical: Landscape";
+
+			if (cssMode) {
+				orientation.textContent += " | CSS rotated";
+			}
+		}
+
+		// Request fullscreen and native landscape orientation
+
+
+		async function requestLandscape() {
+
+			let fullscreenOK = false;
+			let landscapeOK = false;
+
+			// First request fullscreen
+			try {
+				if (!document.fullscreenElement) {
+					await document.documentElement.requestFullscreen();
+				}
+				fullscreenOK = true;
+			} catch (error) {
+				console.log("Fullscreen unavailable:", error);
+			}
+
+			// Then request landscape orientation
+			try {
+				if (screen.orientation?.lock) {
+					await screen.orientation.lock("landscape");
+					landscapeOK = true;
+				}
+			} catch (error) {
+				console.log("Orientation lock unavailable:", error);
+			}
+
+			if (landscapeOK) {
+				document.body.classList.remove("css-landscape");
+				updateStatus("Native landscape locked.");
+			} else {
+				updateStatus(
+					fullscreenOK
+						? "Fullscreen active. Use CSS rotation if needed."
+						: "Native orientation unavailable. Use CSS rotation."
+				);
+			}
+		}
+
+
+		// CSS fallback
+
+		function enableCssLandscape() {
+
+			document.body.classList.add("css-landscape");
+
+			updateStatus("CSS landscape mode enabled.");
+
+		}
+
+		function disableCssLandscape() {
+
+			document.body.classList.remove("css-landscape");
+
+			updateStatus("CSS landscape mode disabled.");
+
+		}
+
+		// Exit fullscreen
+
+		async function exitFullscreen() {
+
+			if (document.fullscreenElement) {
+				await document.exitFullscreen();
+			}
+
+			if (screen.orientation &&
+				screen.orientation.unlock) {
+				screen.orientation.unlock();
+			}
+
+			updateStatus("Fullscreen exited.");
+
+		}
+
+		// Detect physical orientation changes
+
+		const orientationQuery = window.matchMedia(
+			"(orientation: portrait)"
+		);
+
+		orientationQuery.addEventListener("change", () => {
+			updateOrientation();
+		});
+
+		document.addEventListener("fullscreenchange", () => {
+			updateOrientation();
+		});
+
+		updateStatus("Application ready.");
+
+	</script>
+
+</body>
+
+</html>
