@@ -9,23 +9,18 @@ export default defineConfig({
 				name: 'Fretchord',
 				short_name: 'Fretchord',
 				description: 'Ukulele chords and frets',
-				theme_color: '#ffe495',
-				background_color: '#ffe495',
+				theme_color: '#59534E',
+				background_color: '#59534E',
 				display: 'standalone',
+				orientation: 'landscape',
 				start_url: '/',
 				scope: '/',
 				icons: [
 					{
-						src: '/favicon-round.svg',
+						src: '/favicon.svg',
 						sizes: 'any',
 						type: 'image/svg+xml',
 						purpose: 'any',
-					},
-					{
-						src: '/favicon-square.svg',
-						sizes: 'any',
-						type: 'image/svg+xml',
-						purpose: 'maskable',
 					},
 				],
 			},
@@ -34,4 +29,9 @@ export default defineConfig({
 			},
 		}),
 	],
+	build: {
+		rollupOptions: {
+			input: ['index.html'],
+		},
+	},
 });

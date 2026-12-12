@@ -16,6 +16,5 @@ cache the app for later offline use.
 
 ## App icons
 
-The browser favicon and footer use `public/favicon-round.svg`. The PWA manifest uses it
-as the standard scalable icon and `public/favicon-square.svg` as its maskable icon.
-For broader install support, square 192×192 and 512×512 PNG icons can also be added.
+The browser favicon and PWA manifest use `public/favicon.svg` as the standard scalable
+icon. For broader install support, square 192×192 and 512×512 PNG icons can also be added.

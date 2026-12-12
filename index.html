@@ -1,39 +1,79 @@
 <!DOCTYPE html>
-	<html lang="en" class="wa-theme-default wa-palette-default wa-brand-yellow">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-		<meta name="theme-color" content="#ffffff">
-		
-		<!-- favicon -->
-		<link rel="icon" href="/favicon-round.svg" type="image/svg+xml">
+<html lang="en" class="wa-theme-default wa-palette-default wa-brand-yellow">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#59534E">
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+	<title>Fretchord</title>
+	<script type="module" src="./main.js"></script>
+	<link rel="stylesheet" href="./style.css">
+</head>
+<body x-data="data">
+	<div id="layout">
+		<nav x-data="{ toolbar: 'normal' }">
+			<!-- Chord categories come from chords.js. -->
+			<section class="main toolbar" x-show="toolbar === 'normal'">
+				<wa-radio-group
+					class="tabs"
+					orientation="horizontal"
+					:value="selectedCategory"
+					@change="selectedCategory = $event.target.value"
+				>
+					<template x-for="category in chordCategories" :key="category">
+						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
+					</template>
+				</wa-radio-group>
+				<div>
+					<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
+						<span x-text="scaleKey"></span>&nbsp;
+						<span x-text="settings.scale"></span>
+					</wa-button>
+					<wa-button size="m" variant="neutral" appearance="plain">
+						<wa-icon name="ellipsis-vertical"></wa-icon>
+					</wa-button>
+				</div>
+			</section>
 
-		<title>Fretchord</title>
+			<!-- key selection toolbar -->
+			<section class="key toolbar" x-show="toolbar === 'keys'">
+				<div class="options">
+					<wa-radio-group orientation="horizontal" :value="scaleKey" @change="settings.key = $event.target.value">
+					<template x-for="key in availableKeys" :key="key">
+						<wa-radio appearance="button" :value="key" x-text="key"></wa-radio>
+					</template>
+					</wa-radio-group>
+				</div>
+				<div>
+					<wa-button @click="toolbar = 'scales'" x-text="settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
+					<wa-button @click="toolbar = 'normal'" size="m" variant="neutral" appearance="plain">
+						<wa-icon name="xmark"></wa-icon>
+					</wa-button>
+				</div>
+			</section>
 
-		<!-- my own stuff -->
-		<link rel="stylesheet" href="./styles.css">
+			<!-- scale selection toolbar -->
+			<section class="scale toolbar" x-show="toolbar === 'scales'">
+				<div>
+					<wa-button @click="toolbar = 'keys'" x-text="scaleKey" size="m" variant="neutral" appearance="plain"></wa-button>
+				</div>
+				<div class="options">
+					<wa-radio-group orientation="horizontal" :value="settings.scale" @change="settings.scale = $event.target.value">
+					<template x-for="scale in availableScales" :key="scale">
+						<wa-radio appearance="button" :value="scale" x-text="scale"></wa-radio>
+					</template>
+					</wa-radio-group>
+				</div>
+				<div>
+					<wa-button @click="toolbar = 'normal'" size="m" variant="neutral" appearance="plain">
+						<wa-icon name="xmark"></wa-icon>
+					</wa-button>
+				</div>
+			</section>
 
-		<script type="module" src="./main.js"></script>
-	</head>
-	
-	<body x-data="data">
-
+		</nav>
 		<main>
-			<wa-button 
-				id="scaleKeyButton" 
-				data-drawer="open scaleKeyDrawer" 
-				size="m" 
-				variant="brand"
-			>
-				<span x-text="scaleKey"></span>
-				<span x-text="settings.scale"></span>
-			</wa-button>
-
-			<div
-				id="chords"
-				role="radiogroup"
-				:aria-label="isChordFinderActive ? 'Chords matching selected notes' : 'Chords in the selected scale'"
-			>
+			<section id="chords" role="radiogroup" aria-label="Chords for the selected scale">
 				<template x-for="(chord, index) in primaryChords" :key="chord.name">
 					<section
 						class="chord"
@@ -44,108 +84,55 @@
 						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
+						<span class="name" x-text="chord.name"></span>
 						<div class="diagram">
 							<template x-for="(string, stringIndex) in settings.tuning" :key="stringIndex">
 								<div class="string">
 									<template x-for="fret in 6" :key="fret">
 										<span
 											class="fret"
-											:class="{
-												zero: fret === 1,
-												scale: isInScale(stringIndex, fret - 1)
-											}"
+											:class="{ zero: fret === 1 }"
 										>
 											<template x-if="chord.shape?.[stringIndex] === fret - 1">
-												<span class="down" aria-hidden="true"></span>
+												<span class="down" :class="chordDotClass(chord, stringIndex)"></span>
+											</template>
+											<template x-if="fret === 1 && chord.shape?.[stringIndex] === -1">
+												<span class="skip"></span>
 											</template>
 										</span>
 									</template>
 								</div>
 							</template>
 						</div>
-						<div class="name" x-text="chord.name"></div>
 					</section>
 				</template>
-			</div>
-		</main>
-
-		<aside id="frets">
-			<div id="dots">
-				<template x-for="fret in 13" :key="fret">
-					<span class="dot" x-text="settings.dots.includes(fret - 1) ?'&#9679;':''"></span>
-				</template>
-			</div>
-			<template x-for="(string, index) in notesPerString" :key="index">
-				<div class="string">
-					<template x-for="fret in 13" :key="fret">
-						<span
-							class="fret"
-							:class="{ zero: fret === 1 }"
-							@pointerdown="handleFretPointerDown(index, fret - 1, $event)"
-						>
-							<span
-								class="note"
-								:class="getFretNoteClasses(index, fret - 1)"
-								x-text="string[fret - 1]"
-							></span>
-						</span>
-					</template>
-				</div>
-			</template>
-		</aside>
-
-		<wa-drawer id="scaleKeyDrawer" label="Settings" placement="top">
-			<section id="scaleSettings" aria-label="Scale, key, and tuning">
-				<wa-select
-					id="scaleSelect"
-					label="Scale"
-					:value="settings.scale"
-					@change="settings.scale = $event.currentTarget.value"
-					appearance="filled"
-				>
-					<template x-for="scale in availableScales" :key="scale">
-						<wa-option :value="scale" x-text="scale"></wa-option>
-					</template>
-				</wa-select>
-
-				<wa-select
-					id="keySelect"
-					label="Key"
-					:value="scaleKey"
-					@change="settings.key = $event.currentTarget.value"
-					appearance="filled"
-				>
-					<template x-for="key in availableKeys" :key="key">
-						<wa-option :value="key" x-text="key"></wa-option>
-					</template>
-				</wa-select>
-
-				<wa-select
-					id="tuningSelect"
-					label="Tuning"
-					:value="tuningIndex"
-					@change="settings.tuning = [...tunings[Number($event.currentTarget.value)]]"
-					appearance="filled"
-				>
-					<template x-for="(tuning, index) in tunings" :key="index">
-						<wa-option :value="String(index)" x-text="tuning.join(' - ')"></wa-option>
-					</template>
-				</wa-select>
-				<wa-button
-					id="closeSettingsButton"
-					size="m"
-					variant="brand"
-					aria-label="Close settings"
-					data-drawer="close"
-				>
-					Play
-				</wa-button>
 			</section>
-			<div slot="footer" id="drawerFooter">
-				<img src="/favicon-round.svg" alt="">
-				<span>Fretchord <span x-text="appVersion"></span></span>
-			</div>
-		</wa-drawer>
-
-	</body>
+			<section id="frets">
+				<section id="fretboard">
+					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
+						<div class="string">
+							<template x-for="fret in 13" :key="fret">
+								<span
+									class="fret"
+									:class="{ zero: fret === 1 }"
+								>
+									<span
+										class="note"
+										:class="getFretNoteClasses(notesPerString.length - displayStringIndex - 1, fret - 1)"
+										x-text="string[fret - 1]"
+									></span>
+								</span>
+							</template>
+						</div>
+					</template>
+					<div id="dots">
+						<template x-for="fret in 13" :key="fret">
+							<span class="dot" :class="{ draw: settings.dots.includes(fret - 1) }"></span>
+						</template>
+					</div>
+				</section>
+			</section>
+		</main>
+	</div>
+</body>
 </html>

@@ -1,302 +1,152 @@
-function parseChordDiagrams(data) {
-	const diagrams = {};
-	const blocks = data.trim().split(/\n\s*\n/);
+export const NOTE_VALUES = {
+  C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11
+};
 
-	blocks.forEach(block => {
-		const lines = block.trim().split('\n');
-		const names = lines[0].trim().split(/\s{2,}/);
-		const rows = lines.slice(1).map(line =>
-			line.trim().split(/\s{2,}/)
-		);
+export const chordTypes = {
+  'Basic': [
+      { name: 'Major', extension: '', intervals:                   [0, 4,  7    ] },
+      { name: 'Minor', extension: 'm', intervals:                  [0, 3,  7    ] },
+      { name: 'Power', extension: '5', intervals:                  [0, 7        ] },
+  ],
+  'Open': [
+      { name: 'Sus2', extension: 'sus2', intervals:                [0, 2,  7    ] },
+      { name: 'Sus4', extension: 'sus4', intervals:                [0, 5,  7    ] },
+      { name: 'Sus2 Dominant 7', extension: '7sus2', intervals:    [0, 2,  7, 10] },
+      { name: 'Sus4 Dominant 7', extension: '7sus4', intervals:    [0, 5,  7, 10] },
+  ],
+  'Warm': [
+      { name: '6th', extension: '6', intervals:                    [0, 4,  7,  9] },
+      { name: 'Minor 6th', extension: 'm6', intervals:             [0, 3,  7,  9] },
+      { name: 'Add 9', extension: 'add9', intervals:               [0, 4,  7, 14] },
+      { name: 'Minor Add 9', extension: 'madd9', intervals:        [0, 3,  7, 14] },
+      { name: 'Major 9', extension: 'maj9', intervals:             [0, 4, 11, 14] },
+      { name: 'Minor 9', extension: 'm9', intervals:               [0, 3, 10, 14] },
+  ],
+  'Soul': [
+      { name: 'Dominant 7', extension: '7', intervals:             [0, 4,  7, 10] },
+      { name: 'Minor 7', extension: 'm7', intervals:               [0, 3,  7, 10] },
+      { name: 'Major 7', extension: 'maj7', intervals:             [0, 4,  7, 11] },
+      { name: 'Minor Major 7', extension: 'mM7', intervals:      [0, 3,  7, 11] },
+      { name: 'Half-Diminished', extension: 'm7b5', intervals:     [0, 3,  6, 10] },
+      { name: 'Minor Major 7 b5', extension: 'mM7b5', intervals: [0, 3,  6, 11] },
+      { name: 'Major 7 b5', extension: 'maj7b5', intervals:        [0, 4,  6, 11] },
+      { name: 'Major 7 #5', extension: 'maj7#5', intervals:        [0, 4,  8, 11] },
+      { name: '9', extension: '9', intervals:                      [0, 4, 10, 14] },
+      { name: '11', extension: '11', intervals:                    [0, 4, 10, 17] },
+      { name: '13', extension: '13', intervals:                    [0, 4, 10, 21] },
+      { name: 'Minor 11', extension: 'm11', intervals:             [0, 3, 10, 17] },
+      { name: 'Minor 13', extension: 'm13', intervals:             [0, 3,  9, 21] },
+  ],
+  'Tense': [
+      { name: 'Diminished', extension: 'dim', intervals:           [0, 3,  6    ] },
+      { name: 'Diminished 7', extension: 'dim7', intervals:        [0, 3,  6,  9] },
+      { name: 'Augmented', extension: 'aug', intervals:            [0, 4,  8    ] },
+      { name: 'Augmented 7', extension: 'aug7', intervals:         [0, 4,  8, 10] },
+      { name: 'Dominant 7 b5', extension: '7b5', intervals:        [0, 4,  6, 10] },
+      { name: 'Dominant 7 b9', extension: '7b9', intervals:        [0, 4,  7, 13] },
+      { name: 'Dominant 7 b9 #5', extension: '7b9#5', intervals:   [0, 4,  8, 13] },
+      { name: 'Dominant 7 #9', extension: '7#9', intervals:        [0, 4, 10, 15] },
+  ]
+};
 
-		names.forEach((name, diagramIndex) => {
-			const voicing = [-1, -1, -1, -1];
+// Flat list for easy iteration
+export const chordTypesList = Object.values(chordTypes).flat();
 
-			rows.forEach((row, rowIndex) => {
-				[...row[diagramIndex]].forEach((mark, stringIndex) => {
-					if (mark === 'o') {
-						voicing[stringIndex] = rowIndex;
-					}
-				});
-			});
+// Backward-compatible lookup by extension
+export const chordIntervals = {};
+chordTypesList.forEach(chord => {
+  chordIntervals[chord.extension] = chord.intervals;
+});
 
-			(diagrams[name] ??= []).push(voicing);
-		});
-	});
-
-	return diagrams;
+export const chordIndices = {
+"C#": 1,
+"C#dim": 2,
+"C#m": 3,
+"Cdim": 1,
+"E6": 1,
+"Edim": 1,
+"Em": 2
 }
 
-const chordDiagrams = `
-	C       Db      D       Eb      E       F       F#      G       Ab      A       Bb      B   
-	ooo.    ....    ...o    o...    ..o.    .o.o    ....    o...    ....    ..oo    ....    ....
-	....    ooo.    ....    ...o    o...    ..o.    .o.o    ....    o...    .o..    ..oo    ....
-	....    ....    ooo.    ....    ...o    o...    ..o.    .o.o    ....    o...    .o..    ..oo
-	...o    ....    ....    .oo.    ....    ....    o...    ..o.    .o.o    ....    o...    .o..
-	....    ...o    ....    ....    .o..    ....    ....    ....    ..o.    ....    ....    o...
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
+export function pitchClass(note) {
+  const match = note.match(/^([A-Ga-g])([#b]*)(-?\d+)?$/);
+  if (!match) {
+      throw new Error(`Invalid note: ${note}`);
+  }
+  const [, letter, accidental] = match;
+  let value = NOTE_VALUES[letter.toUpperCase()];
+  for (const symbol of accidental) {
+      value += symbol === "#" ? 1 : -1;
+  }
+  return ((value % 12) + 12) % 12;
+}
 
-	Cm      Dbm     Dm      Ebm     Em      Fm      F#m     Gm      Abm     Am      Bbm     Bm  
-	o...    ..o.    ...o    ....    o...    .o..    ...o    o...    ....    .ooo    ....    ....
-	....    oo..    ..o.    ...o    ....    o.o.    .o..    ...o    o...    ....    .ooo    ....
-	....    ....    oo..    ..o.    ...o    ....    o.o.    .o..    ...o    o...    ....    .ooo
-	.ooo    ....    ....    oo..    ..o.    ...o    ....    ..o.    .o..    ....    o...    ....
-	....    ...o    ....    ....    .o..    ....    ....    ....    ..o.    ....    ....    o...
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	C6      Db6     D6      Eb6     E6      F6      F#6     G6      Ab6     A6      Bb6     B6  
-	oooo    ....    ...o    ....    ..o.    ....    ....    o.o.    ....    ....    o...    ....
-	....    oooo    ....    ....    oo..    ..o.    ....    ....    o.o.    ....    ..oo    o...
-	....    ....    .oo.    ....    ...o    oo..    ..o.    .o.o    ....    o.o.    .o..    ..oo
-	....    ....    ....    oooo    ....    ...o    oo..    ....    .o.o    ....    ....    .o..
-	....    ....    o...    ....    ....    ....    ...o    ....    ....    .o.o    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Cm6     Dbm6    Dm6     Ebm6    Em6     Fm6     F#m6    Gm6     Abm6    Am6     Bbm6    Bm6   
-	o...    ..o.    ...o    ....    o.o.    ....    ....    o.o.    ....    ....    o...    ....
-	....    oo.o    ..o.    ..o.    .o..    o.o.    ....    ...o    o.o.    ....    .ooo    o...
-	....    ....    .o..    oo.o    ...o    .o..    o.o.    .o..    ...o    o.o.    ....    .ooo
-	.o.o    ....    ....    ....    ....    ...o    .o..    ....    .o..    ...o    ....    ....
-	....    ....    o...    ....    ....    ....    ...o    ....    ....    .o..    ....    ....
-	..o.    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	C7      Db7     D7      Eb7     E7      F7      F#7     G7      Ab7     A7      Bb7     B7  
-	ooo.    ....    ....    ....    ....    ....    ....    o...    ....    o.oo    ....    ....
-	...o    ooo.    ....    ....    o...    ..o.    ....    ..o.    o...    .o..    o.oo    ....
-	....    ...o    ooo.    ....    .o.o    o...    ..o.    .o.o    ..o.    ....    .o..    o.oo
-	....    ....    ...o    ooo.    ....    .o.o    o...    ....    .o.o    ....    ....    .o..
-	....    ....    ....    ...o    ....    ....    .o.o    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Cm7     Dbm7    Dm7     Ebm7    Em7     Fm7     F#m7    Gm7     Abm7    Am7     Bbm7    Bm7   
-	....    ..o.    ....    ....    ....    ....    ....    o...    ....    oooo    ....    ...o
-	....    oo..    ..o.    ....    ....    ....    ....    ..oo    o...    ....    oooo    ....
-	....    ...o    oo..    ..o.    ....    ....    ..o.    .o..    ..oo    ....    ....    .oo.
-	oooo    ....    ...o    oo..    ..o.    ....    o...    ....    .o..    ....    ....    ....
-	....    ....    ....    ...o    oo..    ..o.    ...o    ....    ....    ....    ....    o...
-	....    ....    ....    ....    ...o    oo..    .o..    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ...o    ....    ....    ....    ....    ....    ....
-
-	Cmaj7   Dbmaj7  Dmaj7   Ebmaj7  Emaj7   Fmaj7   F#maj7  Gmaj7   Abmaj7  Amaj7   Bbmaj7  Bmaj7   
-	ooo.    ....    ....    ....    ..o.    ....    ....    o...    ....    ..oo    ...o    ....
-	....    ooo.    ....    ....    o...    ..o.    ....    ....    o...    oo..    ..o.    ....
-	...o    ....    ooo.    ....    ...o    o...    ..o.    .ooo    ....    ....    .o..    ..oo
-	....    ...o    ....    ooo.    .o..    ...o    o...    ....    .ooo    ....    o...    oo..
-	....    ....    ...o    ....    ....    .o..    ...o    ....    ....    ....    ....    ....
-	....    ....    ....    ...o    ....    ....    .o..    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Cdim    Dbdim   Ddim    Ebdim   Edim    Fdim    F#dim   Gdim    Abdim   Adim    Bbdim   Bdim    
-	....    o.o.    ...x    ...o    o...    ...x    .o.o    o...    ..x.    ..x.    ..o.    ...x
-	....    .o..    o.o.    ....    ...o    ....    ....    .o.o    o...    ....    .o.o    ..o.
-	..o.    ....    .o..    o.o.    ....    ....    o.o.    ....    .o..    o...    ....    .o..
-	.o.o    ....    ....    .o..    ..o.    ....    ....    ..o.    ...o    .o.o    o...    ....
-	....    ...o    ....    ....    .o..    o.o.    ....    ....    ....    ....    ....    o...
-	o...    ....    ....    ....    ....    .o..    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Cdim7   Dbdim7  Ddim7   Ebdim7  Edim7   Fdim7   F#dim7  Gdim7   Abdim7  Adim7   Bbdim7  Bdim7   
-	....    o.o.    ....    ....    o.o.    ....    ....    o.o.    ....    ....    o.o.    ....
-	....    .o.o    o.o.    ....    .o.o    o.o.    ....    .o.o    o.o.    ....    .o.o    o.o.
-	o.o.    ....    .o.o    o.o.    ....    .o.o    o.o.    ....    .o.o    o.o.    ....    .o.o
-	.o.o    ....    ....    .o.o    ....    ....    .o.o    ....    ....    .o.o    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Cm7b5   Dbm7b5  Dm7b5   Ebm7b5  Em7b5   Fm7b5   F#m7b5  Gm7b5   Abm7b5  Am7b5   Bbm7b5  Bm7b5   
-	....    o.o.    ....    ....    ....    ....    ....    o...    ....    ....    ..o.    ....
-	....    .o..    o.o.    ....    ....    o.o.    ....    .ooo    o...    ....    oo.o    ..o.
-	..o.    ...o    .o..    o.o.    ....    ...o    o.o.    ....    .ooo    o...    ....    oo.o
-	oo.o    ....    ...o    .o..    o.o.    .o..    ...o    ....    ....    .ooo    ....    ....
-	....    ....    ....    ...o    .o..    ....    .o..    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ...o    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	C+      Db+     D+      Eb+     E+      F+      F#+     G+      Ab+     A+      Bb+     B+  
-	.oo.    ...o    ....    o...    .oo.    ...o    ....    o...    .oo.    ...o    ....    o...
-	o...    .oo.    ...o    ....    o...    .oo.    ...o    ....    o...    .oo.    ...o    ....
-	....    o...    .oo.    ...o    ....    o...    .oo.    ...o    ....    o...    .oo.    ...o
-	...o    ....    o...    .oo.    ...o    ....    o...    .oo.    ...o    ....    o...    .oo.
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Csus2   Dbsus2  Dsus2   Ebsus2  Esus2   Fsus2   F#sus2  Gsus2   Absus2  Asus2   Bbsus2  Bsus2   
-	oo..    ....    ..oo    ....    ....    oo..    ....    o..o    ....    ..oo    .o..    ....
-	....    o...    ....    ..oo    ....    ..o.    oo..    ....    o..o    ....    ..oo    .o..
-	....    ....    oo..    ....    ..oo    ....    ..o.    .o..    ....    ....    ....    ..oo
-	..o.    .o..    ....    oo..    ....    ...o    ....    ..o.    .o..    ....    o...    ....
-	....    ..oo    ....    ....    oo..    ....    ...o    ....    ..o.    oo..    ....    o...
-	...o    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Csus4   Dbsus4  Dsus4   Ebsus4  Esus4   Fsus4   F#sus4  Gsus4   Absus4  Asus4   Bbsus4  Bsus4   
-	oo..    ....    o..o    ....    ..oo    .o..    ....    oo..    o...    ..oo    ....    ....
-	..o.    oo..    ....    o..o    ....    ..oo    .o..    ....    ....    ....    ..oo    ....
-	....    ..o.    .o..    ....    ....    ....    ..oo    ....    .o..    oo..    ....    ..oo
-	...o    ....    ..o.    .o..    ....    o...    ....    ..o.    ..oo    ....    oo..    ....
-	....    ...o    ....    ..o.    oo..    ....    o...    ....    ....    ....    ....    oo..
-	....    ....    ....    ....    ....    ....    ....    ...o    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-`;
-/*
-	UI wijziging nodig voor fret nummer (Harm. Minor):
-
-	CmMaj7  DbmMaj7 DmMaj7  EbmMaj7 EmMaj7  FmMaj7  F#mMaj7 GmMaj7  AbmMaj7 AmMaj7  BbmMaj7 BmMaj7  
-	....    ..o.    ....    ....5   ....    ....    ....    ....    ....    ....    ....    ....
-	....    oo..    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	.ooo    ...o    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	o...    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    .ooo    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    o...    ....    ....    ....    ....    ....    ....    ....    ....    ....
-
-	Deze akkoorden heb ik niet in mijn boekje staan (Harm. Minor):
-
-	C+maj7  Db+maj7 D+maj7  Eb+maj7 E+maj7  F+maj7  F#+maj7 G+maj7  Ab+maj7 A+maj7  Bb+maj7 B+maj7  
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ...o    ....    ....    ....    ....
-	....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....    ....
-*/
-
-export default {
-	/*
-		Diatonic chords for scales.
-		(all notes present in the scale)
-	*/
-	diatonicChords: {
-		'Major': [
-			['', 'maj7'],
-			['m', 'm7'],
-			['m', 'm7'],
-			['', 'maj7'],
-			['', '7'],
-			['m', 'm7'],
-			['dim', 'm7b5']
-		],
-
-		'Minor': [
-			['m', 'm7'],
-			['dim', 'm7b5'],
-			['', 'maj7'],
-			['m', 'm7'],
-			['m', 'm7'],
-			['', 'maj7'],
-			['', '7']
-		],
-
-		'Dorian': [
-			['m', 'm7'],
-			['m', 'm7'],
-			['', 'maj7'],
-			['', '7'],
-			['m', 'm7'],
-			['dim', 'm7b5'],
-			['', 'maj7']
-		],
-
-		'Mixolydian': [
-			['', '7'],
-			['m', 'm7'],
-			['dim', 'm7b5'],
-			['', 'maj7'],
-			['m', 'm7'],
-			['m', 'm7'],
-			['', 'maj7']
-		],
-
-		'Lydian': [
-			['', 'maj7'],
-			['', '7'],
-			['m', 'm7'],
-			['dim', 'm7b5'],
-			['', 'maj7'],
-			['m', 'm7'],
-			['m', 'm7']
-		],
-
-		'Phrygian': [
-			['m', 'm7'],
-			['', 'maj7'],
-			['', '7'],
-			['m', 'm7'],
-			['dim', 'm7b5'],
-			['', 'maj7'],
-			['m', 'm7']
-		],
-
-		/*
-		'Harm. Minor': [
-			['m', 'mMaj7'],
-			['dim', 'm7b5'],
-			['+', '+maj7'],
-			['m', 'm7'],
-			['', '7'],
-			['', 'maj7'],
-			['dim', 'dim7']
-		]
-		*/
-	},
-
-	/*
-		Suggested chords for scales.
-		(compositional, not diatonic harmonisations)
-	*/
-	suggestedChords: {
-		'Minor Pent.': [
-			['m', 'm7'],
-			[''],
-			['m', 'm7'],
-			[''],
-			['']
-		],
-		'Major Pent.': [
-			[''],
-			['m'],
-			['m'],
-			[''],
-			['m']
-		],
-		'Blues': [
-			['7'],
-			[''],
-			['7'],
-			[''],
-			['7'],
-			[''],
-		]
-	},
-
-	/*
-		Intervals for each chord type.
-	*/
-	chordIntervals: {
-			'':      [0, 4, 7    ], // major
-			'm':     [0, 3, 7    ], // minor
-			'6':     [0, 4, 7,  9], // major 6th
-			'm6':    [0, 3, 7,  9], // minor 6th
-			'7':     [0, 4, 7, 10], // dominant 7th
-			'm7':    [0, 3, 7, 10], // minor 7th
-			'maj7':  [0, 4, 7, 11], // major 7th
-			// 'mMaj7': [0, 3, 7, 11], // minor-major 7th
-			'dim':   [0, 3, 6    ], // diminished
-			'dim7':  [0, 3, 6,  9], // diminished 7th
-			'm7b5':  [0, 3, 6, 10], // half-diminished
-			'+':     [0, 4, 8    ], // augmented
-			// '+maj7': [0, 4, 8, 11], // augmented major 7th
-			'sus2':  [0, 2, 7    ], // suspended 2nd
-			'sus4':  [0, 5, 7    ], // suspended 4th
-	},
-
-	chords: parseChordDiagrams(chordDiagrams),
-};
+export function generateChord({
+  tuning = ["G4", "C4", "E4", "A4"],
+  root = "C",
+  intervals = [0, 4, 7],
+  maxFret = 12,
+  limit = 20
+}) {
+  const rootValue = pitchClass(root);
+  const required = new Set(
+      intervals.map(i => (rootValue + i) % 12)
+  );
+  const choices = tuning.map(note => {
+      const open = pitchClass(note);
+      const frets = [];
+      for (let fret = 0; fret <= maxFret; fret++) {
+          if (required.has((open + fret) % 12)) {
+              frets.push(fret);
+          }
+      }
+      frets.unshift(-1);
+      return frets;
+  });
+  const results = [];
+  function search(index, frets) {
+      if (index === choices.length) {
+          const played = new Set(
+              frets
+                  .map((fret, i) =>
+                      fret < 0 ? null :
+                          (pitchClass(tuning[i]) + fret) % 12
+                  )
+                  .filter(note => note !== null)
+          );
+          if (![...required].every(n => played.has(n))) {
+              return;
+          }
+          const active = frets.filter(f => f > 0);
+          const highest = active.length ? Math.max(...active) : 0;
+          const lowest = active.length ? Math.min(...active) : 0;
+          const span = highest - lowest;
+          const score =
+              highest * 4 +
+              span * 2 +
+              frets.reduce((sum, f) => sum + Math.max(0, f), 0) +
+              active.length +
+              frets.filter(f => f === -1).length * 20;
+          results.push({
+              frets: [...frets],
+              score
+          });
+          return;
+      }
+      for (const fret of choices[index]) {
+          search(index + 1, [...frets, fret]);
+      }
+  }
+  search(0, []);
+  results.sort((a, b) => a.score - b.score);
+  const seen = new Set();
+  return results
+      .filter(result => {
+          const key = result.frets.join(",");
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+      })
+      .slice(0, limit)
+      .map(result => result.frets);
+}
