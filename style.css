@@ -10,6 +10,7 @@
 	--color-green:    #79C536;
 	--color-blue:     #26B8D5;
 
+	--wa-font-family-body: 'Noto Sans Variable', sans-serif;
 
 	--theme-app:                   var(--color-dark);
 	--theme-app-text:              var(--color-lightest);

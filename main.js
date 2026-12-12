@@ -3,6 +3,7 @@ import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faRotate } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, generateChord } from './chords.js';
 import scales, { scaleChordSuggestions } from './scales.js';
+import '@fontsource-variable/noto-sans/wdth.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/button/button.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
