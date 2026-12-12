@@ -1,36 +1,36 @@
 :root {
-	--theme-darkest: #F5F1EB;
-	--theme-darker:  #C9C1B8;
-	--theme-dark:    #827B74;
-	--theme-light:   #59534E;
-	--theme-lighter: #403B37;
+	--theme-lightest: #F5F1EB;
+	--theme-lighter:  #C9C1B8;
+	--theme-light:    #827B74;
+	--theme-dark:     #59534E;
+	--theme-darker:   #403B37;
 
-	--theme-red:     #F45D55;
-	--theme-yellow:  #F0BC27;
-	--theme-green:   #79C536;
-	--theme-blue:    #26B8D5;
+	--theme-red:      #F45D55;
+	--theme-yellow:   #F0BC27;
+	--theme-green:    #79C536;
+	--theme-blue:     #26B8D5;
 
 
-	--theme-app:                   var(--theme-light);
+	--theme-app:                   var(--theme-dark);
 	
-	--theme-toolbar:               var(--theme-dark);
-	--theme-toolbar-icons:         var(--theme-darkest);
-	--theme-toolbar-text:          var(--theme-darkest);
-	--theme-toolbar-options:       var(--theme-darker);
-	--theme-toolbar-options-set:   var(--theme-dark);
+	--theme-toolbar:               var(--theme-light);
+	--theme-toolbar-icons:         var(--theme-lightest);
+	--theme-toolbar-text:          var(--theme-lightest);
+	--theme-toolbar-options:       var(--theme-lighter1);
+	--theme-toolbar-options-set:   var(--theme-light);
 	
-	--theme-chords:                var(--theme-lighter);
-	--theme-chords-names:          var(--theme-darkest);
-	--theme-chords-zero:           var(--theme-light);
-	--theme-chords-zero-skip:      var(--theme-dark);
+	--theme-chords:                var(--theme-darker);
+	--theme-chords-names:          var(--theme-lightest);
+	--theme-chords-zero:           var(--theme-dark);
+	--theme-chords-zero-skip:      var(--theme-light);
 
-	--theme-frets:                 var(--theme-lighter);
-	--theme-frets-notes:           var(--theme-dark);
-	--theme-frets-notes-text:      var(--theme-lighter);
-	--theme-frets-zero:            var(--theme-light);
-	--theme-frets-zero-notes:      var(--theme-lighter);
-	--theme-frets-zero-notes-text: var(--theme-dark);
-	--theme-frets-dots:            var(--theme-darker);
+	--theme-frets:                 var(--theme-darker);
+	--theme-frets-notes:           var(--theme-light);
+	--theme-frets-notes-text:      var(--theme-darker);
+	--theme-frets-zero:            var(--theme-dark);
+	--theme-frets-zero-notes:      var(--theme-darker);
+	--theme-frets-zero-notes-text: var(--theme-light);
+	--theme-frets-dots:            var(--theme-lighter1);
 }
 
 * { 
@@ -44,6 +44,27 @@
 }
 
 body { background: var(--theme-app); }
+
+#orientation-overlay {
+	display: none;
+}
+
+@media (orientation: portrait) {
+	#orientation-overlay {
+		position: fixed; inset: 0; z-index: 1000;
+		background: var(--theme-app); color: var(--theme-lightest);
+		align-items: center; justify-content: center; flex-direction: column;
+		gap: 1.5rem; padding: 2rem; text-align: center;
+		display: flex;
+
+		.rotate-icon {
+			color: var(theme-toolbar-text);
+			font-size: 20VW;
+		}
+
+		p { font-size: 8VW; }
+	}
+}
 
 #layout {
 	--toolbar-height: 3rem;
@@ -224,7 +245,7 @@ body { background: var(--theme-app); }
 				}
 
 				&.selected {
-					background: var(--theme-dark);
+					background: var(--theme-light);
 					border-radius: 0.5rem;
 				}
 			}

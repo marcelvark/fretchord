@@ -10,6 +10,10 @@
 	<link rel="stylesheet" href="./style.css">
 </head>
 <body x-data="data">
+	<div id="orientation-overlay" role="alert" aria-labelledby="orientation-message">
+		<span class="rotate-icon" aria-hidden="true"></span>
+		<p id="orientation-message">Landscape only</p>
+	</div>
 	<div id="layout">
 		<nav x-data="{ toolbar: 'normal' }">
 			<!-- Chord categories come from chords.js. -->
