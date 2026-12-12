@@ -15,7 +15,7 @@
 		<p id="orientation-message">Landscape only</p>
 	</div>
 	<div id="layout">
-		<nav x-data="{ toolbar: 'normal' }">
+		<nav>
 			<!-- Chord categories come from chords.js. -->
 			<section class="main toolbar" x-show="toolbar === 'normal'">
 				<wa-radio-group
@@ -75,16 +75,27 @@
 				</div>
 			</section>
 
+			<section class="chordfinder toolbar" x-show="toolbar === 'chordfinder'">
+				<span>Find chords</span>
+				<wa-button @click="toolbar = 'normal'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="xmark"></wa-icon>
+				</wa-button>
+			</section>
+
 		</nav>
 		<main>
-			<section id="chords" role="radiogroup" aria-label="Chords for the selected scale">
-				<template x-for="(chord, index) in primaryChords" :key="chord.name">
+			<section
+				id="chords"
+				role="radiogroup"
+				:aria-label="toolbar === 'chordfinder' ? 'Chords matching selected notes' : 'Chords for the selected scale'"
+			>
+				<template x-for="(chord, index) in displayedChords" :key="chord.name">
 					<section
 						class="chord"
 						role="radio"
-						:aria-checked="selectedChord === chord.name"
+						:aria-checked="hasSelectedChordInCurrentMode && selectedChord === chord.name"
 						:tabindex="selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-						:class="{ selected: selectedChord === chord.name }"
+						:class="{ selected: hasSelectedChordInCurrentMode && selectedChord === chord.name }"
 						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
@@ -124,6 +135,7 @@
 										class="note"
 										:class="getFretNoteClasses(notesPerString.length - displayStringIndex - 1, fret - 1)"
 										x-text="string[fret - 1]"
+										@click="handleFretClick(notesPerString.length - displayStringIndex - 1, fret - 1)"
 									></span>
 								</span>
 							</template>

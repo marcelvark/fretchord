@@ -26,9 +26,12 @@ const noteIndices = {
 	B: 11, Cb: 11
 };
 
+const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
 
 Alpine.data('data', () => ({
+	toolbar: 'normal',
 	settings: {
 		scale: 'Major',
 		key: 'Bb',
@@ -37,11 +40,40 @@ Alpine.data('data', () => ({
 	},
 	selectedCategory: 'Basic',
 	selectedChord: null,
+	selectedChordMode: null,
 	chordSelectionLevel: 0,
+	selectedFrets: [null, null, null, null],
+	finderChords: [],
 	scales,
 	chordTypes,
 	chordIndices,
 	scaleChordSuggestions,
+
+	get selectedFretCount() {
+		return this.selectedFrets.filter(fret => fret !== null).length;
+	},
+
+	get selectedFretPitchClasses() {
+		return [...new Set(this.selectedFrets.flatMap((fret, stringIndex) =>
+			fret === null
+				? []
+				: [(this.noteIndex(this.settings.tuning[stringIndex]) + fret) % 12]
+		))];
+	},
+
+	get displayedChords() {
+		return this.toolbar === 'chordfinder'
+			? this.finderChords
+			: this.primaryChords;
+	},
+
+	get hasSelectedChordInCurrentMode() {
+		return this.selectedChord !== null && (
+			this.toolbar === 'chordfinder'
+				? this.selectedChordMode === 'chordfinder'
+				: this.selectedChordMode !== 'chordfinder'
+		);
+	},
 
 	get availableScales() {
 		return Object.keys(this.scales);
@@ -56,15 +88,17 @@ Alpine.data('data', () => ({
 	},
 
 	get selectedChordIndex() {
-		return this.primaryChords.findIndex(chord => chord.name === this.selectedChord);
+		return this.hasSelectedChordInCurrentMode
+			? this.displayedChords.findIndex(chord => chord.name === this.selectedChord)
+			: -1;
 	},
 
 	get selectedChordShape() {
-		return this.primaryChords.find(chord => chord.name === this.selectedChord)?.shape ?? null;
+		return this.displayedChords.find(chord => chord.name === this.selectedChord)?.shape ?? null;
 	},
 
 	get selectedChordPitchClasses() {
-		const chord = this.primaryChords.find(chord => chord.name === this.selectedChord);
+		const chord = this.displayedChords.find(chord => chord.name === this.selectedChord);
 		if (!chord) return [];
 
 		const rootIndex = this.noteIndex(chord.root);
@@ -113,6 +147,8 @@ Alpine.data('data', () => ({
 	},
 
 	isInSelectedChord(stringIndex, fret) {
+		if (!this.hasSelectedChordInCurrentMode) return false;
+
 		if (this.chordSelectionLevel === 1) {
 			return this.selectedChordShape?.[stringIndex] === fret;
 		}
@@ -144,6 +180,9 @@ Alpine.data('data', () => ({
 		return {
 			'in-scale': this.isInScale(stringIndex, fret),
 			'in-chord': this.isInSelectedChord(stringIndex, fret),
+			selected: this.toolbar === 'chordfinder' &&
+				!this.hasSelectedChordInCurrentMode &&
+				this.selectedFrets[stringIndex] === fret,
 			...(toneClass ? { [toneClass]: true } : {})
 		};
 	},
@@ -162,22 +201,42 @@ Alpine.data('data', () => ({
 
 	selectChord(chord) {
 		this.selectedChord = chord.name;
+		this.selectedChordMode = this.toolbar === 'chordfinder' ? 'chordfinder' : 'normal';
 		this.chordSelectionLevel = 1;
 	},
 
+	handleFretClick(stringIndex, fret) {
+		if (this.toolbar === 'normal') {
+			this.selectedFrets = Array(this.settings.tuning.length).fill(null);
+			this.finderChords = [];
+			if (this.selectedChordMode === 'chordfinder') {
+				this.selectedChord = null;
+				this.selectedChordMode = null;
+				this.chordSelectionLevel = 0;
+			}
+			this.toolbar = 'chordfinder';
+		}
+
+		if (this.toolbar === 'chordfinder') {
+			this.selectedFrets[stringIndex] = fret;
+			this.finderChords = this.findChordsForSelectedNotes();
+		}
+	},
+
 	toggleChord(chord) {
-		if (this.selectedChord !== chord.name) {
+		if (this.selectedChord !== chord.name || !this.hasSelectedChordInCurrentMode) {
 			this.selectChord(chord);
 		} else if (this.chordSelectionLevel === 1) {
 			this.chordSelectionLevel = 2;
 		} else {
 			this.selectedChord = null;
+			this.selectedChordMode = null;
 			this.chordSelectionLevel = 0;
 		}
 	},
 
 	handleChordKeydown(event, chordName) {
-		const chords = this.primaryChords;
+		const chords = this.displayedChords;
 		const currentIndex = chords.findIndex(chord => chord.name === chordName);
 		let nextIndex;
 
@@ -230,6 +289,68 @@ Alpine.data('data', () => ({
 		}
 
 		return generatedShapes.get(cacheKey);
+	},
+
+	findChordsForSelectedNotes() {
+		if (this.selectedFretCount < 2) return [];
+
+		const selectedPitchClasses = new Set(this.selectedFretPitchClasses);
+		const scalePitchClasses = new Set(this.scaleIndices);
+		const scaleSuggestions = this.scaleChordSuggestions[this.settings.scale];
+		const scaleChordKeys = new Set(this.scaleNotes.flatMap((root, degreeIndex) => {
+			const rootIndex = this.noteIndex(root);
+			const suggestedExtensions = scaleSuggestions?.[degreeIndex];
+
+			return allChordTypes.flatMap(chordType => {
+				const isSuggested = suggestedExtensions
+					? suggestedExtensions.includes(chordType.extension)
+					: chordType.intervals.every(interval =>
+						scalePitchClasses.has((rootIndex + interval) % 12)
+					);
+
+				return isSuggested ? [`${rootIndex}:${chordType.extension}`] : [];
+			});
+		}));
+
+		const rankedChords = chordRootNames.flatMap(root => {
+			const rootIndex = this.noteIndex(root);
+
+			return allChordTypes.flatMap(chordType => {
+				const chordPitchClasses = [...new Set(chordType.intervals.map(interval =>
+					(rootIndex + interval) % 12
+				))];
+
+				if (
+					chordPitchClasses.length !== selectedPitchClasses.size ||
+					![...selectedPitchClasses].every(pitchClass =>
+						chordPitchClasses.includes(pitchClass)
+					)
+				) {
+					return [];
+				}
+
+				const name = root + chordType.extension;
+				const shapes = this.getChordShapes(root, chordType);
+				const shapeIndex = this.chordIndices[name] ?? 0;
+
+				return [{
+					chord: {
+						name,
+						root,
+						type: chordType.extension,
+						intervals: chordType.intervals,
+						shape: shapes[shapeIndex] ?? shapes[0] ?? null
+					},
+					inScale: scaleChordKeys.has(`${rootIndex}:${chordType.extension}`)
+				}];
+			});
+		});
+
+		return rankedChords
+			.sort((a, b) =>
+				Number(b.inScale) - Number(a.inScale)
+			)
+			.map(({ chord }) => chord);
 	},
 
 	get primaryChords() {
