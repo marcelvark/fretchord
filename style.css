@@ -16,7 +16,7 @@
 	--theme-toolbar:               var(--theme-light);
 	--theme-toolbar-icons:         var(--theme-lightest);
 	--theme-toolbar-text:          var(--theme-lightest);
-	--theme-toolbar-options:       var(--theme-lighter1);
+	--theme-toolbar-options:       var(--theme-lighter);
 	--theme-toolbar-options-set:   var(--theme-light);
 	
 	--theme-chords:                var(--theme-darker);
