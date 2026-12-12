@@ -10,7 +10,7 @@
 	--color-green:    #79C536;
 	--color-blue:     #26B8D5;
 
-	--wa-font-family-body: 'Noto Sans Variable', sans-serif;
+	--wa-font-family-body: 'Encode Sans Variable', sans-serif;
 
 	--theme-app:                   var(--color-dark);
 	--theme-app-text:              var(--color-lightest);
@@ -152,7 +152,8 @@ body { background: var(--theme-app); }
 		}
 
 		.tabs {
-			font-stretch: condensed;
+			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
+			font-family: var(--wa-font-family-body);
 			display: flex; flex: 0 0 auto; align-items: stretch;
 			width: max-content; height: 100%;
 			padding: 0.5rem 0 0;
