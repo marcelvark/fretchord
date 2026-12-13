@@ -4,6 +4,9 @@ import { faRotate } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, generateChordShapes } from './chords.js';
 import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
+import { chordPitches, scalePitches } from './audio-notes.js';
+import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
+import { registerHold } from './hold.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -32,6 +35,8 @@ const noteIndices = {
 const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
+
+registerHold(Alpine, { unlock: unlockAudio, stop: stopAudio });
 
 Alpine.data('data', () => ({
 	toolbar: 'normal',
@@ -130,6 +135,18 @@ Alpine.data('data', () => ({
 
 	noteIndex(note) {
 		return noteIndices[note];
+	},
+
+	previewScale(key, scale) {
+		const scaleKeys = this.scales[scale];
+		const scaleKey = key in scaleKeys
+			? key
+			: Object.keys(scaleKeys).find(candidate => this.noteIndex(candidate) === this.noteIndex(key));
+		playScale(scalePitches(scaleKeys[scaleKey]));
+	},
+
+	previewChord(chord) {
+		if (chord.shape) playChord(chordPitches(chord.shape, this.settings.tuning));
 	},
 
 	get notesPerString() {

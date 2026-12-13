@@ -14,6 +14,13 @@ npm run dev
 serves that build locally. The first visit must be online so the service worker can
 cache the app for later offline use.
 
+### Listening to notes
+
+Press and hold a key or scale pill to hear its scale, or a chord diagram to hear
+its displayed fingering strummed. Release to stop playback; a short tap still
+selects the item. On a keyboard, focus an item and hold P to play it. Chord
+playback uses re-entrant G4–C4–E4–A4 tuning.
+
 ### Chord shape viewer
 
 With the development server running, open `/sandbox/chords.html` to inspect and
