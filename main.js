@@ -1,15 +1,17 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faRotate } from '@fortawesome/free-solid-svg-icons';
+import { faRotate, faVolume, faVolumeXmark } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, generateChordShapes } from './chords.js';
 import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
+import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/button/button.js';
+import '@awesome.me/webawesome/dist/components/drawer/drawer.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
@@ -34,28 +36,23 @@ const noteIndices = {
 const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
+const soundIcons = {
+	muted: `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`,
+	unmuted: `data:image/svg+xml,${encodeURIComponent(icon(faVolumeXmark).html.join(''))}`
+};
 let previewRequest = 0;
-
-function preview(pitches, play) {
-	const request = ++previewRequest;
-	stopAudio();
-	if (!pitches) return;
-	unlockAudio()
-		.then(() => {
-			if (request === previewRequest) play(pitches);
-		})
-		.catch(error => console.error('Unable to play notes:', error));
-}
 
 Alpine.data('data', () => ({
 	toolbar: 'normal',
+	soundMuted: false,
+	soundIcons,
 	settings: {
 		scale: 'Major',
 		key: 'Bb',
-		tuning: ['G', 'C', 'E', 'A'],
 		dots: [5, 7, 10],
 	},
 	selectedCategory: 'Basic',
+	selectedTuning: 'gCEA',
 	selectedChord: null,
 	selectedChordMode: null,
 	chordSelectionLevel: 0,
@@ -66,6 +63,10 @@ Alpine.data('data', () => ({
 	chordIndices,
 	scaleChordSuggestions,
 
+	get tuning() {
+		return tuningNotes(tunings[this.selectedTuning]);
+	},
+
 	get selectedFretCount() {
 		return this.selectedFrets.filter(fret => fret !== null).length;
 	},
@@ -74,7 +75,7 @@ Alpine.data('data', () => ({
 		return [...new Set(this.selectedFrets.flatMap((fret, stringIndex) =>
 			fret === null
 				? []
-				: [(this.noteIndex(this.settings.tuning[stringIndex]) + fret) % 12]
+				: [(this.noteIndex(this.tuning[stringIndex]) + fret) % 12]
 		))];
 	},
 
@@ -146,7 +147,28 @@ Alpine.data('data', () => ({
 		return noteIndices[note];
 	},
 
+	toggleSound() {
+		this.soundMuted = !this.soundMuted;
+		if (this.soundMuted) {
+			previewRequest++;
+			stopAudio();
+		}
+	},
+
+	preview(pitches, play) {
+		if (this.soundMuted) return;
+		const request = ++previewRequest;
+		stopAudio();
+		if (!pitches) return;
+		unlockAudio()
+			.then(() => {
+				if (request === previewRequest) play(pitches);
+			})
+			.catch(error => console.error('Unable to play notes:', error));
+	},
+
 	prepareAudio() {
+		if (this.soundMuted) return;
 		unlockAudio().catch(error => console.error('Unable to start audio:', error));
 	},
 
@@ -160,16 +182,32 @@ Alpine.data('data', () => ({
 		this.previewScale();
 	},
 
+	selectTuning(tuning) {
+		if (tuning === this.selectedTuning) return;
+
+		previewRequest++;
+		stopAudio();
+		const previousNotes = this.tuning;
+		this.selectedTuning = tuning;
+		if (previousNotes.some((note, index) => note !== this.tuning[index])) {
+			this.selectedChord = null;
+			this.selectedChordMode = null;
+			this.chordSelectionLevel = 0;
+			this.selectedFrets = Array(this.tuning.length).fill(null);
+			this.finderChords = [];
+		}
+	},
+
 	previewScale() {
-		preview(scalePitches(this.scaleNotes), playScale);
+		this.preview(scalePitches(this.scaleNotes), playScale);
 	},
 
 	previewChord(chord) {
-		preview(chord.shape ? chordPitches(chord.shape, this.settings.tuning) : null, playChord);
+		this.preview(chord.shape ? chordPitches(chord.shape, tunings[this.selectedTuning]) : null, playChord);
 	},
 
 	get notesPerString() {
-		return this.settings.tuning.map(openNote => {
+		return this.tuning.map(openNote => {
 			const first = this.noteIndex(openNote);
 			return Array.from({ length: 13 }, (_, fret) => {
 				const index = (first + fret) % 12;
@@ -180,7 +218,7 @@ Alpine.data('data', () => ({
 	},
 
 	isInScale(stringIndex, fret) {
-		const openIndex = this.noteIndex(this.settings.tuning[stringIndex]);
+		const openIndex = this.noteIndex(this.tuning[stringIndex]);
 		const index = (openIndex + fret) % 12;
 		return this.scaleIndices.includes(index);
 	},
@@ -194,7 +232,7 @@ Alpine.data('data', () => ({
 
 		if (this.chordSelectionLevel !== 2) return false;
 
-		const openIndex = this.noteIndex(this.settings.tuning[stringIndex]);
+		const openIndex = this.noteIndex(this.tuning[stringIndex]);
 		return this.selectedChordPitchClasses.includes((openIndex + fret) % 12);
 	},
 
@@ -206,7 +244,7 @@ Alpine.data('data', () => ({
 	selectedChordToneClass(stringIndex, fret) {
 		if (!this.isInSelectedChord(stringIndex, fret)) return '';
 
-		const openIndex = this.noteIndex(this.settings.tuning[stringIndex]);
+		const openIndex = this.noteIndex(this.tuning[stringIndex]);
 		return this.chordToneClass(
 			this.selectedChordTonePitchClasses,
 			(openIndex + fret) % 12
@@ -236,7 +274,7 @@ Alpine.data('data', () => ({
 		const tones = chord.shape.map((fret, stringIndex) => {
 			if (fret < 0) return undefined;
 
-			const pitchClass = (this.noteIndex(this.settings.tuning[stringIndex]) + fret) % 12;
+			const pitchClass = (this.noteIndex(this.tuning[stringIndex]) + fret) % 12;
 			return chordPitchClasses.indexOf(pitchClass);
 		});
 
@@ -253,7 +291,7 @@ Alpine.data('data', () => ({
 
 	handleFretClick(stringIndex, fret) {
 		if (this.toolbar === 'normal') {
-			this.selectedFrets = Array(this.settings.tuning.length).fill(null);
+			this.selectedFrets = Array(this.tuning.length).fill(null);
 			this.finderChords = [];
 			if (this.selectedChordMode === 'chordfinder') {
 				this.selectedChord = null;
@@ -325,20 +363,24 @@ Alpine.data('data', () => ({
 
 	getChordShapes(root, chordType) {
 		const cacheKey = JSON.stringify([
-			this.settings.tuning,
+			this.tuning,
 			root,
 			chordType.intervals
 		]);
 
 		if (!generatedShapes.has(cacheKey)) {
 			generatedShapes.set(cacheKey, generateChordShapes({
-				tuning: this.settings.tuning,
+				tuning: this.tuning,
 				root,
 				intervals: chordType.intervals
 			}));
 		}
 
 		return generatedShapes.get(cacheKey);
+	},
+
+	getChordShapeIndex(name) {
+		return ['gCEA', 'GCEA'].includes(this.selectedTuning) ? this.chordIndices[name] ?? 0 : 0;
 	},
 
 	findChordsForSelectedNotes() {
@@ -381,7 +423,7 @@ Alpine.data('data', () => ({
 
 				const name = root + chordType.extension;
 				const shapes = this.getChordShapes(root, chordType);
-				const shapeIndex = this.chordIndices[name] ?? 0;
+				const shapeIndex = this.getChordShapeIndex(name);
 
 				return [{
 					chord: {
@@ -430,7 +472,7 @@ Alpine.data('data', () => ({
 					const shapes = this.getChordShapes(root, chordType);
 					if (!shapes.length) return [];
 
-					const shapeIndex = this.chordIndices[name] ?? 0;
+					const shapeIndex = this.getChordShapeIndex(name);
 
 					return [{
 						name,

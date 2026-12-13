@@ -10,8 +10,8 @@ export function scalePitches(notes) {
 	});
 }
 
-export function chordPitches(shape, tuning) {
+export function chordPitches(shape, openPitches) {
 	return shape.map((fret, index) =>
-		fret < 0 ? null : 60 + pitchClass(tuning[index]) + fret
+		fret < 0 ? null : openPitches[index] + fret
 	);
 }

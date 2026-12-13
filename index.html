@@ -31,10 +31,17 @@
 				<div>
 					<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
 						<span x-text="scaleKey"></span>&nbsp;
-						<span x-text="settings.scale"></span>
+						<span class="scale-label" x-text="settings.scale"></span>
 					</wa-button>
-					<wa-button size="m" variant="neutral" appearance="plain">
-						<wa-icon name="ellipsis-vertical"></wa-icon>
+					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="soundMuted ? soundIcons.muted : soundIcons.unmuted"
+							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
+					</wa-button>
+					<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
+						<wa-icon name="guitar" label="Select tuning"></wa-icon>
+					</wa-button>
+					<wa-button @click="$refs.menuDrawer.open = true" aria-haspopup="dialog" aria-controls="menu-drawer" size="m" variant="neutral" appearance="plain">
+						<wa-icon name="circle-question" label="Open menu"></wa-icon>
 					</wa-button>
 				</div>
 			</section>
@@ -81,6 +88,27 @@
 						<wa-icon name="xmark"></wa-icon>
 					</wa-button>
 				</div>
+			</section>
+
+			<section class="tuning toolbar" x-show="toolbar === 'tunings'">
+				<div class="options">
+					<wa-radio-group label="Tuning" orientation="horizontal" :value="selectedTuning"
+						@change="selectTuning($event.target.value)">
+						<wa-radio appearance="button" value="gCEA">Standard</wa-radio>
+						<wa-radio appearance="button" value="GCEA">Low-G</wa-radio>
+						<wa-radio appearance="button" value="aDF#B">D-Tuning</wa-radio>
+						<wa-radio appearance="button" value="DGBE">Baritone</wa-radio>
+					</wa-radio-group>
+				</div>
+				<section class="toolbar-title" x-text="selectedTuning" style="width: 3.3em"></section>
+				<wa-button size="m" variant="neutral" appearance="plain">
+					<wa-icon name="hand-point-right" label="Open menu"></wa-icon>
+				</wa-button>
+				<!-- <div> -->
+				<wa-button @click="toolbar = 'normal'" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="xmark" label="Close tuning selection"></wa-icon>
+				</wa-button>
+				<!-- </div> -->
 			</section>
 
 			<section class="chordfinder toolbar" x-show="toolbar === 'chordfinder'">
@@ -131,7 +159,7 @@
 							</template>
 						</div>
 					</template>
-					<div id="dots">
+					<div id="side-dots">
 						<template x-for="fret in 13" :key="fret">
 							<span class="dot" :class="{ draw: settings.dots.includes(fret - 1) }"></span>
 						</template>
@@ -140,5 +168,6 @@
 			</section>
 		</main>
 	</div>
+	<wa-drawer id="menu-drawer" x-ref="menuDrawer" placement="top" label="Fretchord"></wa-drawer>
 </body>
 </html>

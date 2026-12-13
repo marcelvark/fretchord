@@ -1,6 +1,7 @@
 import { deepStrictEqual } from 'node:assert/strict';
 import { test } from 'node:test';
 import { chordPitches, scalePitches } from '../audio-notes.js';
+import { tunings } from '../tunings.js';
 
 test('scale pitches ascend across octave boundaries and enharmonic spellings', () => {
 	deepStrictEqual(scalePitches(['Gb', 'Ab', 'Bb', 'Cb', 'Db', 'Eb', 'F']), [66, 68, 70, 71, 73, 75, 77]);
@@ -8,6 +9,13 @@ test('scale pitches ascend across octave boundaries and enharmonic spellings', (
 });
 
 test('chord pitches follow the displayed shape and skip muted strings', () => {
-	deepStrictEqual(chordPitches([0, 0, 0, 3], ['G', 'C', 'E', 'A']), [67, 60, 64, 72]);
-	deepStrictEqual(chordPitches([-1, 0, 6, 6], ['G', 'C', 'E', 'A']), [null, 60, 70, 75]);
+	deepStrictEqual(chordPitches([0, 0, 0, 3], tunings.gCEA), [67, 60, 64, 72]);
+	deepStrictEqual(chordPitches([-1, 0, 6, 6], tunings.gCEA), [null, 60, 70, 75]);
+});
+
+test('chord playback uses the string octaves of each tuning', () => {
+	const shape = [0, 0, 0, 3];
+	deepStrictEqual(chordPitches(shape, tunings.GCEA), [55, 60, 64, 72]);
+	deepStrictEqual(chordPitches(shape, tunings['aDF#B']), [69, 62, 66, 74]);
+	deepStrictEqual(chordPitches(shape, tunings.DGBE), [50, 55, 59, 67]);
 });
