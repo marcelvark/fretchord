@@ -47,9 +47,10 @@ export function renderAscii(name, shape) {
 }
 
 // SVG units: one cell is 1x1; the fret number sits right of the string columns.
-const LABEL_WIDTH = 1;
-const DOT_RADIUS = 0.28;
-const OPEN_RADIUS = 0.2;
+const LABEL_GAP = 0.2;
+const DIGIT_WIDTH = 0.4;
+const DOT_RADIUS = 0.3;
+const OPEN_RADIUS = 0.25;
 const MUTE_SIZE = 0.2;
 
 /*
@@ -85,9 +86,9 @@ export function renderSvg(shape, tones = []) {
 	}));
 
 	if (firstFret > 0) {
-		parts.push(`<text class="fret-number" x="${columns + 0.15}" y="0.5">${firstFret}</text>`);
+		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="0.5">${firstFret}</text>`);
 	}
 
-	const width = columns + (firstFret > 0 ? LABEL_WIDTH : 0);
+	const width = columns + (firstFret > 0 ? LABEL_GAP + DIGIT_WIDTH * String(firstFret).length : 0);
 	return `<svg viewBox="0 0 ${width} ${rowCount}" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
 }

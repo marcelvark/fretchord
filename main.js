@@ -228,6 +228,12 @@ Alpine.data('data', () => ({
 		if (this.toolbar === 'chordfinder') {
 			this.selectedFrets[stringIndex] = fret;
 			this.finderChords = this.findChordsForSelectedNotes();
+			if (this.selectedChordMode === 'chordfinder' &&
+				!this.finderChords.some(chord => chord.name === this.selectedChord)) {
+				this.selectedChord = null;
+				this.selectedChordMode = null;
+				this.chordSelectionLevel = 0;
+			}
 		}
 	},
 

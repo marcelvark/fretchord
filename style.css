@@ -278,6 +278,8 @@ body { background: var(--theme-app); }
 				padding: 0.5rem 0.5rem 0; height: 100%;
 				border-radius: 0.5rem;
 
+				&.selected { background: var(--theme-app-focus); }
+
 				.string {
 					background: var(--theme-frets);
 					display: grid;  grid-template-columns: repeat(13, 1fr);

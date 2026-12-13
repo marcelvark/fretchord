@@ -76,7 +76,7 @@
 			</section>
 
 			<section class="chordfinder toolbar" x-show="toolbar === 'chordfinder'">
-				<span class="toolbar-title">Find chords</span>
+				<span class="toolbar-title">Find chords...</span>
 				<wa-button @click="toolbar = 'normal'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
@@ -105,7 +105,7 @@
 				</template>
 			</section>
 			<section id="frets">
-				<section id="fretboard">
+				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && !hasSelectedChordInCurrentMode }">
 					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
 						<div class="string">
 							<template x-for="fret in 13" :key="fret">
