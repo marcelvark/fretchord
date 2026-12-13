@@ -12,7 +12,7 @@
 <body x-data="data">
 	<div id="orientation-overlay" role="alert" aria-labelledby="orientation-message">
 		<span class="rotate-icon" aria-hidden="true"></span>
-		<p id="orientation-message">Landscape only</p>
+		<p id="orientation-message">Rotate</p>
 	</div>
 	<div id="layout">
 		<nav>
@@ -76,7 +76,7 @@
 			</section>
 
 			<section class="chordfinder toolbar" x-show="toolbar === 'chordfinder'">
-				<span>Find chords</span>
+				<span class="toolbar-title">Find chords</span>
 				<wa-button @click="toolbar = 'normal'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
@@ -100,25 +100,7 @@
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
 						<span class="name" x-text="chord.name"></span>
-						<div class="diagram">
-							<template x-for="(string, stringIndex) in settings.tuning" :key="stringIndex">
-								<div class="string">
-									<template x-for="fret in 6" :key="fret">
-										<span
-											class="fret"
-											:class="{ zero: fret === 1 }"
-										>
-											<template x-if="chord.shape?.[stringIndex] === fret - 1">
-												<span class="down" :class="chordDotClass(chord, stringIndex)"></span>
-											</template>
-											<template x-if="fret === 1 && chord.shape?.[stringIndex] === -1">
-												<span class="skip"></span>
-											</template>
-										</span>
-									</template>
-								</div>
-							</template>
-						</div>
+						<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
 					</section>
 				</template>
 			</section>

@@ -14,6 +14,17 @@ npm run dev
 serves that build locally. The first visit must be online so the service worker can
 cache the app for later offline use.
 
+### Chord shape viewer
+
+With the development server running, open `/sandbox/chords.html` to inspect and
+cycle through standard-tuning shapes up to fret 12. The viewer shows shapes that
+fit within six rows; a number beside the first row indicates its fret, with
+open and muted strings also shown there.
+Copy the JSON selection into `chordIndices` in `chords.js`; use Load to restore
+an edited selection and Reset to return to the indices in that file. Enharmonic
+spellings are selected separately. The app uses the same shapes and the same
+layout rules (`diagram.js`); the viewer renders them as ASCII and the app as SVG.
+
 ## App icons
 
 The browser favicon and PWA manifest use `public/favicon.svg` as the standard scalable

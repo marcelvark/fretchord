@@ -3,7 +3,8 @@
 	--color-lighter:  #C9C1B8;
 	--color-light:    #827B74;
 	--color-dark:     #59534E;
-	--color-darker:   #403B37;
+	/* --color-darker:   #403B37; */
+	--color-darker:   #44403C;
 
 	--color-red:      #F45D55;
 	--color-yellow:   #F0BC27;
@@ -17,9 +18,11 @@
 	--theme-app-focus:             var(--color-light);
 	
 	--theme-toolbar:               var(--color-light);
+	--theme-toolbar-title:         var(--color-lighter);
 	--theme-toolbar-icons:         var(--color-lightest);
 	--theme-toolbar-text:          var(--color-lightest);
 	--theme-toolbar-options:       var(--color-lighter);
+	--theme-toolbar-options-text:  var(--color-dark);
 	--theme-toolbar-options-set:   var(--color-light);
 	
 	--theme-chords:                var(--color-darker);
@@ -88,6 +91,10 @@ body { background: var(--theme-app); }
 		.toolbar {
 			gap: 0.5rem; height: 100%; min-width: 0;
 			flex: 1; align-items: stretch; display: flex;
+
+			.toolbar-title {
+				color: var(--theme-toolbar-title);
+			}
 		}
 
 		.main.toolbar {
@@ -135,7 +142,7 @@ body { background: var(--theme-app); }
 						font-size: 1.5rem; font-weight: 500;
 						padding: 0 1rem;
 
-						&::part(label) { color: var(--theme-toolbar); }
+						&::part(label) { color: var(--theme-toolbar-options-text); }
 						&:state(checked) { 
 							&::part(label) { color: var(--theme-toolbar-icons); }
 							background: var(--theme-toolbar-options-set);
@@ -176,7 +183,7 @@ body { background: var(--theme-app); }
 				display: flex; flex: 0 0 auto;
 				align-items: center; height: 100%; min-height: 100%;
 				font-size: 1.5rem; font-weight: 500;
-				padding: 0 1.5rem;
+				padding: 0 1rem;
 
 				&::part(label) { color: var(--theme-toolbar-icons); }
 				&:state(checked) { background: var(--theme-app); }
@@ -210,45 +217,41 @@ body { background: var(--theme-app); }
 			> * { flex: 0 0 auto; }
 
 			.chord {
-				display: flex; flex-direction: column; align-items: center;
-				width: 9rem;
-				width: calc(66.667cqh - 0.8rem);
+				display: flex; flex-direction: column; align-items: flex-start;
+				width: auto;
 				height: 100%; padding: 0.25rem 0.5rem 0.5rem;
 
 				.diagram {
-					background: var(--theme-chords);
-					aspect-ratio: 4 / 6;
-					width: 100%;
-					flex: 1; min-height: 0;
-					grid-template-columns: repeat(4, minmax(0, 1fr));
-					grid-template-rows: minmax(0, 1fr);
-					display: grid;
+					height: calc(100cqh - 3rem);
 
-					.string {
-						grid-template-rows: repeat(6, minmax(0, 1fr)); display: grid;
+					svg {
+						display: block; height: 100%; width: auto;
 
-						.fret {
-							width: 100%; height: 100%;
-							display: grid; place-items: center;
+						.bg   { fill: var(--theme-chords); }
+						.zero { fill: var(--theme-chords-zero); }
+						.grid { fill: none; stroke: var(--theme-app); stroke-width: 0.05; }
 
-							&:nth-child(n+4) {
-								border-top: 1px solid var(--theme-app);
-							}
+						.mute, .open {
+							fill: none; stroke: var(--theme-chords-zero-skip);
+							stroke-width: 0.10; stroke-linecap: round;
+						}
 
-							&.zero { 
-								background: var(--theme-chords-zero); 
-							}
+						.mute { stroke: var(--theme-chords-names); }
 
-							.down, .skip {
-								width: 0.9rem; height: 0.9rem;
-								border-radius: 50%;
-							}
+						.note0 { fill: var(--theme-frets-notes-note0); }
+						.note1 { fill: var(--theme-frets-notes-note1); }
+						.note2 { fill: var(--theme-frets-notes-note2); }
+						.note3 { fill: var(--theme-frets-notes-note3); }
 
-							.note0 { background: var(--theme-frets-notes-note0); }
-							.note1 { background: var(--theme-frets-notes-note1); }
-							.note2 { background: var(--theme-frets-notes-note2); }
-							.note3 { background: var(--theme-frets-notes-note3); }
-							.skip  { background: var(--theme-chords-zero-skip);  }
+						.open.note0 { stroke: var(--theme-frets-notes-note0); fill: none; }
+						.open.note1 { stroke: var(--theme-frets-notes-note1); fill: none; }
+						.open.note2 { stroke: var(--theme-frets-notes-note2); fill: none; }
+						.open.note3 { stroke: var(--theme-frets-notes-note3); fill: none; }
+
+						.fret-number {
+							fill: var(--theme-chords-names);
+							font: 500 0.8px 'Encode Sans Condensed', sans-serif;
+							dominant-baseline: central;
 						}
 					}
 				}

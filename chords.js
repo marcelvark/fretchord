@@ -2,6 +2,10 @@ export const NOTE_VALUES = {
   C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11
 };
 
+export const CHORD_MAX_FRET = 12;
+export const CHORD_SHAPE_LIMIT = 10;
+export const CHORD_DIAGRAM_ROWS = 6;
+
 export const chordTypes = {
   'Basic': [
       { name: 'Major', extension: '', intervals:                   [0, 4,  7    ] },
@@ -59,15 +63,15 @@ chordTypesList.forEach(chord => {
 });
 
 export const chordIndices = {
-"C#": 1,
-"C#dim": 2,
-"C#m": 3,
-"Cdim": 1,
-"E6": 1,
-"Edim": 1,
-"Em": 2
+  "C#": 1,
+  "C#dim": 2,
+  "C#m": 3,
+  "Cdim": 1,
+  "Cm9": 1,
+  "E6": 1,
+  "Edim": 1,
+  "Em": 2
 }
-
 export function pitchClass(note) {
   const match = note.match(/^([A-Ga-g])([#b]*)(-?\d+)?$/);
   if (!match) {
@@ -149,4 +153,19 @@ export function generateChord({
       })
       .slice(0, limit)
       .map(result => result.frets);
+}
+
+export function generateChordShapes({ tuning, root, intervals }) {
+  return generateChord({
+      tuning,
+      root,
+      intervals,
+      maxFret: CHORD_MAX_FRET,
+      limit: Infinity
+  })
+      .filter(shape => {
+          const fretted = shape.filter(fret => fret > 0);
+          return fretted.length === 0 || Math.max(...fretted) - Math.min(...fretted) < CHORD_DIAGRAM_ROWS;
+      })
+      .slice(0, CHORD_SHAPE_LIMIT);
 }

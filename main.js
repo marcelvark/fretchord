@@ -1,7 +1,8 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faRotate } from '@fortawesome/free-solid-svg-icons';
-import { chordIndices, chordTypes, generateChord } from './chords.js';
+import { chordIndices, chordTypes, generateChordShapes } from './chords.js';
+import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
@@ -189,16 +190,21 @@ Alpine.data('data', () => ({
 		};
 	},
 
-	chordDotClass(chord, stringIndex) {
-		const fret = chord.shape?.[stringIndex];
-		if (fret == null || fret < 0) return '';
+	chordDiagramSvg(chord) {
+		if (!chord.shape) return '';
 
 		const rootIndex = this.noteIndex(chord.root);
-		const pitchClass = (this.noteIndex(this.settings.tuning[stringIndex]) + fret) % 12;
 		const chordPitchClasses = [...new Set(
 			chord.intervals.map(interval => (rootIndex + interval) % 12)
 		)];
-		return this.chordToneClass(chordPitchClasses, pitchClass);
+		const tones = chord.shape.map((fret, stringIndex) => {
+			if (fret < 0) return undefined;
+
+			const pitchClass = (this.noteIndex(this.settings.tuning[stringIndex]) + fret) % 12;
+			return chordPitchClasses.indexOf(pitchClass);
+		});
+
+		return renderSvg(chord.shape, tones);
 	},
 
 	selectChord(chord) {
@@ -281,12 +287,10 @@ Alpine.data('data', () => ({
 		]);
 
 		if (!generatedShapes.has(cacheKey)) {
-			generatedShapes.set(cacheKey, generateChord({
+			generatedShapes.set(cacheKey, generateChordShapes({
 				tuning: this.settings.tuning,
 				root,
-				intervals: chordType.intervals,
-				maxFret: 5,
-				limit: 10
+				intervals: chordType.intervals
 			}));
 		}
 

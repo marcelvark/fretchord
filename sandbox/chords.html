@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chords</title>
+<style>
+  body {
+    font-family: monospace;
+    padding: 1rem;
+  }
+
+  h1,
+  h2 {
+    font-family: sans-serif;
+  }
+
+  h2 {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  #chord-state {
+    width: 100%;
+  }
+
+  .chord-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .chord-diagram {
+    background: white;
+    padding: 1rem;
+    border-radius: 4px;
+    border: 2px solid #ddd;
+    cursor: pointer;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+  }
+
+  .chord-diagram:hover {
+    border-color: #888;
+  }
+
+  .chord-diagram pre {
+    margin: 0;
+    line-height: 1.1;
+    font-size: 0.6rem;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Chords</h1>
+<p>Click a chord to cycle through shapes in standard G-C-E-A tuning, up to fret 12.
+  A number beside the first row indicates that row's fret.
+  Chord names are selected separately for each spelling, such as C# and Db.</p>
+<p>Copy the selection below into <code>chordIndices</code> in <code>chords.js</code> to use it in the app.
+  The app's diagrams do not yet show frets above 5.</p>
+
+<div>
+  <label for="chord-state">Selected shape indices (JSON)</label>
+  <textarea id="chord-state" rows="6" cols="80"></textarea>
+  <button id="load-state-btn">Load</button>
+  <button id="reset-btn">Reset</button>
+</div>
+
+<div id="charts"></div>
+
+<div>
+  <h2>Selected fret shapes:</h2>
+  <code id="chord-output" style="display: block; padding: 1rem; font-size: 0.5rem;"></code>
+</div>
+
+<script type="module">
+  import { chordTypesList, generateChordShapes, chordIndices, pitchClass } from '../chords.js';
+  import { renderAscii } from '../diagram.js';
+  import scales from '../scales.js';
+
+  // UI state management
+  const container = document.getElementById('charts');
+  const stateTextarea = document.getElementById('chord-state');
+  const outputCode = document.getElementById('chord-output');
+  const loadBtn = document.getElementById('load-state-btn');
+  const resetBtn = document.getElementById('reset-btn');
+
+  const chordDiagrams = new Map();
+
+  let currentState = { ...chordIndices };
+
+  const updateStateDisplay = () => {
+    const displayState = {};
+    Object.keys(currentState).sort().forEach(key => {
+      if (currentState[key] !== 0) {
+        displayState[key] = currentState[key];
+      }
+    });
+    stateTextarea.value = JSON.stringify(displayState, null, 2);
+  };
+
+  const updateOutputDisplay = () => {
+    const output = {};
+    chordDiagrams.forEach((diagram, key) => {
+      const index = currentState[key] ?? 0;
+      output[key] = diagram.chords[index];
+    });
+    // Sort by key
+    const sortedOutput = {};
+    Object.keys(output).sort().forEach(key => {
+      sortedOutput[key] = output[key];
+    });
+    outputCode.textContent = JSON.stringify(sortedOutput);
+  };
+
+  const updateDiagramFromState = (key) => {
+    if (chordDiagrams.has(key)) {
+      const diagram = chordDiagrams.get(key);
+      const index = currentState[key] ?? 0;
+      const diagramText = renderAscii(diagram.chordName, diagram.chords[index]);
+      diagram.pre.textContent = diagramText;
+      diagram.button.setAttribute('aria-label', `${key}, shape ${index + 1} of ${diagram.chords.length}`);
+    }
+  };
+
+  loadBtn.addEventListener('click', () => {
+    try {
+      const newState = JSON.parse(stateTextarea.value);
+      if (!newState || typeof newState !== 'object' || Array.isArray(newState)) {
+        throw new Error('Expected an object mapping chord names to shape indices.');
+      }
+      for (const [key, index] of Object.entries(newState)) {
+        const diagram = chordDiagrams.get(key);
+        if (!diagram || !Number.isInteger(index) || index < 0 || index >= diagram.chords.length) {
+          throw new Error(`Invalid chord or shape index: ${key} = ${JSON.stringify(index)}`);
+        }
+      }
+      currentState = newState;
+      updateStateDisplay();
+      updateOutputDisplay();
+      chordDiagrams.forEach((diagram, key) => {
+        updateDiagramFromState(key);
+      });
+    } catch (e) {
+      alert('Could not load selection: ' + e.message);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    currentState = { ...chordIndices };
+    updateStateDisplay();
+    updateOutputDisplay();
+    chordDiagrams.forEach((diagram, key) => {
+      updateDiagramFromState(key);
+    });
+  });
+
+  // Notes
+  const notes = [...new Set([
+    ...Object.values(scales).flatMap(scale => Object.values(scale).flat()),
+    'C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'
+  ])].sort((a, b) => pitchClass(a) - pitchClass(b) || a.localeCompare(b));
+
+  notes.forEach(note => {
+    const noteSection = document.createElement('div');
+    const heading = document.createElement('h2');
+    heading.textContent = note;
+    noteSection.appendChild(heading);
+    const grid = document.createElement('div');
+    grid.className = 'chord-grid';
+    chordTypesList.forEach(chordType => {
+      const chords = generateChordShapes({
+        root: note,
+        intervals: chordType.intervals
+      });
+
+      if (chords.length > 0) {
+        const chordName = note + chordType.extension;
+        const key = chordName;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'chord-diagram';
+
+        const pre = document.createElement('pre');
+
+        chordDiagrams.set(key, {
+          button,
+          pre,
+          chords,
+          chordName
+        });
+        updateDiagramFromState(key);
+
+        button.addEventListener('click', () => {
+          currentState[key] = ((currentState[key] ?? 0) + 1) % chords.length;
+          updateStateDisplay();
+          updateOutputDisplay();
+          updateDiagramFromState(key);
+        });
+
+        button.appendChild(pre);
+        grid.appendChild(button);
+      }
+    });
+    noteSection.appendChild(grid);
+    container.appendChild(noteSection);
+  });
+
+  updateStateDisplay();
+  updateOutputDisplay();
+
+</script>
+</body>
+</html>
