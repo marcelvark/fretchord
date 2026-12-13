@@ -101,9 +101,6 @@
 						:aria-checked="hasSelectedChordInCurrentMode && selectedChord === chord.name"
 						:tabindex="selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
 						:class="{ selected: hasSelectedChordInCurrentMode && selectedChord === chord.name }"
-						x-hold="previewChord(chord)"
-						aria-describedby="audio-hint"
-						title="Hold to play; on a keyboard, hold P"
 						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>

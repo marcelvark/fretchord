@@ -35,6 +35,7 @@ const noteIndices = {
 const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
+let chordPreviewRequest = 0;
 
 registerHold(Alpine, { unlock: unlockAudio, stop: stopAudio });
 
@@ -146,7 +147,15 @@ Alpine.data('data', () => ({
 	},
 
 	previewChord(chord) {
-		if (chord.shape) playChord(chordPitches(chord.shape, this.settings.tuning));
+		const request = ++chordPreviewRequest;
+		if (!chord.shape) return;
+
+		const pitches = chordPitches(chord.shape, this.settings.tuning);
+		unlockAudio()
+			.then(() => {
+				if (request === chordPreviewRequest) playChord(pitches);
+			})
+			.catch(error => console.error('Unable to play chord:', error));
 	},
 
 	get notesPerString() {
@@ -225,9 +234,11 @@ Alpine.data('data', () => ({
 	},
 
 	selectChord(chord) {
+		const isNewSelection = this.selectedChord !== chord.name || !this.hasSelectedChordInCurrentMode;
 		this.selectedChord = chord.name;
 		this.selectedChordMode = this.toolbar === 'chordfinder' ? 'chordfinder' : 'normal';
 		this.chordSelectionLevel = 1;
+		if (isNewSelection) this.previewChord(chord);
 	},
 
 	handleFretClick(stringIndex, fret) {
