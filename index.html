@@ -10,7 +10,6 @@
 	<link rel="stylesheet" href="./style.css">
 </head>
 <body x-data="data">
-	<span id="audio-hint" class="visually-hidden">Hold to play; on a keyboard, hold P.</span>
 	<div id="orientation-overlay" role="alert" aria-labelledby="orientation-message">
 		<span class="rotate-icon" aria-hidden="true"></span>
 		<p id="orientation-message">Rotate</p>
@@ -43,11 +42,13 @@
 			<!-- key selection toolbar -->
 			<section class="key toolbar" x-show="toolbar === 'keys'">
 				<div class="options">
-					<wa-radio-group orientation="horizontal" :value="scaleKey" @change="settings.key = $event.target.value">
+					<wa-radio-group orientation="horizontal" :value="scaleKey"
+						@pointerdown="prepareAudio()" @keydown="prepareAudio()"
+						@change="selectKey($event.target.value)">
 					<template x-for="key in availableKeys" :key="key">
 						<wa-radio appearance="button" :value="key" x-text="key"
-							x-hold="previewScale(key, settings.scale)" aria-describedby="audio-hint"
-							title="Hold to play; on a keyboard, hold P"></wa-radio>
+							@click="if (key === scaleKey) previewScale()"
+							@keydown.space="if (!$event.repeat && key === scaleKey) previewScale()"></wa-radio>
 					</template>
 					</wa-radio-group>
 				</div>
@@ -65,11 +66,13 @@
 					<wa-button @click="toolbar = 'keys'" x-text="scaleKey" size="m" variant="neutral" appearance="plain"></wa-button>
 				</div>
 				<div class="options">
-					<wa-radio-group orientation="horizontal" :value="settings.scale" @change="settings.scale = $event.target.value">
+					<wa-radio-group orientation="horizontal" :value="settings.scale"
+						@pointerdown="prepareAudio()" @keydown="prepareAudio()"
+						@change="selectScale($event.target.value)">
 					<template x-for="scale in availableScales" :key="scale">
 						<wa-radio appearance="button" :value="scale" x-text="scale"
-							x-hold="previewScale(scaleKey, scale)" aria-describedby="audio-hint"
-							title="Hold to play; on a keyboard, hold P"></wa-radio>
+							@click="if (scale === settings.scale) previewScale()"
+							@keydown.space="if (!$event.repeat && scale === settings.scale) previewScale()"></wa-radio>
 					</template>
 					</wa-radio-group>
 				</div>

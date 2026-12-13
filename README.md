@@ -16,9 +16,9 @@ cache the app for later offline use.
 
 ### Listening to notes
 
-Press and hold a key or scale pill to hear its scale; release to stop playback.
-On a keyboard, focus the pill and hold P to play it. Selecting a chord diagram
-strums its displayed fingering once, using re-entrant G4–C4–E4–A4 tuning.
+Select a key or scale to hear its notes, or select a chord diagram to hear its
+displayed fingering strummed. A new selection stops the previous sound. Chord
+playback uses re-entrant G4–C4–E4–A4 tuning.
 
 ### Chord shape viewer
 

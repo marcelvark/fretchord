@@ -6,7 +6,6 @@ import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
-import { registerHold } from './hold.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -35,9 +34,18 @@ const noteIndices = {
 const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
-let chordPreviewRequest = 0;
+let previewRequest = 0;
 
-registerHold(Alpine, { unlock: unlockAudio, stop: stopAudio });
+function preview(pitches, play) {
+	const request = ++previewRequest;
+	stopAudio();
+	if (!pitches) return;
+	unlockAudio()
+		.then(() => {
+			if (request === previewRequest) play(pitches);
+		})
+		.catch(error => console.error('Unable to play notes:', error));
+}
 
 Alpine.data('data', () => ({
 	toolbar: 'normal',
@@ -138,24 +146,26 @@ Alpine.data('data', () => ({
 		return noteIndices[note];
 	},
 
-	previewScale(key, scale) {
-		const scaleKeys = this.scales[scale];
-		const scaleKey = key in scaleKeys
-			? key
-			: Object.keys(scaleKeys).find(candidate => this.noteIndex(candidate) === this.noteIndex(key));
-		playScale(scalePitches(scaleKeys[scaleKey]));
+	prepareAudio() {
+		unlockAudio().catch(error => console.error('Unable to start audio:', error));
+	},
+
+	selectKey(key) {
+		this.settings.key = key;
+		this.previewScale();
+	},
+
+	selectScale(scale) {
+		this.settings.scale = scale;
+		this.previewScale();
+	},
+
+	previewScale() {
+		preview(scalePitches(this.scaleNotes), playScale);
 	},
 
 	previewChord(chord) {
-		const request = ++chordPreviewRequest;
-		if (!chord.shape) return;
-
-		const pitches = chordPitches(chord.shape, this.settings.tuning);
-		unlockAudio()
-			.then(() => {
-				if (request === chordPreviewRequest) playChord(pitches);
-			})
-			.catch(error => console.error('Unable to play chord:', error));
+		preview(chord.shape ? chordPitches(chord.shape, this.settings.tuning) : null, playChord);
 	},
 
 	get notesPerString() {

@@ -10,18 +10,17 @@ const config = {
 	reverbDecay: 1.4,
 	reverbWet: 0.18,
 	strumSpeed: 0.035,
-	scaleSpeed: 300
+	scaleSpeed: 0.3
 };
 
-let strings;
-let timers = [];
-let sounding = new Set();
+let activeSound;
 
 export function unlockAudio() {
 	return Tone.start();
 }
 
-function createStrings() {
+function createSound() {
+	const output = new Tone.Gain(1).toDestination();
 	const bodyFilter = new Tone.Filter({
 		type: 'peaking', frequency: config.bodyFreq, Q: 2.5, gain: config.bodyGain
 	});
@@ -30,16 +29,18 @@ function createStrings() {
 	});
 	const reverb = new Tone.Reverb({
 		decay: config.reverbDecay, wet: config.reverbWet
-	}).toDestination();
+	}).connect(output);
 	bodyFilter.chain(bodyEQ, reverb);
 
-	return [
+	const panners = [];
+	const strings = [
 		{ dampOffset: 100, pan: -0.15 },
 		{ dampOffset: -400, pan: -0.05 },
 		{ dampOffset: 0, pan: 0.05 },
 		{ dampOffset: 400, pan: 0.15 }
 	].map(({ dampOffset, pan }) => {
 		const panner = new Tone.Panner(pan).connect(bodyFilter);
+		panners.push(panner);
 		const synth = new Tone.PluckSynth({
 			attackNoise: config.attackNoise,
 			dampening: config.baseDampening + dampOffset,
@@ -49,25 +50,34 @@ function createStrings() {
 		synth.volume.value = -6;
 		return synth;
 	});
+
+	return { output, bodyFilter, bodyEQ, reverb, panners, strings };
 }
 
 export function stopAudio() {
-	timers.forEach(clearTimeout);
-	timers = [];
-	for (const synth of sounding) synth.triggerRelease();
-	sounding = new Set();
+	if (!activeSound) return;
+	const sound = activeSound;
+	activeSound = null;
+	const now = Tone.immediate();
+	sound.output.gain.setValueAtTime(1, now);
+	sound.output.gain.linearRampToValueAtTime(0, now + 0.01);
+	setTimeout(() => {
+		for (const node of [...sound.strings, ...sound.panners, sound.bodyFilter, sound.bodyEQ, sound.reverb, sound.output]) {
+			node.dispose();
+		}
+	}, 50);
 }
 
 function playPitches(pitches, interval) {
 	stopAudio();
-	strings ??= createStrings();
+	const sound = createSound();
+	activeSound = sound;
+	// Schedule the entire sequence on the audio clock, not JavaScript timers.
+	const start = Tone.now();
 	pitches.forEach((pitch, index) => {
 		if (pitch === null) return;
-		timers.push(setTimeout(() => {
-			const synth = strings[index % strings.length];
-			synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12));
-			sounding.add(synth);
-		}, index * interval));
+		const synth = sound.strings[index % sound.strings.length];
+		synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + index * interval);
 	});
 }
 
@@ -76,14 +86,5 @@ export function playScale(pitches) {
 }
 
 export function playChord(pitches) {
-	stopAudio();
-	strings ??= createStrings();
-	// Tone.now() includes lookahead so the whole strum can be scheduled in sync.
-	const start = Tone.now();
-	pitches.forEach((pitch, index) => {
-		if (pitch === null) return;
-		const synth = strings[index];
-		synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + index * config.strumSpeed);
-		sounding.add(synth);
-	});
+	playPitches(pitches, config.strumSpeed);
 }
