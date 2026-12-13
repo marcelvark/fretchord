@@ -9,7 +9,7 @@ const config = {
 	bodyGain: 6,
 	reverbDecay: 1.4,
 	reverbWet: 0.18,
-	strumSpeed: 35,
+	strumSpeed: 0.035,
 	scaleSpeed: 300
 };
 
@@ -76,5 +76,14 @@ export function playScale(pitches) {
 }
 
 export function playChord(pitches) {
-	playPitches(pitches, config.strumSpeed);
+	stopAudio();
+	strings ??= createStrings();
+	// Tone.now() includes lookahead so the whole strum can be scheduled in sync.
+	const start = Tone.now();
+	pitches.forEach((pitch, index) => {
+		if (pitch === null) return;
+		const synth = strings[index];
+		synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + index * config.strumSpeed);
+		sounding.add(synth);
+	});
 }
