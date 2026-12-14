@@ -1,11 +1,23 @@
 import { deepStrictEqual } from 'node:assert/strict';
 import { test } from 'node:test';
 import { chordPitches, scalePitches } from '../audio-notes.js';
+import scales from '../scales.js';
 import { tunings } from '../tunings.js';
 
 test('scale pitches ascend across octave boundaries and enharmonic spellings', () => {
-	deepStrictEqual(scalePitches(['Gb', 'Ab', 'Bb', 'Cb', 'Db', 'Eb', 'F']), [66, 68, 70, 71, 73, 75, 77]);
-	deepStrictEqual(scalePitches(['B', 'C#', 'D#', 'E#']), [71, 73, 75, 77]);
+	deepStrictEqual(scalePitches(['Gb', 'Ab', 'Bb', 'Cb', 'Db', 'Eb', 'F']), [66, 68, 70, 71, 73, 75, 77, 78]);
+	deepStrictEqual(scalePitches(['B', 'C#', 'D#', 'E#']), [71, 73, 75, 77, 83]);
+});
+
+test('all scale previews end on the root one octave higher', () => {
+	for (const keys of Object.values(scales)) {
+		for (const notes of Object.values(keys)) {
+			const pitches = scalePitches(notes);
+			deepStrictEqual(pitches.length, notes.length + 1);
+			deepStrictEqual(pitches.at(-1), pitches[0] + 12);
+		}
+	}
+	deepStrictEqual(scalePitches([]), []);
 });
 
 test('chord pitches follow the displayed shape and skip muted strings', () => {

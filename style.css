@@ -94,6 +94,7 @@ body { background: var(--theme-app); }
 
 			.toolbar-title {
 				color: var(--theme-toolbar-title);
+				text-transform: uppercase;
 			}
 		}
 
@@ -105,10 +106,11 @@ body { background: var(--theme-app); }
 				margin-left: auto;
 			}
 
-			.scale-label {
-				--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
-				font-family: var(--wa-font-family-body);
-			}
+		}
+
+		.scale-label {
+			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
+			font-family: var(--wa-font-family-body);
 		}
 
 		.chordfinder.toolbar {
