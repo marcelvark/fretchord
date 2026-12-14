@@ -17,8 +17,6 @@
 	--theme-app-text:              var(--color-lightest);
 	--theme-app-focus:             var(--color-light);
 
-	--theme-drawer:                var(--color-light);
-	
 	--theme-toolbar:               var(--color-light);
 	--theme-toolbar-title:         var(--color-lighter);
 	--theme-toolbar-icons:         var(--color-lightest);
@@ -58,15 +56,6 @@
 
 body { background: var(--theme-app); }
 
-#menu-drawer {
-	--size: 100dvh;
-	color: var(--theme-app-text);
-}
-
-#menu-drawer::part(dialog) {
-	background: var(--theme-drawer);
-}
-
 #orientation-overlay {
 	display: none;
 }
@@ -89,7 +78,7 @@ body { background: var(--theme-app); }
 }
 
 #layout {
-	--toolbar-height: 3.1rem;
+	--toolbar-height: 3.2rem;
 
 	gap: 0.5rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--toolbar-height) minmax(0, 1fr); display: grid;
 	width: 100dvw; height: 100dvh;
