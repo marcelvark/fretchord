@@ -109,9 +109,6 @@
 					</wa-radio-group>
 				</div>
 				<section class="toolbar-title" x-text="selectedTuning" style="width: 3.3em"></section>
-				<wa-button size="m" variant="neutral" appearance="plain">
-					<wa-icon name="hand-point-right" label="Open menu"></wa-icon>
-				</wa-button>
 				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="soundMuted ? soundIcons.muted : soundIcons.unmuted"
 						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
