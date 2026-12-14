@@ -195,7 +195,11 @@ Alpine.data('data', () => ({
 			this.selectedFrets = Array(this.tuning.length).fill(null);
 			this.finderChords = [];
 		}
-		this.preview(tunings[tuning], playScale);
+		this.previewTuning();
+	},
+
+	previewTuning() {
+		this.preview(tunings[this.selectedTuning], playScale);
 	},
 
 	previewScale() {

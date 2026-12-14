@@ -245,22 +245,23 @@ body { background: var(--theme-app); }
 						.zero { fill: var(--theme-chords-zero); }
 						.grid { fill: none; stroke: var(--theme-app); stroke-width: 0.05; }
 
-						.mute, .open {
-							fill: none; stroke: var(--theme-chords-zero-skip);
-							stroke-width: 0.10; stroke-linecap: round;
+						.down, .open {
+							r: 0.32px; color: var(--theme-chords-zero-skip);
+							stroke: currentColor; stroke-width: 0.12px;
 						}
 
-						.mute { stroke: var(--theme-chords-names); }
+						.down { fill: currentColor; }
+						.open { fill: none; }
+						.mute {
+							fill: none; stroke: var(--theme-chords-names);
+							stroke-width: 0.10px; stroke-linecap: round;
+							transform-box: fill-box; transform-origin: center; transform: scale(1.33);
+						}
 
-						.note0 { fill: var(--theme-frets-notes-note0); }
-						.note1 { fill: var(--theme-frets-notes-note1); }
-						.note2 { fill: var(--theme-frets-notes-note2); }
-						.note3 { fill: var(--theme-frets-notes-note3); }
-
-						.open.note0 { stroke: var(--theme-frets-notes-note0); fill: none; }
-						.open.note1 { stroke: var(--theme-frets-notes-note1); fill: none; }
-						.open.note2 { stroke: var(--theme-frets-notes-note2); fill: none; }
-						.open.note3 { stroke: var(--theme-frets-notes-note3); fill: none; }
+						.note0 { color: var(--theme-frets-notes-note0); }
+						.note1 { color: var(--theme-frets-notes-note1); }
+						.note2 { color: var(--theme-frets-notes-note2); }
+						.note3 { color: var(--theme-frets-notes-note3); }
 
 						.fret-number {
 							fill: var(--theme-chords-names);
