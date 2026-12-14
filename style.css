@@ -18,7 +18,7 @@
 	--theme-app-focus:             var(--color-light);
 
 	--theme-toolbar:               var(--color-light);
-	--theme-toolbar-title:         var(--color-lighter);
+	--theme-toolbar-label:         var(--color-lighter);
 	--theme-toolbar-icons:         var(--color-lightest);
 	--theme-toolbar-text:          var(--color-lightest);
 	--theme-toolbar-options:       var(--color-lighter);
@@ -92,38 +92,31 @@ body { background: var(--theme-app); }
 			gap: 0.5rem; height: 100%; min-width: 0;
 			flex: 1; align-items: stretch; display: flex;
 
-			.toolbar-title {
-				color: var(--theme-toolbar-title);
-				text-transform: uppercase;
+			.toolbar-label {
+				color: var(--theme-toolbar-label);
+				align-items: center; display: flex; flex: 0 0 auto;
+				font-size: 1.5rem; font-weight: 500;
+				height: 100%; padding: 0 1rem; white-space: nowrap;
 			}
 		}
 
 		.main.toolbar {
+			gap: 1rem; margin: 0 -0.5rem;
 			overflow-x: auto;
 
-			> div:not(.tabs) {
-				flex: 0 0 auto; align-items: stretch; justify-content: flex-end; display: flex;
-				margin-left: auto;
+			/* The gaps beside these spacers provide scrollable end padding. */
+			&::before, &::after {
+				content: ""; flex: 0 0 0;
 			}
 
+			.button-group {
+				flex: 0 0 auto; align-items: stretch; display: flex;
+			}
 		}
 
 		.scale-label {
 			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
 			font-family: var(--wa-font-family-body);
-		}
-
-		.chordfinder.toolbar {
-			align-items: center; justify-content: space-between;
-			color: var(--theme-toolbar-text);
-			font-size: 1.5rem; font-weight: 500;
-			padding-left: 1rem;
-		}
-
-		.tuning.toolbar .toolbar-title {
-			align-self: center; flex: 0 0 auto;
-			font-size: 1.5rem; font-weight: 500;
-			white-space: nowrap;
 		}
 
 		.key.toolbar,
@@ -171,6 +164,19 @@ body { background: var(--theme-app); }
 			}
 
 		}
+
+		.key.toolbar,
+		.scale.toolbar,
+		.tuning.toolbar,
+		.chordfinder.toolbar {
+			gap: 1rem; padding: 0 0.5rem;
+
+			> div.selection-group { flex: 0 1 auto; min-width: 0; }
+			> div.button-group { margin-left: auto; }
+			.options { flex: 0 1 auto; }
+		}
+
+		.chordfinder.toolbar > wa-button { margin-left: auto; }
 
 		.tabs {
 			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
