@@ -204,7 +204,7 @@ body { background: var(--theme-app); }
 
 		wa-icon {
 			color: var(--theme-toolbar-icons);
-			font-size: 1.9rem;
+			font-size: 1.8rem;
 		}
 
 		wa-button { flex: 0 0 auto; height: 100%; }
