@@ -90,7 +90,8 @@ body { background: var(--theme-app); }
 		.toolbar {
 			height: 100%; min-width: 0;
 			flex: 1; align-items: stretch; display: flex;
-			gap: 2rem; padding: 0 1rem;
+
+			> * { padding: 0 1rem; }
 
 			.toolbar-label {
 				color: var(--theme-toolbar-label);
@@ -102,6 +103,12 @@ body { background: var(--theme-app); }
 
 		.main.toolbar {
 			overflow-x: auto;
+
+			> *:not(:first-child) {
+				border-left: 0.25rem solid var(--color-dark);
+				padding-left: calc(1rem - 0.125rem);
+			}
+			> *:not(:last-child) { padding-right: calc(1rem - 0.125rem); }
 
 			> .toolbar-group {
 				flex: 0 0 auto;
@@ -159,9 +166,10 @@ body { background: var(--theme-app); }
 		.scale.toolbar,
 		.tuning.toolbar,
 		.chordfinder.toolbar {
-			> .toolbar-group { flex: 0 1 auto; min-width: 0; }
+			> .toolbar-group { flex: 0 0 auto; }
 
-			> .button-group { flex: 0 0 auto; margin-left: auto; }
+			> .selection-group { flex: 0 1 auto; min-width: 0; }
+			> .button-group { margin-left: auto; }
 			.options { flex: 0 1 auto; }
 		}
 
