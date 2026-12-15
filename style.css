@@ -84,12 +84,13 @@ body { background: var(--theme-app); }
 
 	nav {
 		background: var(--theme-toolbar);
-		gap: 0.5rem; padding: 0 0.5rem; height: 100%;
+		height: 100%;
 		flex-direction: row; align-items: stretch; display: flex; 
 
 		.toolbar {
-			gap: 0.5rem; height: 100%; min-width: 0;
+			height: 100%; min-width: 0;
 			flex: 1; align-items: stretch; display: flex;
+			gap: 2rem; padding: 0 1rem;
 
 			.toolbar-label {
 				color: var(--theme-toolbar-label);
@@ -100,16 +101,10 @@ body { background: var(--theme-app); }
 		}
 
 		.main.toolbar {
-			gap: 1rem; margin: 0 -0.5rem;
 			overflow-x: auto;
 
-			/* The gaps beside these spacers provide scrollable end padding. */
-			&::before, &::after {
-				content: ""; flex: 0 0 0;
-			}
-
-			.button-group {
-				flex: 0 0 auto; align-items: stretch; display: flex;
+			> .toolbar-group {
+				flex: 0 0 auto;
 			}
 		}
 
@@ -158,24 +153,21 @@ body { background: var(--theme-app); }
 				}
 			}
 
-			> div:not(.options) {
-				display: flex; flex: 0 0 auto; align-items: stretch;
-			}
-
 		}
 
 		.key.toolbar,
 		.scale.toolbar,
 		.tuning.toolbar,
 		.chordfinder.toolbar {
-			gap: 1rem; padding: 0 0.5rem;
+			> .toolbar-group { flex: 0 1 auto; min-width: 0; }
 
-			> div.selection-group { flex: 0 1 auto; min-width: 0; }
-			> div.button-group { margin-left: auto; }
+			> .button-group { flex: 0 0 auto; margin-left: auto; }
 			.options { flex: 0 1 auto; }
 		}
 
-		.chordfinder.toolbar > wa-button { margin-left: auto; }
+		.toolbar-group {
+			display: flex; align-items: stretch;
+		}
 
 		.tabs {
 			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
