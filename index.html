@@ -31,12 +31,12 @@
 					</wa-radio-group>
 				</div>
 				<div class="toolbar-group">
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon name="bookmark" label="Select tuning"></wa-icon>
+					</wa-button>
 					<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
 						<span x-text="scaleKey"></span>&nbsp;
 						<span class="scale-label" x-text="settings.scale"></span>
-					</wa-button>
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon name="bookmark" label="Select tuning"></wa-icon>
 					</wa-button>
 					<wa-button disabled size="m" variant="neutral" appearance="plain">
 						<wa-icon name="magnifying-glass" label="Select tuning"></wa-icon>
@@ -56,11 +56,14 @@
 					<wa-button disabled size="m" variant="neutral" appearance="plain">
 						<wa-icon name="microphone" label=""></wa-icon>
 					</wa-button>
-					<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
-						<wa-icon name="guitar" label="Select tuning"></wa-icon>
+					<wa-button disabled @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
+						<wa-icon name="play-circle" label="Select tuning"></wa-icon>
 					</wa-button>
 				</div>
 				<div class="toolbar-group">
+					<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
+						<wa-icon name="guitar" label="Select tuning"></wa-icon>
+					</wa-button>
 					<wa-button disabled size="m" variant="neutral" appearance="plain">
 						<wa-icon name="palette" label=""></wa-icon>
 					</wa-button>
