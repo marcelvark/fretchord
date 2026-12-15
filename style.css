@@ -1,10 +1,9 @@
 :root {
-	--color-lightest: #F5F1EB;
-	--color-lighter:  #C9C1B8;
-	--color-light:    #827B74;
-	--color-dark:     #59534E;
-	/* --color-darker:   #403B37; */
-	--color-darker:   #44403C;
+	--color-lightest: #F8F5F0;
+	--color-lighter:  #D2CBC2;
+	--color-light:    #918981;
+	--color-dark:     #625B55;
+	--color-darker:   #514943;
 
 	--color-red:      #F45D55;
 	--color-yellow:   #F0BC27;
