@@ -140,6 +140,7 @@
 				</div>
 			</section>
 
+			<!-- tuning selection toolbar -->
 			<section class="tuning toolbar" x-show="toolbar === 'tunings'">
 				<div class="toolbar-group selection-group">
 					<div class="options">
@@ -157,6 +158,9 @@
 					<section class="toolbar-label" x-text="selectedTuning" style="width: calc(3.3em + 2rem)"></section>
 				</div>
 				<div class="toolbar-group button-group">
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon name="hand-point-right" label="Select tuning"></wa-icon>
+					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="soundMuted ? soundIcons.muted : soundIcons.unmuted"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
