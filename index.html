@@ -78,11 +78,6 @@
 
 			<!-- key selection toolbar -->
 			<section class="key toolbar" x-show="toolbar === 'keys'">
-				<div class="toolbar-group">
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon name="circle-half-stroke" label="Select tuning"></wa-icon>
-					</wa-button>
-				</div>
 				<div class="toolbar-group selection-group">
 					<div class="options">
 						<wa-radio-group orientation="horizontal" :value="scaleKey"
@@ -98,6 +93,9 @@
 					<wa-button class="scale-label" @click="toolbar = 'scales'" x-text="settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 				</div>
 				<div class="toolbar-group button-group">
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon name="circle-half-stroke" label="Select tuning"></wa-icon>
+					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="soundMuted ? soundIcons.muted : soundIcons.unmuted"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
@@ -110,11 +108,6 @@
 
 			<!-- scale selection toolbar -->
 			<section class="scale toolbar" x-show="toolbar === 'scales'">
-				<div class="toolbar-group">
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon name="circle-half-stroke" label="Select tuning"></wa-icon>
-					</wa-button>
-				</div>
 				<div class="toolbar-group selection-group">
 					<wa-button @click="toolbar = 'keys'" x-text="scaleKey" size="m" variant="neutral" appearance="plain"></wa-button>
 					<div class="options">
@@ -130,6 +123,9 @@
 					</div>
 				</div>
 				<div class="toolbar-group button-group">
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon name="circle-half-stroke" label="Select tuning"></wa-icon>
+					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="soundMuted ? soundIcons.muted : soundIcons.unmuted"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
@@ -155,7 +151,7 @@
 							<wa-radio appearance="button" value="DGBE">Baritone</wa-radio>
 						</wa-radio-group>
 					</div>
-					<section class="toolbar-label" x-text="selectedTuning" style="width: calc(3.3em + 2rem)"></section>
+					<section class="toolbar-label" x-text="selectedTuning"></section>
 				</div>
 				<div class="toolbar-group button-group">
 					<wa-button disabled size="m" variant="neutral" appearance="plain">
