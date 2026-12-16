@@ -2,20 +2,11 @@
 	--color-lightest: #F8F5F0;
 	--color-lighter:  #D2CBC2;
 	--color-light:    #918981;
-	--color-dark:     #555B5D;
-	--color-darker:   #3B4448;
+	--color-dark:     #555957;
+	--color-darker:   #3E4646;
 
---color-lightest: #F8F5F0;
---color-lighter:  #D2CBC2;
---color-light:    #918981;
---color-dark:     #555957;
---color-darker:   #3E4646;
-
-/* --color-lightest: #F8F5F0;
---color-lighter:  #D2CBC2;
---color-light:    #918981;
---color-dark:     #4B5052;
---color-darker:   #343F43; */
+--color-dark:     #595A55;
+--color-darker:   #414440;
 
 	--color-red:      #F45D55;
 	--color-yellow:   #F0BC27;
@@ -90,7 +81,7 @@ body { background: var(--theme-app); }
 }
 
 #layout {
-	--toolbar-height: 3.5rem;
+	--toolbar-height: 3.4rem;
 
 	gap: 0.5rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--toolbar-height) minmax(0, 1fr); display: grid;
 	width: 100dvw; height: 100dvh;
@@ -109,7 +100,7 @@ body { background: var(--theme-app); }
 			.toolbar-label {
 				color: var(--theme-toolbar-label);
 				align-items: center; display: flex; flex: 0 0 auto;
-				font-size: 1.7rem; font-weight: 500;
+				font-size: 1.6rem; font-weight: 500;
 				height: 100%; padding: 0 1rem; white-space: nowrap;
 			}
 		}
@@ -160,7 +151,7 @@ body { background: var(--theme-app); }
 						border: 0; border-radius: 2rem;
 						display: flex; flex: 0 0 auto;
 						align-items: center; height: 100%; min-height: 100%;
-						font-size: 1.7rem; font-weight: 500;
+						font-size: 1.6rem; font-weight: 500;
 						padding: 0 1rem;
 
 						&::part(label) { color: var(--theme-toolbar-options-text); }
@@ -212,7 +203,7 @@ body { background: var(--theme-app); }
 				color: var(--theme-toolbar-icons);
 				display: flex; flex: 0 0 auto;
 				align-items: center; height: 100%; min-height: 100%;
-				font-size: 1.7rem; font-weight: 500;
+				font-size: 1.6rem; font-weight: 500;
 				padding: 0 1rem;
 
 				&::part(label) { color: var(--theme-toolbar-icons); }
@@ -223,13 +214,13 @@ body { background: var(--theme-app); }
 
 		wa-icon {
 			color: var(--theme-toolbar-icons);
-			font-size: 2.1rem;
+			font-size: 2.0rem;
 		}
 
 		wa-button { flex: 0 0 auto; height: 100%; }
 		wa-button::part(base) {
 			color: var(--theme-toolbar-icons);
-			font-size: 1.7rem; font-weight: 500;
+			font-size: 1.6rem; font-weight: 500;
 			height: 100%; padding: 0 1rem;
 		}
 
