@@ -21,7 +21,7 @@
 	--theme-toolbar:               var(--color-light);
 	--theme-toolbar-label:         var(--color-dark);
 	--theme-toolbar-icons:         var(--color-lightest);
-	--theme-toolbar-icons-off:     var(--color-dark);
+	--theme-toolbar-icons-off:     var(--color-darker);
 	--theme-toolbar-text:          var(--color-lightest);
 	--theme-toolbar-options:       var(--color-lighter);
 	--theme-toolbar-options-text:  var(--color-darker);
@@ -166,7 +166,13 @@ body {
 					}
 				}
 			}
+		}
 
+		.tuning.toolbar {
+			.options {
+				--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
+				font-family: var(--wa-font-family-body);
+			}
 		}
 
 		.key.toolbar,
