@@ -21,10 +21,11 @@
 	--theme-toolbar:               var(--color-light);
 	--theme-toolbar-label:         var(--color-lighter);
 	--theme-toolbar-icons:         var(--color-lightest);
+	--theme-toolbar-icons-off:     var(--color-dark);
 	--theme-toolbar-text:          var(--color-lightest);
 	--theme-toolbar-options:       var(--color-lighter);
-	--theme-toolbar-options-text:  var(--color-dark);
-	--theme-toolbar-options-set:   var(--color-light);
+	--theme-toolbar-options-text:  var(--color-darker);
+	--theme-toolbar-options-set:   var(--color-dark);
 	
 	--theme-chords:                var(--color-darker);
 	--theme-chords-names:          var(--color-lightest);
@@ -217,6 +218,8 @@ body {
 		wa-icon {
 			color: var(--theme-toolbar-icons);
 			font-size: 2.0rem;
+
+			&.off { color: var(--theme-toolbar-icons-off); }
 		}
 
 		wa-button { flex: 0 0 auto; height: 100%; }

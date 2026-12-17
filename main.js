@@ -1,6 +1,6 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faRotate, faVolume, faVolumeXmark } from '@fortawesome/free-solid-svg-icons';
+import { faRotate, faVolume } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, generateChordShapes } from './chords.js';
 import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
@@ -35,16 +35,13 @@ const noteIndices = {
 const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
-const soundIcons = {
-	muted: `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`,
-	unmuted: `data:image/svg+xml,${encodeURIComponent(icon(faVolumeXmark).html.join(''))}`
-};
+const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
 let previewRequest = 0;
 
 Alpine.data('data', () => ({
 	toolbar: 'normal',
 	soundMuted: false,
-	soundIcons,
+	soundIcon,
 	settings: {
 		scale: 'Major',
 		key: 'Bb',
