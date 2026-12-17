@@ -97,7 +97,7 @@
 						<wa-icon name="circle-half-stroke" label="Select tuning"></wa-icon>
 					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="soundIcon" :class="{ 'sound-off': soundMuted }"
+						<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 					</wa-button>
 					<wa-button @click="toolbar = 'normal'" size="m" variant="neutral" appearance="plain">
@@ -127,7 +127,7 @@
 						<wa-icon name="circle-half-stroke" label="Select tuning"></wa-icon>
 					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="soundIcon" :class="{ 'sound-off': soundMuted }"
+						<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 					</wa-button>
 					<wa-button @click="toolbar = 'normal'" size="m" variant="neutral" appearance="plain">
@@ -156,10 +156,6 @@
 				<div class="toolbar-group button-group">
 					<wa-button disabled size="m" variant="neutral" appearance="plain">
 						<wa-icon name="hand-point-right" label="Select tuning"></wa-icon>
-					</wa-button>
-					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="soundIcon" :class="{ 'sound-off': soundMuted }"
-							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 					</wa-button>
 					<wa-button @click="toolbar = 'normal'" size="m" variant="neutral" appearance="plain">
 						<wa-icon name="xmark" label="Close tuning selection"></wa-icon>

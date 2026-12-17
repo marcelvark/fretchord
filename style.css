@@ -19,7 +19,7 @@
 	--theme-app-focus:             var(--color-light);
 
 	--theme-toolbar:               var(--color-light);
-	--theme-toolbar-label:         var(--color-lighter);
+	--theme-toolbar-label:         var(--color-dark);
 	--theme-toolbar-icons:         var(--color-lightest);
 	--theme-toolbar-icons-off:     var(--color-dark);
 	--theme-toolbar-text:          var(--color-lightest);
