@@ -1,16 +1,16 @@
 :root {
 	--color-lightest: #fff;
-	--color-lighter:  #bbb;
-	--color-light:    #999;
-	--color-dark:     #666;
-	--color-darker:   #444;
+	--color-lighter:  #aaa;
+	--color-light:    #888;
+	--color-dark:     #555;
+	--color-darker:   #333;
 
 	--color-red:      #f55;
 	--color-yellow:   #eb2;
 	--color-green:    #7c3;
 	--color-blue:     #2bd;
 
-	--theme-filter:   sepia(0.2);
+	--theme-filter:   sepia(0.25);
 
 	--wa-font-family-body: 'Encode Sans Variable', sans-serif;
 
