@@ -1,17 +1,16 @@
 :root {
-	--color-lightest: #F8F5F0;
-	--color-lighter:  #D2CBC2;
-	--color-light:    #918981;
-	--color-dark:     #555957;
-	--color-darker:   #3E4646;
+	--color-lightest: #fff;
+	--color-lighter:  #bbb;
+	--color-light:    #999;
+	--color-dark:     #666;
+	--color-darker:   #444;
 
---color-dark:     #595A55;
---color-darker:   #414440;
+	--color-red:      #f55;
+	--color-yellow:   #eb2;
+	--color-green:    #7c3;
+	--color-blue:     #2bd;
 
-	--color-red:      #F45D55;
-	--color-yellow:   #F0BC27;
-	--color-green:    #79C536;
-	--color-blue:     #26B8D5;
+	--theme-filter:   sepia(0.3);
 
 	--wa-font-family-body: 'Encode Sans Variable', sans-serif;
 
@@ -57,7 +56,10 @@
 	}
 }
 
-body { background: var(--theme-app); }
+body { 
+	background: var(--theme-app); 
+	filter: var(--theme-filter);
+}
 
 #orientation-overlay {
 	display: none;
