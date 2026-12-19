@@ -42,11 +42,6 @@
 					<wa-icon name="ellipsis-vertical" label="Open Fretchord home"></wa-icon>
 				</wa-button>
 			</div>
-			<!-- <div class="group">
-				<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="guitar" label="Select tuning"></wa-icon>
-				</wa-button>
-			</div> -->
 		</nav>
 
 		<!-- key selection toolbar -->
@@ -210,6 +205,9 @@
 			<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 				<wa-icon slot="start" name="compass"></wa-icon>
 				Explore scales and chords
+			</wa-button>
+			<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
+				<wa-icon name="guitar" label="Select tuning"></wa-icon>
 			</wa-button>
 		</main>
 	</div>
