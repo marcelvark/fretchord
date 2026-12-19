@@ -191,7 +191,7 @@
 						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
-						<span class="name" x-text="chord.name"></span>
+						<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
 						<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
 					</section>
 				</template>
