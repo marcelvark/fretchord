@@ -1,6 +1,6 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faRotate, faVolume } from '@fortawesome/free-solid-svg-icons';
+import { faVolume } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, generateChordShapes } from './chords.js';
 import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
@@ -14,8 +14,6 @@ import '@awesome.me/webawesome/dist/components/button/button.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
-
-document.querySelector('#orientation-overlay .rotate-icon').innerHTML = icon(faRotate).html.join('');
 
 const noteIndices = {
 	C: 0, 'B#': 0,
