@@ -223,15 +223,17 @@ body {
 			padding: 0 0.5rem; 
 
 			.chord {
-				--chord-height: min(100cqh, 8.5em);
+				--chord-name-scale: 0.16;
+				--chord-name-line-height: 1.6;
+				--diagram-height: min(6.2em, max(0px, calc((100cqh - 0.75rem) / (1 + var(--chord-name-scale) * var(--chord-name-line-height)))));
 
 				box-sizing: border-box;
 				display: flex; flex-direction: column; align-items: flex-start;
 				flex: 0 0 auto; width: auto;
-				height: var(--chord-height); padding: 0.25rem 0.5rem 0.5rem;
+				padding: 0.25rem 0.5rem 0.5rem;
 
 				.diagram {
-					height: max(0px, calc(var(--chord-height) - 1lh - 0.75rem));
+					height: var(--diagram-height);
 
 					svg {
 						display: block; height: 100%; width: auto;
@@ -269,7 +271,9 @@ body {
 				.name {
 					align-self: flex-start;
 					color: var(--theme-chords-names);
+					font-size: calc(var(--diagram-height) * var(--chord-name-scale));
 					font-weight: 500;
+					line-height: var(--chord-name-line-height);
 
 					.type { padding-left: 1px; font-family: 'Encode Sans Condensed', sans-serif; }
 				}

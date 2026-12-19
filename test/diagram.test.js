@@ -37,6 +37,27 @@ test('SVG diagrams of shifted shapes show the fret number and no zero row', () =
   equal(svg.includes('class="open"'), true);
 });
 
+test('SVG diagrams reserve space for one fret digit whether or not it is shown', () => {
+  const unshifted = renderSvg([0, 4, 3, 2]);
+  const shifted = renderSvg([3, 0, 6, 5]);
+
+  equal(unshifted.includes('viewBox="0 0 4.7 6"'), true);
+  equal(shifted.includes('viewBox="0 0 4.7 6"'), true);
+});
+
+test('fret 12 is displayed as 0 without changing its position', () => {
+  const shape = [12, 17, -1, 0];
+  const { firstFret, rows } = layoutDiagram(shape);
+  const svg = renderSvg(shape);
+
+  equal(firstFret, 12);
+  deepStrictEqual(rows[0], ['dot', 'empty', 'mute', 'open']);
+  equal(renderAscii('X', shape), 'X\n*.xo0\n....\n....\n....\n....\n.*..');
+  equal(svg.includes('class="fret-number" x="4.2" y="0.5">0</text>'), true);
+  equal(svg.includes('class="zero"'), false);
+  equal(svg.includes('viewBox="0 0 4.7 6"'), true);
+});
+
 test('the first row can hold both a dot and an open string', () => {
   const { firstFret, rows } = layoutDiagram([3, 0, 6, 5]);
 

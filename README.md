@@ -30,7 +30,7 @@ button to mute or unmute playback.
 With the development server running, open `/sandbox/chords.html` to inspect and
 cycle through standard-tuning shapes up to fret 12. The viewer shows shapes that
 fit within six rows; a number beside the first row indicates its fret, with
-open and muted strings also shown there.
+open and muted strings also shown there. Fret 12 is displayed as 0.
 Copy the JSON selection into `chordIndices` in `chords.js`; use Load to restore
 an edited selection and Reset to return to the indices in that file. Enharmonic
 spellings are selected separately. The app uses the same shapes and the same

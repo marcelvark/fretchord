@@ -33,6 +33,7 @@ export function layoutDiagram(shape) {
 }
 
 const ASCII_CELLS = { mute: 'x', open: 'o', dot: '*' };
+const fretLabel = fret => fret === 12 ? 0 : fret;
 
 export function renderAscii(name, shape) {
 	const { firstFret, rows } = layoutDiagram(shape);
@@ -40,7 +41,7 @@ export function renderAscii(name, shape) {
 
 	const lines = rows.map((cells, row) =>
 		cells.map(cell => ASCII_CELLS[cell] ?? (row === 0 ? emptyHeader : '.')).join('') +
-		(row === 0 && firstFret > 0 ? firstFret : '')
+		(row === 0 && firstFret > 0 ? fretLabel(firstFret) : '')
 	);
 
 	return [name, ...lines].join('\n');
@@ -48,7 +49,7 @@ export function renderAscii(name, shape) {
 
 // SVG units: one cell is 1x1; the fret number sits right of the string columns.
 const LABEL_GAP = 0.2;
-const DIGIT_WIDTH = 0.4;
+const DIGIT_WIDTH = 0.5;
 const DOT_RADIUS = 0.3;
 const OPEN_RADIUS = 0.25;
 const MUTE_SIZE = 0.2;
@@ -86,9 +87,9 @@ export function renderSvg(shape, tones = []) {
 	}));
 
 	if (firstFret > 0) {
-		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="0.5">${firstFret}</text>`);
+		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="0.5">${fretLabel(firstFret)}</text>`);
 	}
 
-	const width = columns + (firstFret > 0 ? LABEL_GAP + DIGIT_WIDTH * String(firstFret).length : 0);
+	const width = columns + (LABEL_GAP + DIGIT_WIDTH);
 	return `<svg viewBox="0 0 ${width} ${rowCount}" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
 }
