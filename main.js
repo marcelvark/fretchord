@@ -39,7 +39,7 @@ const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.j
 let previewRequest = 0;
 
 Alpine.data('data', () => ({
-	toolbar: 'normal',
+	toolbar: 'home',
 	soundMuted: false,
 	soundIcon,
 	settings: {
@@ -291,7 +291,7 @@ Alpine.data('data', () => ({
 	},
 
 	handleFretClick(stringIndex, fret) {
-		if (this.toolbar === 'normal') {
+		if (this.toolbar === 'explore') {
 			this.selectedFrets = Array(this.tuning.length).fill(null);
 			this.finderChords = [];
 			if (this.selectedChordMode === 'chordfinder') {

@@ -53,7 +53,7 @@
 
 * { 
 	/* CSS reset */
-	margin: 0; padding: 0; box-sizing: border-box;
+	/* margin: 0; padding: 0; box-sizing: border-box; */
 	/* hide all scrollbars */
 	scrollbar-width: none;
 	&::-webkit-scrollbar {
@@ -95,24 +95,19 @@ body {
 
 	nav {
 		background: var(--theme-toolbar);
-		height: 100%;
-		flex-direction: row; align-items: stretch; display: flex; 
+		height: 100%; min-width: 0;
+		align-items: stretch; display: flex;
 
-		.toolbar {
-			height: 100%; min-width: 0;
-			flex: 1; align-items: stretch; display: flex;
+		> * { padding: 0 1rem; }
 
-			> * { padding: 0 1rem; }
-
-			.toolbar-label {
-				color: var(--theme-toolbar-label);
-				align-items: center; display: flex; flex: 0 0 auto;
-				font-size: 1.6rem; font-weight: 500;
-				height: 100%; padding: 0 1rem; white-space: nowrap;
-			}
+		.label {
+			color: var(--theme-toolbar-label);
+			align-items: center; display: flex; flex: 0 0 auto;
+			font-size: 1.6rem; font-weight: 500;
+			height: 100%; padding: 0 1rem; white-space: nowrap;
 		}
 
-		.main.toolbar {
+		&.explore {
 			overflow-x: auto;
 
 			/* > *:not(:first-child) {
@@ -120,10 +115,6 @@ body {
 				padding-left: calc(1rem - 0.125rem);
 			} */
 			/* > *:not(:last-child) { padding-right: calc(1rem - 0.125rem); } */
-
-			> .toolbar-group {
-				flex: 0 0 auto;
-			}
 		}
 
 		.scale-label {
@@ -131,68 +122,55 @@ body {
 			font-family: var(--wa-font-family-body);
 		}
 
-		.key.toolbar,
-		.scale.toolbar,
-		.tuning.toolbar {
-			.options {
-				background: var(--theme-toolbar-options);
-				flex: 1; align-items: stretch; display: flex;
-				padding: 0.25rem; height: 100%; min-width: 0; 
-				overflow-x: auto;
+		.options {
+			background: var(--theme-toolbar-options);
+			flex: 0 1 auto; align-items: stretch; display: flex;
+			padding: 0.25rem; height: 100%; min-width: 0;
+			overflow-x: auto;
 
-				wa-radio-group {
-					flex: 0 0 auto; height: 100%; width: max-content; display: flex;
+			wa-radio-group {
+				flex: 0 0 auto; height: 100%; width: max-content; display: flex;
 
-					&::part(form-control-label) {
-						width: 1px; height: 1px; position: absolute; border: 0;
-						margin: -1px; padding: 0; 
-						clip-path: inset(50%); overflow: hidden; white-space: nowrap; 
+				&::part(form-control-label) {
+					width: 1px; height: 1px; position: absolute; border: 0;
+					margin: -1px; padding: 0;
+					clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+				}
+
+				&::part(form-control-input) {
+					align-items: stretch; height: 100%;
+				}
+
+				wa-radio[appearance="button"] {
+					background: transparent; color: var(--theme-toolbar-icons);
+					border: 0; border-radius: 2rem;
+					display: flex; flex: 0 0 auto;
+					align-items: center; height: 100%; min-height: 100%;
+					font-size: 1.6rem; font-weight: 500;
+					padding: 0 1rem;
+
+					&::part(label) { color: var(--theme-toolbar-options-text); }
+					&:state(checked) {
+						&::part(label) { color: var(--theme-toolbar-icons); }
+						background: var(--theme-toolbar-options-set);
 					}
-
-					&::part(form-control-input) {
-						align-items: stretch; height: 100%;
-					}
-
-					wa-radio[appearance="button"] {
-						background: transparent; color: var(--theme-toolbar-icons);
-						border: 0; border-radius: 2rem;
-						display: flex; flex: 0 0 auto;
-						align-items: center; height: 100%; min-height: 100%;
-						font-size: 1.6rem; font-weight: 500;
-						padding: 0 1rem;
-
-						&::part(label) { color: var(--theme-toolbar-options-text); }
-						&:state(checked) { 
-							&::part(label) { color: var(--theme-toolbar-icons); }
-							background: var(--theme-toolbar-options-set);
-						}
-						&:hover:not(:state(checked)) { background: transparent; }
-					}
+					&:hover:not(:state(checked)) { background: transparent; }
 				}
 			}
 		}
 
-		.tuning.toolbar {
+		&.tuning {
 			.options {
 				--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
 				font-family: var(--wa-font-family-body);
 			}
 		}
 
-		.main.toolbar,
-		.key.toolbar,
-		.scale.toolbar,
-		.tuning.toolbar,
-		.chordfinder.toolbar {
-			> .toolbar-group { flex: 0 0 auto; }
-			> .selection-group { flex: 0 1 auto; min-width: 0; }
-			> .button-group { margin-left: auto; }
-			.options { flex: 0 1 auto; }
+		> .group {
+			flex: 0 0 auto; align-items: stretch; display: flex;
 		}
-
-		.toolbar-group {
-			display: flex; align-items: stretch;
-		}
+		> .selection-group { flex: 0 1 auto; min-width: 0; }
+		> .button-group { margin-left: auto; }
 
 		.tabs {
 			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
@@ -245,6 +223,15 @@ body {
 	main {
 		grid-template-rows: 6fr auto; display: grid;
 		min-width: 0;
+
+		&.home-page {
+			display: block;
+			color: var(--theme-app-text);
+			font-size: 1.5rem;
+
+			wa-button { font-size: inherit; }
+			wa-button::part(base) { color: var(--theme-app-text); }
+		}
 
 		#chords {
 			container-type: size; display: flex;
