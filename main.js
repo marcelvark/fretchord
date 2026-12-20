@@ -7,6 +7,7 @@ import scales, { scaleChordSuggestions } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
+import { watchPwaDisplayMode } from './pwa.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -14,6 +15,9 @@ import '@awesome.me/webawesome/dist/components/button/button.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
+
+const SHOW_WELCOME_ON_LOCALHOST = true;
+watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {
 	C: 0, 'B#': 0,

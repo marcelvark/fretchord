@@ -1,7 +1,8 @@
 # ukulele
 Ukulele chords and frets
 
-The app uses a centered, wide layout at all screen sizes.
+Browser visitors see installation instructions, except on localhost. The
+installed app uses a centered, wide layout at all screen sizes.
 
 ## Development
 
@@ -12,9 +13,17 @@ npm install
 npm run dev
 ```
 
+Local browser visits show the app. Set `SHOW_WELCOME_ON_LOCALHOST` in `main.js`
+to `true` to preview the welcome page; installed app display modes still show
+the app.
+
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can
 cache the app for later offline use.
+
+When running in an app display mode, including iOS standalone, the `html`
+element has a `pwa` class for styling. This detects display mode, not whether
+the app is installed; an installed app opened in a browser tab has no class.
 
 ### Listening to notes
 

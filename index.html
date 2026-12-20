@@ -10,6 +10,17 @@
 	<link rel="stylesheet" href="./style.css">
 </head>
 <body x-data="data">
+	<main id="welcome">
+		<h1>Fretchord.app</h1>
+		<p>
+			Aloha!
+			For the best user experience, <strong>install Fretchord</strong> on your phone/tablet.
+			Look for something like Install, or Add to Home Screen, in the browser menu.
+		</p>
+		<small>
+			Fretchord is 100% private and local (no data leaves your device).
+		</small>
+	</main>
 	<div id="layout">
 		<!-- Chord categories come from chords.js. -->
 		<nav class="explore" x-show="toolbar === 'explore'" style="display: none">
@@ -28,7 +39,7 @@
 			<div class="group">
 				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
 					<span x-text="scaleKey"></span>&nbsp;
-					<span dense x-text="settings.scale"></span>
+					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
 				<!-- <wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
@@ -54,7 +65,7 @@
 					</template>
 					</wa-radio-group>
 				</div>
-				<wa-button dense @click="toolbar = 'scales'" x-text="settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
+				<wa-button class="condensed" @click="toolbar = 'scales'" x-text="settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			</div>
 			<div class="group">
 				<wa-button disabled size="m" variant="neutral" appearance="plain">
@@ -75,7 +86,7 @@
 			<div class="select-group">
 				<wa-button @click="toolbar = 'keys'" x-text="scaleKey" size="m" variant="neutral" appearance="plain"></wa-button>
 				<div class="options">
-					<wa-radio-group dense orientation="horizontal" :value="settings.scale"
+					<wa-radio-group class="condensed" orientation="horizontal" :value="settings.scale"
 						@pointerdown="prepareAudio()" @keydown="prepareAudio()"
 						@change="selectScale($event.target.value)">
 					<template x-for="scale in availableScales" :key="scale">

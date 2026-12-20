@@ -62,7 +62,7 @@
 	}
 }
 
-*[dense] {
+*.condensed {
 	/* font-stretch does not work when using --wa-font-family-body */
 	--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
 	font-family: var(--wa-font-family-body);
@@ -73,6 +73,20 @@ body {
 	filter: var(--theme-filter);
 	min-height: 100dvh;
 	display: grid; place-items: center;
+}
+
+#welcome {
+	box-sizing: border-box;
+	color: var(--theme-app-text);
+	/* font-size: 2dvw; */
+	max-width: 60rem;
+	padding: 2rem;
+}
+
+html.pwa #welcome,
+html.local-app #welcome,
+html:not(.pwa):not(.local-app) #layout {
+	display: none;
 }
 
 #layout {
