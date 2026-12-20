@@ -1,6 +1,8 @@
 # ukulele
 Ukulele chords and frets
 
+The app uses a centered, wide layout at all screen sizes.
+
 ## Development
 
 Requires Node.js 22.12 or newer.
