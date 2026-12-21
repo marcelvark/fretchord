@@ -1,7 +1,32 @@
 import { deepStrictEqual, equal } from 'node:assert/strict';
 import { test } from 'node:test';
-import { chordIntervals, generateChordShapes, pitchClass } from '../chords.js';
+import { chordIntervals, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, pitchClass } from '../chords.js';
 import { tunings, tuningNotes } from '../tunings.js';
+
+test('one selected pitch matches chords containing it, but no selection matches nothing', () => {
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set([4])), true);
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set([2])), false);
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set()), false);
+});
+
+test('multiple selected pitches match chords containing every selected pitch', () => {
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set([0, 4])), true);
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set([0, 4, 7])), true);
+  equal(matchesSelectedPitchClasses([0, 4, 7, 10], new Set([0, 4, 7])), true);
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set([0, 4, 8])), false);
+  equal(matchesSelectedPitchClasses([0, 4, 7], new Set([0, 4, 7, 10])), false);
+});
+
+test('finder ranks displayed fingering, exact notes, then chords with extra notes', () => {
+  const selectedFrets = [0, 0, 0, null];
+  const selectedPitches = new Set([0, 4, 7]);
+  const chordPitches = [0, 4, 7];
+
+  equal(finderChordMatchRank([0, 0, 0, -1], selectedFrets, chordPitches, selectedPitches), 2);
+  equal(finderChordMatchRank([0, 0, 0, 3], selectedFrets, chordPitches, selectedPitches), 1);
+  equal(finderChordMatchRank(null, selectedFrets, chordPitches, selectedPitches), 1);
+  equal(finderChordMatchRank([0, 0, 0, 0], selectedFrets, [0, 4, 7, 9], selectedPitches), 0);
+});
 
 test('expanded shapes include the preferred Cm9 fingering', () => {
   const shapes = generateChordShapes({ root: 'C', intervals: chordIntervals.m9 });

@@ -1,7 +1,7 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faVolume } from '@fortawesome/free-solid-svg-icons';
-import { chordIndices, chordTypes, generateChordShapes } from './chords.js';
+import { chordIndices, chordTypes, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses } from './chords.js';
 import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
@@ -51,6 +51,7 @@ Alpine.data('data', () => ({
 	},
 	selectedCategory: 'Basic',
 	selectedTuning: 'gCEA',
+	selectedFinder: 'Chords',
 	selectedChord: null,
 	selectedChordMode: null,
 	chordSelectionLevel: 0,
@@ -305,7 +306,7 @@ Alpine.data('data', () => ({
 		}
 
 		if (this.toolbar === 'chordfinder') {
-			this.selectedFrets[stringIndex] = fret;
+			this.selectedFrets[stringIndex] = this.selectedFrets[stringIndex] === fret ? null : fret;
 			this.finderChords = this.findChordsForSelectedNotes();
 			if (this.selectedChordMode === 'chordfinder' &&
 				!this.finderChords.some(chord => chord.name === this.selectedChord)) {
@@ -387,7 +388,7 @@ Alpine.data('data', () => ({
 	},
 
 	findChordsForSelectedNotes() {
-		if (this.selectedFretCount < 2) return [];
+		if (this.selectedFretCount === 0) return [];
 
 		const selectedPitchClasses = new Set(this.selectedFretPitchClasses);
 		const scalePitchClasses = new Set(this.scaleIndices);
@@ -415,18 +416,14 @@ Alpine.data('data', () => ({
 					(rootIndex + interval) % 12
 				))];
 
-				if (
-					chordPitchClasses.length !== selectedPitchClasses.size ||
-					![...selectedPitchClasses].every(pitchClass =>
-						chordPitchClasses.includes(pitchClass)
-					)
-				) {
+				if (!matchesSelectedPitchClasses(chordPitchClasses, selectedPitchClasses)) {
 					return [];
 				}
 
 				const name = root + chordType.extension;
 				const shapes = this.getChordShapes(root, chordType);
 				const shapeIndex = this.getChordShapeIndex(name);
+				const shape = shapes[shapeIndex] ?? shapes[0] ?? null;
 
 				return [{
 					chord: {
@@ -434,8 +431,9 @@ Alpine.data('data', () => ({
 						root,
 						type: chordType.extension,
 						intervals: chordType.intervals,
-						shape: shapes[shapeIndex] ?? shapes[0] ?? null
+						shape
 					},
+					matchRank: finderChordMatchRank(shape, this.selectedFrets, chordPitchClasses, selectedPitchClasses),
 					inScale: scaleChordKeys.has(`${rootIndex}:${chordType.extension}`)
 				}];
 			});
@@ -443,7 +441,7 @@ Alpine.data('data', () => ({
 
 		return rankedChords
 			.sort((a, b) =>
-				Number(b.inScale) - Number(a.inScale)
+				b.matchRank - a.matchRank || Number(b.inScale) - Number(a.inScale)
 			)
 			.map(({ chord }) => chord);
 	},

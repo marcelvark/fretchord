@@ -85,6 +85,17 @@ export function pitchClass(note) {
   return ((value % 12) + 12) % 12;
 }
 
+export function matchesSelectedPitchClasses(chordPitchClasses, selectedPitchClasses) {
+  return selectedPitchClasses.size > 0 &&
+      [...selectedPitchClasses].every(pitch => chordPitchClasses.includes(pitch));
+}
+
+export function finderChordMatchRank(shape, selectedFrets, chordPitchClasses, selectedPitchClasses) {
+  if (shape && shape.length === selectedFrets.length &&
+      shape.every((fret, index) => fret === (selectedFrets[index] ?? -1))) return 2;
+  return chordPitchClasses.length === selectedPitchClasses.size ? 1 : 0;
+}
+
 export function generateChord({
   tuning = ["G4", "C4", "E4", "A4"],
   root = "C",

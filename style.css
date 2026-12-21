@@ -99,7 +99,7 @@ html:not(.pwa):not(.local-app) #layout {
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
 	--layout-space-xs:          calc(var(--layout-space-md) / 4);
 
-	--layout-radius:            var(--layout-space-md);
+	--layout-radius:            var(--layout-space-sm);
 
 	gap: var(--layout-space-sm); 
 	grid-template-columns: minmax(0, 1fr); 
