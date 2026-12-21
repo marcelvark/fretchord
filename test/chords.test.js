@@ -1,7 +1,39 @@
 import { deepStrictEqual, equal } from 'node:assert/strict';
 import { test } from 'node:test';
-import { chordIntervals, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, pitchClass } from '../chords.js';
+import { chordIntervals, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords, pitchClass } from '../chords.js';
 import { tunings, tuningNotes } from '../tunings.js';
+
+test('comparison merges enharmonic chords and distinguishes chord types', () => {
+  const primary = [
+    { name: 'F#', root: 'F#', type: '', shape: [1, 2, 1, 0] },
+    { name: 'Cm', root: 'C', type: 'm' }
+  ];
+  const comparison = [
+    { name: 'Gb', root: 'Gb', type: '', shape: [3, 1, 2, 1] },
+    { name: 'C', root: 'C', type: '' },
+    { name: 'B#', root: 'B#', type: '' }
+  ];
+
+  deepStrictEqual(mergeScaleChords(primary, comparison), [
+    { ...comparison[1], comparisonClass: 'comparison-secondary' },
+    { ...primary[1], comparisonClass: 'comparison-primary' },
+    { ...primary[0], comparisonClass: 'comparison-overlap' }
+  ]);
+  equal(primary[0].comparisonClass, undefined);
+});
+
+test('comparison chords are sorted alphabetically across both scales', () => {
+  const primary = [
+    { name: 'F#m', root: 'F#', type: 'm' },
+    { name: 'Bb', root: 'Bb', type: '' }
+  ];
+  const comparison = [
+    { name: 'C#', root: 'C#', type: '' },
+    { name: 'B', root: 'B', type: '' }
+  ];
+
+  deepStrictEqual(mergeScaleChords(primary, comparison).map(chord => chord.name), ['B', 'Bb', 'C#', 'F#m']);
+});
 
 test('one selected pitch matches chords containing it, but no selection matches nothing', () => {
   equal(matchesSelectedPitchClasses([0, 4, 7], new Set([4])), true);

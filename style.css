@@ -100,6 +100,7 @@ html:not(.pwa):not(.local-app) #layout {
 	--layout-space-xs:          calc(var(--layout-space-md) / 4);
 
 	--layout-radius:            var(--layout-space-sm);
+	--layout-radius:            0;
 
 	gap: var(--layout-space-sm); 
 	grid-template-columns: minmax(0, 1fr); 
@@ -322,6 +323,21 @@ html:not(.pwa):not(.local-app) #layout {
 					background: var(--theme-app-focus);
 					border-radius: var(--layout-radius);
 				}
+
+				&.comparison-primary { --comparison-chord-color: var(--theme-frets-notes-note0); }
+				&.comparison-secondary { --comparison-chord-color: var(--theme-frets-notes-note2); }
+				&.comparison-overlap { --comparison-chord-color: var(--theme-frets-notes-note1); }
+
+				&.comparison-primary,
+				&.comparison-secondary,
+				&.comparison-overlap {
+					.diagram svg {
+						.down, .open, .mute {
+							color: var(--comparison-chord-color);
+							stroke: currentColor;
+						}
+					}
+				}
 			}
 		}
 
@@ -399,6 +415,16 @@ html:not(.pwa):not(.local-app) #layout {
 						background: var(--theme-frets-notes-find) !important;
 						color: var(--theme-frets-notes-find-text) !important;
 					}
+
+					.note.comparison-primary,
+					.note.comparison-secondary,
+					.note.comparison-overlap {
+						color: var(--theme-frets-notes-note-text);
+					}
+
+					.note.comparison-primary { background: var(--theme-frets-notes-note0); }
+					.note.comparison-secondary { background: var(--theme-frets-notes-note2); }
+					.note.comparison-overlap { background: var(--theme-frets-notes-note1); }
 				}
 			}
 		}

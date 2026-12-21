@@ -85,6 +85,26 @@ export function pitchClass(note) {
   return ((value % 12) + 12) % 12;
 }
 
+export function mergeScaleChords(primary, comparison) {
+  const chords = new Map();
+  const keyFor = chord => `${pitchClass(chord.root)}:${chord.type}`;
+
+  for (const chord of primary) {
+    const key = keyFor(chord);
+    if (!chords.has(key)) chords.set(key, { ...chord, comparisonClass: 'comparison-primary' });
+  }
+  for (const chord of comparison) {
+    const key = keyFor(chord);
+    const existing = chords.get(key);
+    if (existing) {
+      if (existing.comparisonClass === 'comparison-primary') existing.comparisonClass = 'comparison-overlap';
+    } else {
+      chords.set(key, { ...chord, comparisonClass: 'comparison-secondary' });
+    }
+  }
+  return [...chords.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function matchesSelectedPitchClasses(chordPitchClasses, selectedPitchClasses) {
   return selectedPitchClasses.size > 0 &&
       [...selectedPitchClasses].every(pitch => chordPitchClasses.includes(pitch));

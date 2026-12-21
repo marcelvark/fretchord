@@ -36,6 +36,18 @@ playback uses the selected tuning: Standard (G4–C4–E4–A4), Low-G
 Changing tuning keeps the selected sounding key. Use the toolbar's volume
 button to mute or unmute playback.
 
+### Comparing scales
+
+Use the half-circle button in the key or scale toolbar to choose a separate
+key and scale for comparison. The comparison selection is retained when the
+toolbar is closed, and the toolbar label shows the original key and scale.
+On the fretboard, red notes belong only to the original
+scale, green notes only to the comparison scale, and yellow notes to both. Note
+names use the comparison scale's spelling. The chord list shows the union of
+both scales for the selected chord category, sorted alphabetically; select All
+to include every category. Diagram symbols use the same colors to indicate
+which scale suggests each chord. Enharmonic chords are shown once.
+
 ### Chord shape viewer
 
 With the development server running, open `/sandbox/chords.html` to inspect and
