@@ -16,7 +16,7 @@ import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 
-const SHOW_WELCOME_ON_LOCALHOST = true;
+const SHOW_WELCOME_ON_LOCALHOST = false;
 watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {

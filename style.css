@@ -90,38 +90,45 @@ html:not(.pwa):not(.local-app) #layout {
 }
 
 #layout {
-	--app-max-width: 60rem;
-	--app-height: min(100dvh, 50dvw, calc(var(--app-max-width) / 2));
-	--toolbar-font-size: min(2.2dvw, 1.4rem);
+	--layout-aspect-ratio:      5 / 3;
+	--layout-toolbar-font-size: min(2.4cqw, 5cqh);
+	--layout-toolbar-height:    2.4em;
 
-	gap: 0.5rem; 
+	--layout-space-md:          2cqw;
+	--layout-space-sm:          calc(var(--layout-space-md) / 2);
+	--layout-space-xs:          calc(var(--layout-space-md) / 4);
+
+	--layout-radius:            var(--layout-space-md);
+
+	gap: var(--layout-space-sm); 
 	grid-template-columns: minmax(0, 1fr); 
 	grid-template-rows: auto minmax(0, 1fr); 
 	display: grid;
-	width: 100dvw; 
-	max-width: var(--app-max-width);
-	height: var(--app-height);
+	container-type: inline-size;
+	width: 100%;
+	aspect-ratio: var(--layout-aspect-ratio);
+	max-height: 100dvh;
 
 	nav {
 		background: var(--theme-toolbar);
-		font-size: var(--toolbar-font-size);
+		font-size: var(--layout-toolbar-font-size);
 		font-weight: 500;
 		align-items: stretch; 
 		display: flex;
-		height: 100%; 
+		height: var(--layout-toolbar-height);
 		min-width: 0;
 
 		.label {
 			color: var(--theme-toolbar-label);
 			font-weight: 600;
-			padding: 0 1em;
+			padding: 0 var(--layout-space-md);
 			/* aligns text vertically */
 			align-items: center; display: flex;
 		}
 
 		.group {
 			flex: 0 0 auto; align-items: stretch; display: flex;
-			padding: 0 1em;
+			padding: 0 var(--layout-space-md);
 
 			/* right-align the last group in each toolbar */
 			&:last-child {
@@ -131,12 +138,12 @@ html:not(.pwa):not(.local-app) #layout {
 
 		.select-group { 
 			flex: 0 1 auto; align-items: stretch; display: flex; min-width: 0;
-			padding: 0 1em; 
+			padding: 0 var(--layout-space-md); 
 
 			.options {
 				background: var(--theme-toolbar-options);
 				flex: 0 1 auto; align-items: stretch; display: flex;
-				padding: 0.25em; height: 100%; min-width: 0;
+				padding: var(--layout-space-xs); height: 100%; min-width: 0;
 				overflow-x: auto;
 
 				wa-radio-group {
@@ -154,11 +161,11 @@ html:not(.pwa):not(.local-app) #layout {
 
 					wa-radio[appearance="button"] {
 						background: transparent; color: var(--theme-toolbar-icons);
-						border: 0; border-radius: 2rem;
+						border: 0; border-radius: 2em;
 						display: flex; flex: 0 0 auto;
 						align-items: center; height: 100%; min-height: 100%;
-						font-size: var(--toolbar-font-size); font-weight: 500;
-						padding: 0 1em;
+						font-size: var(--layout-toolbar-font-size); font-weight: 500;
+						padding: 0 var(--layout-space-md);
 
 						&::part(label) { color: var(--theme-toolbar-options-text); }
 						&:state(checked) {
@@ -194,8 +201,8 @@ html:not(.pwa):not(.local-app) #layout {
 				color: var(--theme-toolbar-icons);
 				display: flex; flex: 0 0 auto;
 				align-items: center; height: 100%; min-height: 100%;
-				font-size: var(--toolbar-font-size); font-weight: 500;
-				padding: 0 1em;
+				font-size: var(--layout-toolbar-font-size); font-weight: 500;
+				padding: 0 var(--layout-space-md);
 
 				&::part(label) { color: var(--theme-toolbar-icons); }
 				&:state(checked) { background: var(--theme-app); }
@@ -205,7 +212,7 @@ html:not(.pwa):not(.local-app) #layout {
 
 		wa-icon {
 			color: var(--theme-toolbar-icons);
-			font-size: calc(var(--toolbar-font-size) * 1.4);
+			font-size: calc(var(--layout-toolbar-font-size) * 1.4);
 
 			&.off { color: var(--theme-toolbar-icons-off); }
 		}
@@ -215,8 +222,8 @@ html:not(.pwa):not(.local-app) #layout {
 
 			&::part(base) {
 				color: var(--theme-toolbar-icons);
-				font-size: var(--toolbar-font-size); font-weight: 500;
-				height: 100%; padding: 0 1rem;
+				font-size: var(--layout-toolbar-font-size); font-weight: 500;
+				height: 100%; padding: 0 var(--layout-space-md);
 			}
 		}
 
@@ -250,10 +257,9 @@ html:not(.pwa):not(.local-app) #layout {
 			box-sizing: border-box;
 			container-type: size;
 			display: flex; flex-flow: row nowrap; align-items: flex-start;
-			font-size: 1.1rem;
 			width: 100%; height: 100%;
 			min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
-			padding: 0 0.5rem; 
+			padding: 0 var(--layout-space-sm); 
 
 			.chord {
 				--chord-name-scale: 0.16;
@@ -263,7 +269,7 @@ html:not(.pwa):not(.local-app) #layout {
 				box-sizing: border-box;
 				display: flex; flex-direction: column; align-items: flex-start;
 				flex: 0 0 auto; width: auto;
-				padding: 0.25rem 0.5rem 0.5rem;
+				padding: var(--layout-space-xs) var(--layout-space-sm) var(--layout-space-sm);
 
 				.diagram {
 					height: var(--diagram-height);
@@ -313,18 +319,18 @@ html:not(.pwa):not(.local-app) #layout {
 
 				&.selected {
 					background: var(--theme-app-focus);
-					border-radius: 0.5rem;
+					border-radius: var(--layout-radius);
 				}
 			}
 		}
 
 		#frets {
-			padding: 0 0.5rem;
+			padding: 0 var(--layout-space-sm);
 
 			#fretboard {
 				grid-template-rows: repeat(4, minmax(0, 1fr)) auto; display: grid;
-				padding: 0.5rem 0.5rem 0; height: 100%;
-				border-radius: 0.5rem;
+				padding: var(--layout-space-sm) var(--layout-space-sm) 0; height: 100%;
+				border-radius: var(--layout-radius);
 
 				&.selected { background: var(--theme-app-focus); }
 
@@ -336,21 +342,21 @@ html:not(.pwa):not(.local-app) #layout {
 
 				#side-dots {
 					grid-template-columns: repeat(13, 1fr); display: grid;
-					min-height: 1rem;
+					min-height: var(--layout-space-md);
 
 					.dot.draw {
 						background: radial-gradient(
 							circle,
 							var(--theme-frets-dots) 0,
-							var(--theme-frets-dots) 0.25rem,
-							transparent calc(0.25rem + 1px)
+							var(--theme-frets-dots) var(--layout-space-xs),
+							transparent calc(var(--layout-space-xs) + 1px)
 						);
 					}
 				}
 
 				.fret {
 					border: 2px solid transparent;
-					font-size: min(2.5dvw, 1.7rem); font-weight: 500;
+					font-size: min(2.7cqw, 5cqh); font-weight: 500;
 					display: flex;
 
 					.note {
