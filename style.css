@@ -91,9 +91,9 @@ html:not(.pwa):not(.local-app) #layout {
 
 #layout {
 	--layout-aspect-ratio:      5 / 3;
-	--layout-toolbar-font-size: min(2.7cqw, 5.5cqh);
+	--layout-toolbar-font-size: min(3cqw, 6cqh);
 	--layout-toolbar-height:    2.5em;
-	--layout-fret-font-size:    min(2.7cqw, 5.5cqh);
+	--layout-fret-font-size:    min(3cqw, 6cqh);
 
 	--layout-space-md:          2cqw;
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
