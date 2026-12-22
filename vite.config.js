@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+	base: '/fretchord/',
+
 	plugins: [
 		VitePWA({
 			registerType: 'autoUpdate',
@@ -13,11 +15,11 @@ export default defineConfig({
 				background_color: '#716b62',
 				display: 'standalone',
 				orientation: 'any',
-				start_url: '/',
-				scope: '/',
+				start_url: './',
+				scope: './',
 				icons: [
 					{
-						src: '/favicon.svg',
+						src: './favicon.svg',
 						sizes: 'any',
 						type: 'image/svg+xml',
 						purpose: 'maskable',
@@ -29,6 +31,7 @@ export default defineConfig({
 			},
 		}),
 	],
+
 	build: {
 		rollupOptions: {
 			input: ['index.html'],
