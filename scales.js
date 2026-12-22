@@ -4,7 +4,7 @@
 	Use the notation with the least amount of # or b symbols.
 	When those are equal, choose Db, Eb, F#, Ab, or Bb as root.
 */
-export default {
+const scales = {
 	'Major': {
 		'C':  ['C',  'D',  'E',  'F',  'G',  'A',  'B' ],
 		'Db': ['Db', 'Eb', 'F',  'Gb', 'Ab', 'Bb', 'C' ],
@@ -157,6 +157,8 @@ export default {
 	}
 	*/
 };
+
+export default scales;
 
 export const scaleChordSuggestions = {
 	'Minor Pent.': [

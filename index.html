@@ -37,6 +37,12 @@
 				</wa-radio-group>
 			</div>
 			<div class="group">
+				<!-- <wa-button size="m" variant="neutral" appearance="plain">
+					<wa-icon name="bookmark" label="Open Fretchord home"></wa-icon>
+				</wa-button> -->
+				<!-- <wa-button size="m" variant="neutral" appearance="plain">
+					<wa-icon name="book-bookmark" label="Open Fretchord home"></wa-icon>
+				</wa-button> -->
 				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
 					<span x-text="scaleKey"></span>&nbsp;
 					<span class="condensed" x-text="settings.scale"></span>
@@ -113,7 +119,7 @@
 
 		<!-- comparison key selection toolbar -->
 		<nav class="key comparison" x-show="toolbar === 'comparison-keys'" style="display: none">
-			<span class="label condensed" x-text="scaleKey + '&nbsp;' + settings.scale"></span>
+			<wa-button class="condensed" @click="swapScales()" title="Swap original and comparison scales" x-text="scaleKey + '&nbsp;' + settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			<div class="select-group">
 				<div class="options">
 					<wa-radio-group label="Comparison key" orientation="horizontal" :value="comparisonKey"
@@ -137,7 +143,7 @@
 
 		<!-- comparison scale selection toolbar -->
 		<nav class="scale comparison" x-show="toolbar === 'comparison-scales'" style="display: none">
-			<span class="label condensed" x-text="scaleKey + '&nbsp;' + settings.scale"></span>
+			<wa-button class="condensed" @click="swapScales()" title="Swap original and comparison scales" x-text="scaleKey + '&nbsp;' + settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			<div class="select-group">
 				<wa-button @click="toolbar = 'comparison-keys'" x-text="comparisonKey" size="m" variant="neutral" appearance="plain"></wa-button>
 				<div class="options">
@@ -216,16 +222,16 @@
 		<main class="explore-page" x-show="toolbar !== 'home'" style="display: none">
 			<section
 				id="chords"
-				role="radiogroup"
-				:aria-label="toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
+				:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
+				:aria-label="findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
 			>
 				<template x-for="(chord, index) in displayedChords" :key="chord.name">
 					<section
 						class="chord"
-						role="radio"
-						:aria-checked="hasSelectedChordInCurrentMode && selectedChord === chord.name"
-						:tabindex="selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-						:class="[chord.comparisonClass, { selected: hasSelectedChordInCurrentMode && selectedChord === chord.name }]"
+						:role="comparingScales ? 'button' : 'radio'"
+						:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
+						:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
+						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && selectedChord === chord.name ? 'selected' : ''}`"
 						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
@@ -235,7 +241,7 @@
 				</template>
 			</section>
 			<section id="frets">
-				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && !hasSelectedChordInCurrentMode }">
+				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && (findingScales || !hasSelectedChordInCurrentMode) }">
 					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
 						<div class="string">
 							<template x-for="fret in 13" :key="fret">

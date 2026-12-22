@@ -12,7 +12,7 @@ export default defineConfig({
 				theme_color: '#000000',
 				background_color: '#716b62',
 				display: 'standalone',
-				orientation: 'landscape',
+				orientation: 'any',
 				start_url: '/',
 				scope: '/',
 				icons: [
