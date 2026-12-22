@@ -282,8 +282,7 @@ Alpine.data('data', () => ({
 	},
 
 	get notesPerString() {
-		const notes = this.findingScales ? this.scales.Major.C :
-			this.comparingScales ? this.comparisonNotes : this.scaleNotes;
+		const notes = this.comparingScales ? this.comparisonNotes : this.scaleNotes;
 		const indices = notes.map(note => this.noteIndex(note));
 		return this.tuning.map(openNote => {
 			const first = this.noteIndex(openNote);

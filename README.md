@@ -51,8 +51,8 @@ Activate a chord to play it without changing the existing chord selection.
 
 ### Scale finder
 
-The Scales option in the finder displays C major note names. Select or deselect
-any fret by clicking it; multiple frets can be selected on each string.
+The Scales option in the finder displays the selected scale's note names. Select
+or deselect any fret by clicking it; multiple frets can be selected on each string.
 Scale matching is not yet available.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
