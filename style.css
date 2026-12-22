@@ -93,16 +93,12 @@ html:not(.pwa):not(.local-app) #layout {
 	--layout-aspect-ratio:      5 / 3;
 	--layout-toolbar-font-size: min(3.2cqw, 5.8cqh);
 	--layout-toolbar-height:    2.5em;
-	--layout-fret-font-size:    min(3.2cqw, 5.8cqh);
+	--layout-fret-font-size:    min(3.2cqw, 6.0cqh);
 
 	--layout-space-md:          2cqw;
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
 	--layout-space-xs:          calc(var(--layout-space-md) / 4);
 
-	--layout-radius:            var(--layout-space-sm);
-	--layout-radius:            0;
-
-	gap: var(--layout-space-sm); 
 	grid-template-columns: minmax(0, 1fr); 
 	grid-template-rows: auto minmax(0, 1fr); 
 	display: grid;
@@ -120,12 +116,17 @@ html:not(.pwa):not(.local-app) #layout {
 		height: var(--layout-toolbar-height);
 		min-width: 0;
 
-		.label {
+		.label,
+		.title {
 			color: var(--theme-toolbar-label);
 			font-weight: 600;
 			padding: 0 var(--layout-space-md);
 			/* aligns text vertically */
 			align-items: center; display: flex;
+		}
+
+		.title {
+			font-size: 125%;
 		}
 
 		.group {
@@ -232,6 +233,19 @@ html:not(.pwa):not(.local-app) #layout {
 		&.explore {
 			overflow-x: auto;
 		}
+
+		&.comparison {
+			.label > span,
+			.select-group > wa-button::part(label) {
+				text-decoration-line: underline;
+				text-decoration-thickness: 0.2em;
+				text-underline-offset: 0.35em;
+				text-decoration-skip-ink: none;
+			}
+
+			.label > span { text-decoration-color: color-mix(var(--theme-frets-notes-note0) 85%, black); }
+			.select-group > wa-button::part(label) { text-decoration-color: color-mix(var(--theme-frets-notes-note2) 95%, black); }
+		}
 		
 		&.tuning {
 			.options {
@@ -243,9 +257,11 @@ html:not(.pwa):not(.local-app) #layout {
 
 	main {
 		grid-template-rows: 6fr auto; display: grid;
+		padding-top: var(--layout-space-sm); 
 		min-width: 0;
 
 		&.home-page {
+			background: var(--theme-toolbar);
 			grid-template-columns: 1fr auto; grid-template-rows: auto; display: grid;
 			align-content: start; justify-items: start;
 			color: var(--theme-app-text);
@@ -281,7 +297,8 @@ html:not(.pwa):not(.local-app) #layout {
 
 						.bg   { fill: var(--theme-chords); }
 						.zero { fill: var(--theme-chords-zero); }
-						.grid { fill: none; stroke: var(--theme-app); stroke-width: 0.05; }
+						/* .grid { fill: none; stroke: var(--theme-app); stroke-width: 0.05; } */
+						.grid { fill: none; stroke: none; }
 
 						.down, .open {
 							r: 0.32px; color: var(--theme-chords-zero-skip);
@@ -321,7 +338,6 @@ html:not(.pwa):not(.local-app) #layout {
 
 				&.selected {
 					background: var(--theme-app-focus);
-					border-radius: var(--layout-radius);
 				}
 
 				&.comparison-primary { --comparison-chord-color: var(--theme-frets-notes-note0); }
@@ -342,12 +358,9 @@ html:not(.pwa):not(.local-app) #layout {
 		}
 
 		#frets {
-			padding: 0 var(--layout-space-sm);
-
 			#fretboard {
 				grid-template-rows: repeat(4, minmax(0, 1fr)) auto; display: grid;
-				padding: var(--layout-space-sm) var(--layout-space-sm) 0; height: 100%;
-				border-radius: var(--layout-radius);
+				padding: var(--layout-space-sm) var(--layout-space-md) 0; height: 100%;
 
 				&.selected { background: var(--theme-app-focus); }
 
@@ -372,7 +385,7 @@ html:not(.pwa):not(.local-app) #layout {
 				}
 
 				.fret {
-					border: 2px solid transparent;
+					/* border: 1px solid transparent; */
 					font-size: var(--layout-fret-font-size); font-weight: 500;
 					display: flex;
 
