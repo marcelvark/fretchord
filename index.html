@@ -186,7 +186,7 @@
 				<wa-button disabled size="m" variant="neutral" appearance="plain">
 					<wa-icon name="hand-point-right" label="Select tuning"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark" label="Close tuning selection"></wa-icon>
 				</wa-button>
 			</div>
@@ -272,9 +272,15 @@
 				<wa-icon slot="start" name="compass"></wa-icon>
 				Explore chords and scales
 			</wa-button>
-			<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
-				<wa-icon name="guitar" label="Select tuning"></wa-icon>
-			</wa-button>
+			<div class="group">
+				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
+						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
+				</wa-button>
+				<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="guitar" label="Select tuning"></wa-icon>
+				</wa-button>
+			</div>
 		</main>
 	</div>
 </body>

@@ -252,10 +252,32 @@ html:not(.pwa):not(.local-app) #layout {
 			grid-template-columns: 1fr auto; grid-template-rows: auto; display: grid;
 			align-content: start; justify-items: start;
 			color: var(--theme-app-text);
-			font-size: 1.5rem;
+			font-size: min(1.5rem, var(--layout-toolbar-font-size));
 
 			wa-button { font-size: inherit; }
 			wa-button::part(base) { color: var(--theme-app-text); }
+
+			> wa-button {
+				max-width: 100%;
+				&::part(base) {
+					height: auto; min-height: calc(var(--layout-toolbar-font-size) * 2.5);
+					white-space: normal;
+				}
+			}
+
+			.group {
+				grid-column: 2;
+				display: flex; flex-direction: column; align-items: center; justify-self: end;
+				padding: 0 var(--layout-space-md);
+				font-size: var(--layout-toolbar-font-size);
+
+				wa-button::part(base) { padding: 0 var(--layout-space-md); }
+				wa-icon {
+					color: var(--theme-toolbar-icons);
+					font-size: calc(var(--layout-toolbar-font-size) * 1.4);
+					&.off { color: var(--theme-toolbar-icons-off); }
+				}
+			}
 		}
 
 		#chords {
@@ -307,7 +329,7 @@ html:not(.pwa):not(.local-app) #layout {
 
 						.fret-number {
 							fill: var(--theme-chords-names);
-							font: 500 0.8px 'Encode Sans Condensed', sans-serif;
+							font: 500 1.0px 'Encode Sans Condensed', sans-serif;
 							dominant-baseline: central;
 						}
 					}
