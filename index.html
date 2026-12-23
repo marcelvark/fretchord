@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="wa-theme-default">
+<html lang="en" class="wa-theme-default-">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -11,27 +11,22 @@
 </head>
 <body x-data="data">
 
-	<section id="welcome">
+	<section class="browser-only">
 		<h1>Fretchord.app</h1>
 		<p>
 			Aloha!
-			There are some excellent tools for ukulele players out there,
-			but I could not find an app that shows both chords and scales.
-			So I decided to make it myself.
+			There are some great tools and resources for ukulele players out there...
+			But I could not find an app that shows both chords and scales how I wanted.
+			So I decided to make one myself.
 		</p>
+		<h2>Give it a try here</h2>
 		<p>
-			For the best user experience, install Fretchord on your phone/tablet.
-			Look in the browser menu for something like Install, or Add to Home Screen.
-		</p>
-		<p>
-			<small>
-				Fretchord is 100% private and local (no data leaves your device)!
-			</small>
+			I made this app with phones and tablets in mind, but it works on desktop too
+			(use shift-wheel to scroll chords horizontally).
 		</p>
 	</section>
 
-	<div id="layout">
-
+	<section id="layout">
 		<!-- Chord categories come from chords.js. -->
 		<nav class="explore" x-show="toolbar === 'explore'" style="display: none">
 			<div class="group">
@@ -47,20 +42,10 @@
 				</wa-radio-group>
 			</div>
 			<div class="group">
-				<!-- <wa-button size="m" variant="neutral" appearance="plain">
-					<wa-icon name="bookmark" label="Open Fretchord home"></wa-icon>
-				</wa-button> -->
-				<!-- <wa-button size="m" variant="neutral" appearance="plain">
-					<wa-icon name="book-bookmark" label="Open Fretchord home"></wa-icon>
-				</wa-button> -->
 				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
 					<span x-text="scaleKey"></span>&nbsp;
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
-				<!-- <wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
-						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
-				</wa-button> -->
 				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="ellipsis-vertical" label="Open Fretchord home"></wa-icon>
 				</wa-button>
@@ -87,10 +72,6 @@
 				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="circle-half-stroke" label="Compare scales"></wa-icon>
 				</wa-button>
-				<!-- <wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
-						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
-				</wa-button> -->
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
@@ -117,10 +98,6 @@
 				<wa-button @click="openComparison('comparison-scales')" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="circle-half-stroke" label="Compare scales"></wa-icon>
 				</wa-button>
-				<!-- <wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
-						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
-				</wa-button> -->
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
@@ -279,10 +256,12 @@
 		</main>
 		
 		<main class="home-page" x-show="toolbar === 'home'">
-			<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-				<wa-icon slot="start" name="compass"></wa-icon>
-				Explore chords and scales
-			</wa-button>
+			<div class="menu">
+				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" name="compass"></wa-icon>
+					Explore chords and scales
+				</wa-button>
+			</div>
 			<div class="group">
 				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
@@ -293,6 +272,36 @@
 				</wa-button>
 			</div>
 		</main>
-	</div>
+	</section>
+
+	<section class="browser-only">
+		<h2>App features</h2>
+		<p>
+		<p>
+			<ul>
+				<li>Displays chords and fretboard positions for scales.
+					Supports <strong><span x-text="availableScales.length"></span> scales</strong>,
+					<strong><span x-text="Object.values(chordTypes).flat().length"></span> chord types</strong>, and
+					<strong><span x-text="Object.keys(tunings).length"></span> tunings</strong>.
+				</li>
+				<li>
+					<strong>Find chords and scales</strong>, based on selected notes.
+					Discover other shapes for chords.
+				</li>
+				<li><strong>Compare scales visually</strong>, and see which notes and chords overlap.</li>
+				<li>Also includes a <strong>left-handed</strong> fretboard view.</li>
+			</ul>
+		</p>
+		</p>
+		<h2>How to install it</h2>
+		<p>
+			For the best user experience, install Fretchord on your phone/tablet.
+			Look in the browser menu for something like Install (Android) or Add to Home screen (iOS).
+		</p>
+		<p class="condensed">
+			Fretchord is 100% private and local (no data leaves your device)!
+		</p>
+		<h2>Buy me a coffee</h2>
+	</section>
 </body>
 </html>

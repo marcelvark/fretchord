@@ -2,34 +2,23 @@
 	--color-mix-warm: #edc;
 	--color-mix-cool: #cde;
 
-	--color-lightest: color-mix(#eee 85%, var(--color-mix-cool));
-	--color-lighter:  color-mix(#999 85%, var(--color-mix-cool));
-	--color-light:    color-mix(#777 85%, var(--color-mix-cool));
-	--color-dark:     color-mix(#555 85%, var(--color-mix-warm));
-	--color-darker:   color-mix(#333 85%, var(--color-mix-warm));
-
-	--color-red:      #f55;
-	--color-yellow:   #eb2;
-	--color-green:    #7c3;
-	--color-blue:     #2bd;
-
-	--theme-filter:   sepia(0.3);
-
-
 	--color-lightest: color-mix(#fff 85%, var(--color-mix-cool));
 	--color-lighter:  color-mix(#999 85%, var(--color-mix-cool));
 	--color-light:    color-mix(#666 85%, var(--color-mix-cool));
 	--color-dark:     color-mix(#444 85%, var(--color-mix-warm));
 	--color-darker:   color-mix(#222 85%, var(--color-mix-warm));
 
+	--color-red:      #f55;
+	--color-yellow:   #eb2;
+	--color-green:    #7c3;
+	--color-blue:     #2bd;
+
+	--theme-color:    var(--color-lighter);
 	--theme-filter:   sepia(0.35);
-
-
-	--wa-font-family-body: 'Encode Sans Variable', sans-serif;
 
 	--theme-app:                   var(--color-dark);
 	--theme-app-text:              var(--color-lightest);
-	--theme-app-focus:             var(--color-light);
+	--theme-app-focus:             var(--color-lighter);
 
 	--theme-toolbar:               var(--color-light);
 	--theme-toolbar-label:         var(--color-darker);
@@ -42,6 +31,7 @@
 	
 	--theme-chords:                var(--color-darker);
 	--theme-chords-names:          var(--color-lightest);
+	--theme-chords-names-focus:    var(--color-darker);
 	--theme-chords-zero:           var(--color-dark);
 	--theme-chords-zero-skip:      var(--color-light);
 
@@ -59,6 +49,9 @@
 	--theme-frets-zero-notes:      var(--color-darker);
 	--theme-frets-zero-notes-text: var(--color-light);
 	--theme-frets-dots:            var(--color-lighter);
+
+	--wa-font-family-body:    'Encode Sans Variable', sans-serif;
+	--wa-border-radius-scale: 0;
 }
 
 * { 
@@ -88,29 +81,37 @@ body {
 	display: grid; place-items: center;
 }
 
-html:not(.pwa):not(.local-app) body {
-	display: block;
-	max-width: 40rem;
-	margin: 0 auto;
-	padding: 1rem;
+html:not(.pwa):not(.local-app) {
+	background: var(--theme-color);
 }
 
-#welcome {
+html:not(.pwa):not(.local-app) body {
+	background: white;
+	display: block;
+	max-width: min(50rem, calc(100vw - 1rem));
+	margin: 0 auto;
+	padding: 1rem min(2rem, 3vw);
+}
+
+.browser-only {
 	box-sizing: border-box;
 	color: var(--theme-app-text);
+	color: black;
+	margin: 2rem 0;
+
+	h1, h2 {
+		font-family: 'Encode Sans Condensed', sans-serif;
+		color: var(--color-darker);
+	}
 
 	h1 {
-		font-family: 'Encode Sans Condensed', sans-serif;
-		color: var(--color-lighter);
+		font-size: 350%;
+		color: var(--color-light);
 	}
 }
 
-body > section {
-	margin-bottom: 2em;
-}
-
-html.pwa body > :not(#layout),
-html.local-app body > :not(#layout) {
+html.pwa .browser-only,
+html.local-app .browser-only {
 	display: none;
 }
 
@@ -124,6 +125,8 @@ html.local-app body > :not(#layout) {
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
 	--layout-space-xs:          calc(var(--layout-space-md) / 4);
 
+	background: var(--theme-app);
+
 	grid-template-columns: minmax(0, 1fr); 
 	grid-template-rows: auto minmax(0, 1fr); 
 	display: grid;
@@ -131,6 +134,27 @@ html.local-app body > :not(#layout) {
 	width: 100%;
 	aspect-ratio: var(--layout-aspect-ratio);
 	max-height: 100dvh;
+
+	--layout-hover-color: #fff2;
+
+	wa-button[appearance="plain"] {
+		--wa-color-fill-quiet: var(--layout-hover-color);
+	}
+
+	@media (hover: hover) {
+		nav :is(.tabs, .options) wa-radio[appearance="button"]:not(:state(checked)):not([disabled]):hover,
+		#chords .chord:not(.selected):hover {
+			background: var(--layout-hover-color);
+		}
+
+		#frets #fretboard .fret.zero {
+			--layout-hover-color: #0004;
+		}
+
+		#frets #fretboard .fret:hover .note:not(.selected):not(.in-chord) {
+			background-image: linear-gradient(var(--layout-hover-color), var(--layout-hover-color));
+		}
+	}
 
 	nav {
 		background: var(--theme-toolbar);
@@ -200,7 +224,6 @@ html.local-app body > :not(#layout) {
 							&::part(label) { color: var(--theme-toolbar-icons); }
 							background: var(--theme-toolbar-options-set);
 						}
-						&:hover:not(:state(checked)) { background: transparent; }
 					}
 				}
 			}
@@ -234,7 +257,6 @@ html.local-app body > :not(#layout) {
 
 				&::part(label) { color: var(--theme-toolbar-icons); }
 				&:state(checked) { background: var(--theme-app); }
-				&:hover:not(:state(checked)) { background: transparent; }
 			}
 		}
 
@@ -274,19 +296,28 @@ html.local-app body > :not(#layout) {
 
 		&.home-page {
 			background: var(--theme-toolbar);
+
 			grid-template-columns: 1fr auto; grid-template-rows: auto; display: grid;
 			align-content: start; justify-items: start;
 			color: var(--theme-app-text);
-			font-size: min(1.5rem, var(--layout-toolbar-font-size));
+			font-size: var(--layout-toolbar-font-size);
 
 			wa-button { font-size: inherit; }
-			wa-button::part(base) { color: var(--theme-app-text); }
+			wa-button::part(base) {
+				color: var(--theme-app-text);
+				font-size: var(--layout-toolbar-font-size); font-weight: 500;
+			}
 
-			> wa-button {
-				max-width: 100%;
-				&::part(base) {
-					height: auto; min-height: calc(var(--layout-toolbar-font-size) * 2.5);
-					white-space: normal;
+			.menu {
+				display: flex; flex-direction: column; align-items: flex-start;
+				min-width: 0; padding-left: var(--layout-space-md);
+
+				wa-button {
+					max-width: 100%;
+					&::part(base) {
+						height: auto; min-height: calc(var(--layout-toolbar-font-size) * 2.5);
+						white-space: normal;
+					}
 				}
 			}
 
@@ -294,8 +325,6 @@ html.local-app body > :not(#layout) {
 				grid-column: 2;
 				display: flex; flex-direction: column; align-items: center; justify-self: end;
 				padding: 0 var(--layout-space-md);
-				font-size: var(--layout-toolbar-font-size);
-
 				wa-button::part(base) { padding: 0 var(--layout-space-md); }
 				wa-icon {
 					color: var(--theme-toolbar-icons);
@@ -372,6 +401,12 @@ html.local-app body > :not(#layout) {
 
 				&.selected {
 					background: var(--theme-app-focus);
+					.name {
+						color: var(--theme-chords-names-focus);
+					}
+					.fret-number {
+						fill: var(--theme-chords-names-focus) !important;
+					}
 				}
 
 				&.comparison-primary { --comparison-chord-color: var(--theme-frets-notes-note0); }
@@ -431,6 +466,10 @@ html.local-app body > :not(#layout) {
 
 					.note.in-scale {
 						background: var(--theme-frets-notes);
+					}
+
+					.note.scale-reference:not(.selected):not(.in-chord) {
+						transform: scale(0.8);
 					}
 
 					&.zero {

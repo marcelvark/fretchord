@@ -66,6 +66,7 @@ Alpine.data('data', () => ({
 	selectedScaleFrets: [[], [], [], []],
 	finderChords: [],
 	scales,
+	tunings,
 	chordTypes,
 	chordIndices,
 	scaleChordSuggestions,
@@ -330,7 +331,12 @@ Alpine.data('data', () => ({
 
 	getFretNoteClasses(stringIndex, fret) {
 		if (this.findingScales) {
-			return { selected: this.selectedScaleFrets[stringIndex].includes(fret) };
+			const inScale = this.isInScale(stringIndex, fret);
+			return {
+				'in-scale': inScale,
+				'scale-reference': inScale,
+				selected: this.selectedScaleFrets[stringIndex].includes(fret)
+			};
 		}
 
 		if (this.comparingScales) {
@@ -345,10 +351,12 @@ Alpine.data('data', () => ({
 			};
 		}
 
+		const inScale = this.isInScale(stringIndex, fret);
 		const toneClass = this.selectedChordToneClass(stringIndex, fret);
 
 		return {
-			'in-scale': this.isInScale(stringIndex, fret),
+			'in-scale': inScale,
+			'scale-reference': inScale && (this.toolbar === 'chordfinder' || this.hasSelectedChordInCurrentMode),
 			'in-chord': this.isInSelectedChord(stringIndex, fret),
 			selected: this.toolbar === 'chordfinder' &&
 				!this.hasSelectedChordInCurrentMode &&

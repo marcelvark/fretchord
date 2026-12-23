@@ -3,8 +3,8 @@ Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
 column. The installed app uses a centered, wide layout at all screen sizes.
-Additional content placed alongside `#layout` in the body appears only in
-browser mode (unless the local app layout is enabled).
+Add the `browser-only` class to content that should be hidden in installed
+and local app layouts.
 
 ## Development
 
@@ -38,6 +38,9 @@ playback uses the selected tuning: Standard (G4–C4–E4–A4), Low-G
 Changing tuning keeps the selected sounding key. Use the home page's volume
 button to mute or unmute playback.
 
+When a chord is selected, other scale notes appear as smaller circles while
+colored chord notes remain full-size.
+
 ### Comparing scales
 
 Use the half-circle button in the key or scale toolbar to choose a separate
@@ -53,11 +56,14 @@ Activate a chord to play it without changing the existing chord selection.
 
 ### Scale finder
 
-The Scales option in the finder displays the selected scale's note names. Select
-or deselect any fret by clicking it; multiple frets can be selected on each string.
-Scale matching is not yet available.
+The Scales option in the finder displays the selected scale's note names as
+smaller circles. Select or deselect any fret by clicking it; selected notes use
+full-size circles, and multiple frets can be selected on each string. Scale
+matching is not yet available.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
+Scale notes also appear as smaller circles, while selected notes and chord tones
+remain full-size.
 
 ### Chord shape viewer
 
