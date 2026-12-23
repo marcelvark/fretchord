@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-	base: '/fretchord/',
+	base: process.env.VITE_BASE || '/',
 
 	plugins: [
 		VitePWA({
