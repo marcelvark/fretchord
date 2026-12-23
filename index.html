@@ -10,18 +10,28 @@
 	<link rel="stylesheet" href="./style.css">
 </head>
 <body x-data="data">
-	<main id="welcome">
+
+	<section id="welcome">
 		<h1>Fretchord.app</h1>
 		<p>
 			Aloha!
-			For the best user experience, <strong>install Fretchord</strong> on your phone/tablet.
-			Look for something like Install, or Add to Home Screen, in the browser menu.
+			There are some excellent tools for ukulele players out there,
+			but I could not find an app that shows both chords and scales.
+			So I decided to make it myself.
 		</p>
-		<small>
-			Fretchord is 100% private and local (no data leaves your device).
-		</small>
-	</main>
+		<p>
+			For the best user experience, install Fretchord on your phone/tablet.
+			Look in the browser menu for something like Install, or Add to Home Screen.
+		</p>
+		<p>
+			<small>
+				Fretchord is 100% private and local (no data leaves your device)!
+			</small>
+		</p>
+	</section>
+
 	<div id="layout">
+
 		<!-- Chord categories come from chords.js. -->
 		<nav class="explore" x-show="toolbar === 'explore'" style="display: none">
 			<div class="group">
@@ -267,6 +277,7 @@
 				</section>
 			</section>
 		</main>
+		
 		<main class="home-page" x-show="toolbar === 'home'">
 			<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 				<wa-icon slot="start" name="compass"></wa-icon>

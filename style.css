@@ -2,11 +2,11 @@
 	--color-mix-warm: #edc;
 	--color-mix-cool: #cde;
 
-	--color-lightest: color-mix(#eee 87%, var(--color-mix-cool));
-	--color-lighter:  color-mix(#999 87%, var(--color-mix-cool));
-	--color-light:    color-mix(#777 87%, var(--color-mix-cool));
-	--color-dark:     color-mix(#555 87%, var(--color-mix-warm));
-	--color-darker:   color-mix(#333 87%, var(--color-mix-warm));
+	--color-lightest: color-mix(#eee 85%, var(--color-mix-cool));
+	--color-lighter:  color-mix(#999 85%, var(--color-mix-cool));
+	--color-light:    color-mix(#777 85%, var(--color-mix-cool));
+	--color-dark:     color-mix(#555 85%, var(--color-mix-warm));
+	--color-darker:   color-mix(#333 85%, var(--color-mix-warm));
 
 	--color-red:      #f55;
 	--color-yellow:   #eb2;
@@ -14,6 +14,16 @@
 	--color-blue:     #2bd;
 
 	--theme-filter:   sepia(0.3);
+
+
+	--color-lightest: color-mix(#fff 85%, var(--color-mix-cool));
+	--color-lighter:  color-mix(#999 85%, var(--color-mix-cool));
+	--color-light:    color-mix(#666 85%, var(--color-mix-cool));
+	--color-dark:     color-mix(#444 85%, var(--color-mix-warm));
+	--color-darker:   color-mix(#222 85%, var(--color-mix-warm));
+
+	--theme-filter:   sepia(0.35);
+
 
 	--wa-font-family-body: 'Encode Sans Variable', sans-serif;
 
@@ -68,24 +78,39 @@
 	font-family: var(--wa-font-family-body);
 }
 
-body { 
-	background: var(--theme-app);
+html {
 	filter: var(--theme-filter);
+	background: var(--theme-app);
+}
+
+body { 
 	min-height: 100dvh;
 	display: grid; place-items: center;
+}
+
+html:not(.pwa):not(.local-app) body {
+	display: block;
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 1rem;
 }
 
 #welcome {
 	box-sizing: border-box;
 	color: var(--theme-app-text);
-	/* font-size: 2dvw; */
-	max-width: 60rem;
-	padding: 2rem;
+
+	h1 {
+		font-family: 'Encode Sans Condensed', sans-serif;
+		color: var(--color-lighter);
+	}
 }
 
-html.pwa #welcome,
-html.local-app #welcome,
-html:not(.pwa):not(.local-app) #layout {
+body > section {
+	margin-bottom: 2em;
+}
+
+html.pwa body > :not(#layout),
+html.local-app body > :not(#layout) {
 	display: none;
 }
 

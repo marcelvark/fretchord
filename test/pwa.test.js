@@ -60,24 +60,22 @@ test('updates the class when the display mode changes', () => {
   equal(classes.has('pwa'), false);
 });
 
-test('allows local browser access without marking it as a PWA', () => {
+test('optionally displays the app layout on localhost without marking it as a PWA', () => {
   for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
-    const { window, classes } = createWindow('browser', false, hostname);
-    watchPwaDisplayMode(window);
-    equal(classes.has('local-app'), true, hostname);
-    equal(classes.has('pwa'), false, hostname);
+    const app = createWindow('browser', false, hostname);
+    watchPwaDisplayMode(app.window, false);
+    equal(app.classes.has('local-app'), true, hostname);
+    equal(app.classes.has('pwa'), false, hostname);
+
+    const browser = createWindow('browser', false, hostname);
+    watchPwaDisplayMode(browser.window, true);
+    equal(browser.classes.has('local-app'), false, hostname);
+    equal(browser.classes.has('pwa'), false, hostname);
   }
 
   const remote = createWindow();
-  watchPwaDisplayMode(remote.window);
+  watchPwaDisplayMode(remote.window, false);
   equal(remote.classes.has('local-app'), false);
-});
-
-test('the local welcome switch leaves PWA detection unchanged', () => {
-  const browser = createWindow('browser', false, 'localhost');
-  watchPwaDisplayMode(browser.window, true);
-  equal(browser.classes.has('local-app'), false);
-  equal(browser.classes.has('pwa'), false);
 
   const pwa = createWindow('standalone', false, 'localhost');
   watchPwaDisplayMode(pwa.window, true);
