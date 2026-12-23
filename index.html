@@ -179,7 +179,7 @@
 			</div>
 		</nav>
 
-		<nav class="home" x-show="toolbar === 'home'">
+		<nav class="home" x-show="toolbar === 'home'" style="display: none">
 			<span class="title">Fretchord</span>
 			<div class="group">
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
@@ -255,7 +255,7 @@
 			</section>
 		</main>
 		
-		<main class="home-page" x-show="toolbar === 'home'">
+		<main class="home-page" x-show="toolbar === 'home'" style="display: none">
 			<div class="menu">
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 					<wa-icon slot="start" name="compass"></wa-icon>
@@ -277,7 +277,6 @@
 	<section class="browser-only">
 		<h2>App features</h2>
 		<p>
-		<p>
 			<ul>
 				<li>Displays chords and fretboard positions for scales.
 					Supports <strong><span x-text="availableScales.length"></span> scales</strong>,
@@ -292,7 +291,7 @@
 				<li>Also includes a <strong>left-handed</strong> fretboard view.</li>
 			</ul>
 		</p>
-		</p>
+		<h2>How does it work?</h2>
 		<h2>How to install it</h2>
 		<p>
 			For the best user experience, install Fretchord on your phone/tablet.

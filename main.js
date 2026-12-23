@@ -46,7 +46,7 @@ const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.j
 let previewRequest = 0;
 
 Alpine.data('data', () => ({
-	toolbar: 'home',
+	toolbar: 'explore',
 	soundMuted: false,
 	soundIcon,
 	settings: {
