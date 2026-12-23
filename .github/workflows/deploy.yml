@@ -3,17 +3,15 @@ name: Deploy Fretchord
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - dev
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -34,13 +32,17 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          VITE_BASE: ${{ github.ref == 'refs/heads/dev' && '/fretchord-dev/' || '/' }}
 
       - name: Upload build
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
+          name: site-build
           path: dist
 
-  deploy:
+  deploy-production:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
 
@@ -49,6 +51,37 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: dist
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy production
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-development:
+    if: github.ref == 'refs/heads/dev'
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: dist
+
+      - name: Deploy testing site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.DEV_REPO_TOKEN }}
+          external_repository: marcelvark/fretchord-dev
+          publish_branch: gh-pages
+          publish_dir: ./dist
