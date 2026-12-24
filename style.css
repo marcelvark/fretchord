@@ -1,5 +1,7 @@
 :root {
-	--wa-font-family-body:    'Encode Sans Variable', sans-serif;
+	--font-family-body:       'Encode Sans Variable', sans-serif;
+	--font-family-condensed:  'Encode Sans Condensed', sans-serif;
+	--wa-font-family-body:    var(--font-family-body);
 	--wa-border-radius-scale: 0;
 }
 
@@ -16,7 +18,7 @@
 
 *.condensed {
 	/* font-stretch does not work when using --wa-font-family-body */
-	--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
+	--wa-font-family-body: var(--font-family-condensed);
 	font-family: var(--wa-font-family-body);
 }
 
@@ -35,7 +37,7 @@ html:not(.pwa):not(.local-app) {
 }
 
 html:not(.pwa):not(.local-app) body {
-	background: white;
+	background: var(--color-lightest);
 	display: block;
 	max-width: min(50rem, calc(100vw - 1rem));
 	margin: 1rem auto;
@@ -44,18 +46,17 @@ html:not(.pwa):not(.local-app) body {
 
 .browser-only {
 	box-sizing: border-box;
-	color: var(--theme-app-text);
-	color: black;
+	color: var(--color-darker);
+	font-weight: 500;
 	margin: 2rem 0;
 
 	h1, h2 {
-		font-family: 'Encode Sans Condensed', sans-serif;
-		color: var(--color-darker);
+		font-family: var(--font-family-condensed);
+		color: var(--color-dark);
 	}
 
 	h1 {
-		font-size: 350%;
-		color: var(--color-light);
+		font-size: 380%;
 	}
 }
 
@@ -67,6 +68,7 @@ html.local-app .browser-only {
 #layout {
 	--layout-aspect-ratio:      5 / 3;
 	--layout-toolbar-font-size: min(3.2cqw, 5.8cqh);
+	--layout-toolbar-icon-font-size: calc(var(--layout-toolbar-font-size) * 1.4);
 	--layout-toolbar-height:    2.5em;
 	--layout-fret-font-size:    min(3.2cqw, 6.0cqh);
 
@@ -179,7 +181,7 @@ html.local-app .browser-only {
 		}
 
 		.tabs {
-			--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
+			--wa-font-family-body: var(--font-family-condensed);
 			font-family: var(--wa-font-family-body);
 			display: flex; flex: 0 0 auto; align-items: stretch;
 			width: max-content; height: 100%;
@@ -212,7 +214,7 @@ html.local-app .browser-only {
 
 		wa-icon {
 			color: var(--theme-toolbar-icons);
-			font-size: calc(var(--layout-toolbar-font-size) * 1.4);
+			font-size: var(--layout-toolbar-icon-font-size);
 
 			&.off { color: var(--theme-toolbar-icons-off); }
 		}
@@ -233,7 +235,7 @@ html.local-app .browser-only {
 
 		&.tuning {
 			.options {
-				--wa-font-family-body: 'Encode Sans Condensed', sans-serif;
+				--wa-font-family-body: var(--font-family-condensed);
 				font-family: var(--wa-font-family-body);
 			}
 		}
@@ -278,7 +280,7 @@ html.local-app .browser-only {
 				wa-button::part(base) { padding: 0 var(--layout-space-md); }
 				wa-icon {
 					color: var(--theme-toolbar-icons);
-					font-size: calc(var(--layout-toolbar-font-size) * 1.4);
+					font-size: var(--layout-toolbar-icon-font-size);
 					&.off { color: var(--theme-toolbar-icons-off); }
 				}
 			}
@@ -333,7 +335,7 @@ html.local-app .browser-only {
 
 						.fret-number {
 							fill: var(--theme-chords-names);
-							font: 500 1.0px 'Encode Sans Condensed', sans-serif;
+							font: 500 1.0px var(--font-family-condensed);
 							dominant-baseline: central;
 						}
 					}
@@ -346,7 +348,7 @@ html.local-app .browser-only {
 					font-weight: 500;
 					line-height: var(--chord-name-line-height);
 
-					.type { padding-left: 1px; font-family: 'Encode Sans Condensed', sans-serif; }
+					.type { padding-left: 1px; font-family: var(--font-family-condensed); }
 				}
 
 				&.selected {

@@ -2,10 +2,10 @@
 	--color-mix-warm: #edc;
 	--color-mix-cool: #cde;
 
-	--color-lightest: color-mix(#ddd 85%, var(--color-mix-cool));
-	--color-lighter:  color-mix(#999 85%, var(--color-mix-cool));
-	--color-dark:     color-mix(#444 85%, var(--color-mix-warm));
-	--color-darker:   color-mix(#222 85%, var(--color-mix-warm));
+	--color-lightest: color-mix(#fff 90%, var(--color-mix-cool));
+	--color-lighter:  color-mix(#999 90%, var(--color-mix-cool));
+	--color-dark:     color-mix(#555 90%, var(--color-mix-warm));
+	--color-darker:   color-mix(#333 90%, var(--color-mix-warm));
 
 	--color-red:    #f55;
 	--color-yellow: #eb2;
@@ -13,7 +13,7 @@
 	--color-blue:   #2bd;
 
 	--theme-color:      var(--color-lighter);
-	--theme-filter:     sepia(0.35);
+	--theme-filter:     sepia(0.40);
 	--theme-hover:      #fff2;
 	--theme-hover-zero: #0004;
 

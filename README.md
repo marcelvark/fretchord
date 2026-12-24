@@ -19,6 +19,9 @@ Set `SHOW_WELCOME_ON_LOCALHOST` in `main.js` to `false` to show the app layout
 on localhost, or `true` to show the browser page. This does not change PWA
 display-mode detection.
 
+Font families are defined in `:root` in `style.css`. Responsive toolbar,
+icon, and fretboard font sizes are defined on `#layout`.
+
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can
 cache the app for later offline use.
