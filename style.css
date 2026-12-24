@@ -233,6 +233,19 @@ html.local-app .browser-only {
 			overflow-x: auto;
 		}
 
+		&.comparison {
+			> wa-button::part(label),
+			.select-group > wa-button::part(label) {
+				text-decoration-line: underline;
+				text-decoration-thickness: 0.2em;
+				text-underline-offset: 0.4em;
+				text-decoration-skip-ink: none;
+			}
+
+			> wa-button::part(label) { text-decoration-color: var(--theme-frets-notes-note0); }
+			.select-group > wa-button::part(label) { text-decoration-color: var(--theme-frets-notes-note2); }
+		}
+
 		&.tuning {
 			.options {
 				--wa-font-family-body: var(--font-family-condensed);

@@ -70,6 +70,7 @@ The view defaults to right-handed and resets on reload.
 Use the half-circle button in the key or scale toolbar to choose a separate
 key and scale for comparison. The comparison selection is retained when the
 toolbar is closed. Use the original key/scale button to swap the two scales.
+The original button is underlined in red and the comparison button in green.
 On the fretboard, red notes belong only to the original
 scale, green notes only to the comparison scale, and yellow notes to both. Note
 names use the comparison scale's spelling. The chord list shows the union of
