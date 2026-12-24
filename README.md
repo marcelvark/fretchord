@@ -2,7 +2,8 @@
 Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
-column. The installed app uses a centered, wide layout at all screen sizes.
+column. The app uses a centered, wide layout in landscape and fills the
+viewport height in portrait, with vertically scrolling rows of chords.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
 

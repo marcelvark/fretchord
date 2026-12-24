@@ -67,10 +67,10 @@ html.local-app .browser-only {
 
 #layout {
 	--layout-aspect-ratio:      5 / 3;
-	--layout-toolbar-font-size: min(3.2cqw, 5.8cqh);
+	--layout-toolbar-font-size: min(3.1cqw, 5.8cqh);
 	--layout-toolbar-icon-font-size: calc(var(--layout-toolbar-font-size) * 1.4);
 	--layout-toolbar-height:    2.5em;
-	--layout-fret-font-size:    min(3.2cqw, 6.0cqh);
+	--layout-fret-font-size:    min(3.1cqw, 6.0cqh);
 
 	--layout-space-md:          2cqw;
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
@@ -482,6 +482,24 @@ html.local-app .browser-only {
 					.note.comparison-secondary { background: var(--theme-frets-notes-note2); }
 					.note.comparison-overlap { background: var(--theme-frets-notes-note1); }
 				}
+			}
+		}
+	}
+}
+
+@media (orientation: portrait) {
+	#layout {
+		aspect-ratio: auto;
+		height: 100dvh;
+
+		main #chords {
+			flex-wrap: wrap;
+			align-content: flex-start;
+			overflow-x: hidden;
+			overflow-y: auto;
+
+			.chord {
+				--diagram-height: calc(var(--layout-toolbar-font-size) * 5);
 			}
 		}
 	}
