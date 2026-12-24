@@ -171,8 +171,9 @@
 				<span class="label" x-text="selectedTuning"></span>
 			</div>
 			<div class="group">
-				<wa-button disabled size="m" variant="neutral" appearance="plain">
-					<wa-icon name="hand-point-right" label="Select tuning"></wa-icon>
+				<wa-button @click="settings.leftHanded = !settings.leftHanded" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="hand-point-right" :class="{ off: !settings.leftHanded }"
+						:label="settings.leftHanded ? 'Disable left-handed view' : 'Enable left-handed view'"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark" label="Close tuning selection"></wa-icon>
@@ -229,7 +230,7 @@
 				</template>
 			</section>
 			<section id="frets">
-				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && (findingScales || !hasSelectedChordInCurrentMode) }">
+				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && (findingScales || !hasSelectedChordInCurrentMode), 'left-handed': settings.leftHanded }">
 					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
 						<div class="string">
 							<template x-for="fret in 13" :key="fret">

@@ -385,6 +385,10 @@ html.local-app .browser-only {
 
 				&.selected { background: var(--theme-app-focus); }
 
+				&.left-handed :is(.string, #side-dots) {
+					direction: rtl;
+				}
+
 				.string {
 					background: var(--theme-frets);
 					display: grid;  grid-template-columns: repeat(13, 1fr);
@@ -413,6 +417,7 @@ html.local-app .browser-only {
 					.note {
 						color: var(--theme-frets-notes-text);
 						border-radius: 50%;
+						direction: ltr;
 						flex: 1;
 					}
 

@@ -60,6 +60,11 @@ button to mute or unmute playback.
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.
 
+### Left-handed view
+
+Use the hand button in the tuning toolbar to reverse the fretboard horizontally.
+The view defaults to right-handed and resets on reload.
+
 ### Comparing scales
 
 Use the half-circle button in the key or scale toolbar to choose a separate
