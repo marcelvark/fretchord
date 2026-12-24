@@ -27,6 +27,22 @@ When running in an app display mode, including iOS standalone, the `html`
 element has a `pwa` class for styling. This detects display mode, not whether
 the app is installed; an installed app opened in a browser tab has no class.
 
+### Themes
+
+The default palette and app theme variables are in `themes/default.css`;
+Web Awesome overrides remain in `style.css`. Hover colors are controlled by
+`--theme-hover` and `--theme-hover-zero`. The global `--theme-filter` applies
+to the entire page.
+
+To add a theme, load its stylesheet after the default stylesheet in
+`index.html` and override variables on `:root[data-theme="name"]`. Keep
+overrides on the root so dependent variables resolve against the selected
+palette. The default variables remain available as fallbacks.
+
+The Alpine `settings.theme` value controls the `html` element's `data-theme`
+attribute, so changing it selects a loaded theme immediately. It defaults to
+`default`; there is no selection UI or persistence yet.
+
 ### Listening to notes
 
 Select a key or scale to hear its notes, a tuning to hear its open strings, or a

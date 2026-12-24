@@ -53,6 +53,7 @@ Alpine.data('data', () => ({
 		scale: 'Major',
 		key: 'C',
 		dots: [5, 7, 10],
+		theme: 'default',
 	},
 	comparison: { key: 'Bb', scale: 'Major' },
 	comparisonInitialized: false,

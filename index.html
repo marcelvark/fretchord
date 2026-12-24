@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="wa-theme-default-">
+<html lang="en" class="wa-theme-default-" data-theme="default">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,9 +7,10 @@
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 	<title>Fretchord</title>
 	<script type="module" src="./main.js"></script>
+	<link rel="stylesheet" href="./themes/default.css">
 	<link rel="stylesheet" href="./style.css">
 </head>
-<body x-data="data">
+<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme">
 
 	<section class="browser-only">
 		<h1>Fretchord.app</h1>

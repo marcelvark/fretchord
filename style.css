@@ -1,55 +1,4 @@
 :root {
-	--color-mix-warm: #edc;
-	--color-mix-cool: #cde;
-
-	--color-lightest: color-mix(#fff 85%, var(--color-mix-cool));
-	--color-lighter:  color-mix(#999 85%, var(--color-mix-cool));
-	--color-light:    color-mix(#666 85%, var(--color-mix-cool));
-	--color-dark:     color-mix(#444 85%, var(--color-mix-warm));
-	--color-darker:   color-mix(#222 85%, var(--color-mix-warm));
-
-	--color-red:      #f55;
-	--color-yellow:   #eb2;
-	--color-green:    #7c3;
-	--color-blue:     #2bd;
-
-	--theme-color:    var(--color-lighter);
-	--theme-filter:   sepia(0.35);
-
-	--theme-app:                   var(--color-dark);
-	--theme-app-text:              var(--color-lightest);
-	--theme-app-focus:             var(--color-lighter);
-
-	--theme-toolbar:               var(--color-light);
-	--theme-toolbar-label:         var(--color-darker);
-	--theme-toolbar-icons:         var(--color-lightest);
-	--theme-toolbar-icons-off:     var(--color-darker);
-	--theme-toolbar-text:          var(--color-lightest);
-	--theme-toolbar-options:       var(--color-lighter);
-	--theme-toolbar-options-text:  var(--color-darker);
-	--theme-toolbar-options-set:   var(--color-dark);
-	
-	--theme-chords:                var(--color-darker);
-	--theme-chords-names:          var(--color-lightest);
-	--theme-chords-names-focus:    var(--color-darker);
-	--theme-chords-zero:           var(--color-dark);
-	--theme-chords-zero-skip:      var(--color-light);
-
-	--theme-frets:                 var(--color-darker);
-	--theme-frets-notes:           var(--color-dark);
-	--theme-frets-notes-text:      var(--color-lighter);
-	--theme-frets-notes-note0:     var(--color-red);
-	--theme-frets-notes-note1:     var(--color-yellow);
-	--theme-frets-notes-note2:     var(--color-green);
-	--theme-frets-notes-note3:     var(--color-blue);
-	--theme-frets-notes-note-text: var(--color-darker);
-	--theme-frets-notes-find:      var(--color-lightest);
-	--theme-frets-notes-find-text: var(--color-darkest);
-	--theme-frets-zero:            var(--color-dark);
-	--theme-frets-zero-notes:      var(--color-darker);
-	--theme-frets-zero-notes-text: var(--color-light);
-	--theme-frets-dots:            var(--color-lighter);
-
 	--wa-font-family-body:    'Encode Sans Variable', sans-serif;
 	--wa-border-radius-scale: 0;
 }
@@ -135,7 +84,7 @@ html.local-app .browser-only {
 	aspect-ratio: var(--layout-aspect-ratio);
 	max-height: 100dvh;
 
-	--layout-hover-color: #fff2;
+	--layout-hover-color: var(--theme-hover);
 
 	wa-button[appearance="plain"] {
 		--wa-color-fill-quiet: var(--layout-hover-color);
@@ -148,7 +97,7 @@ html.local-app .browser-only {
 		}
 
 		#frets #fretboard .fret.zero {
-			--layout-hover-color: #0004;
+			--layout-hover-color: var(--theme-hover-zero);
 		}
 
 		#frets #fretboard .fret:hover .note:not(.selected):not(.in-chord) {
@@ -167,7 +116,7 @@ html.local-app .browser-only {
 
 		.label,
 		.title {
-			color: var(--theme-toolbar-label);
+			color: var(--theme-toolbar-labels);
 			font-weight: 600;
 			padding: 0 var(--layout-space-md);
 			/* aligns text vertically */
@@ -256,7 +205,8 @@ html.local-app .browser-only {
 				padding: 0 var(--layout-space-md);
 
 				&::part(label) { color: var(--theme-toolbar-icons); }
-				&:state(checked) { background: var(--theme-app); }
+				&:state(checked) { background: var(--theme-toolbar-tab); }
+				&:state(checked)::part(label) { color: var(--theme-toolbar-tab-text); }
 			}
 		}
 
@@ -364,7 +314,7 @@ html.local-app .browser-only {
 						.grid { stroke: none; }
 
 						.down, .open {
-							r: 0.36px; color: var(--theme-chords-zero-skip);
+							r: 0.36px; color: var(--theme-chords-dots);
 							stroke: currentColor; stroke-width: 0.12px;
 						}
 
