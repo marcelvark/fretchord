@@ -104,6 +104,10 @@ Alpine.data('data', () => ({
 		return this.toolbar === 'chordfinder' && this.selectedFinder === 'Scales';
 	},
 
+	get showChordCategories() {
+		return this.toolbar !== 'home' && !this.findingScales;
+	},
+
 	get displayedChords() {
 		if (this.toolbar === 'chordfinder') {
 			if (this.findingScales) return [];

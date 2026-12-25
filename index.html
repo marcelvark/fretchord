@@ -27,7 +27,7 @@
 		</p>
 	</section>
 
-	<section id="layout">
+	<section id="layout" :class="{ 'has-categories': showChordCategories }">
 		<!-- Chord categories come from chords.js. -->
 		<nav class="explore landscape-only" x-show="toolbar === 'explore'" style="display: none">
 			<div class="group">
@@ -222,7 +222,7 @@
 		</nav>
 
 		<nav class="categories portrait-only" aria-label="Chord categories"
-			x-show="toolbar !== 'home' && !findingScales" style="display: none">
+			x-show="showChordCategories" style="display: none">
 			<div class="group">
 				<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
 					:value="selectedCategory" @change="selectedCategory = $event.target.value">
@@ -286,7 +286,7 @@
 			<div class="menu">
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 					<wa-icon slot="start" name="compass"></wa-icon>
-					Explore chords and scales
+					Explore chords and their scales
 				</wa-button>
 			</div>
 			<div class="group">

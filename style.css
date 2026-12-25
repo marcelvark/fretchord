@@ -71,6 +71,7 @@ html.local-app .browser-only {
 	--layout-toolbar-icon-font-size: calc(var(--layout-toolbar-font-size) * 1.4);
 	--layout-toolbar-height:    2.5em;
 	--layout-fret-font-size:    min(3.1cqw, 6.0cqh);
+	--layout-gap:               1vw;
 
 	--layout-space-md:          2cqw;
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
@@ -81,6 +82,7 @@ html.local-app .browser-only {
 	grid-template-columns: minmax(0, 1fr); 
 	grid-template-rows: auto minmax(0, 1fr); 
 	display: grid;
+	row-gap: var(--layout-gap);
 	container-type: inline-size;
 	width: 100%;
 	aspect-ratio: var(--layout-aspect-ratio);
@@ -257,9 +259,13 @@ html.local-app .browser-only {
 	}
 
 	main {
-		grid-template-rows: 6fr auto; display: grid;
-		padding-top: var(--layout-space-sm); 
-		min-width: 0;
+		display: grid;
+		min-width: 0; min-height: 0;
+
+		&.explore-page {
+			grid-template-rows: minmax(0, 1fr) auto;
+			row-gap: var(--layout-gap);
+		}
 
 		&.home-page {
 			background: var(--theme-toolbar);
@@ -305,7 +311,7 @@ html.local-app .browser-only {
 			box-sizing: border-box;
 			container-type: size;
 			display: flex; flex-flow: row nowrap; align-items: flex-start;
-			width: 100%; height: 100%;
+			width: 100%;
 			min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
 			padding: 0 var(--layout-space-sm);
 
@@ -493,24 +499,41 @@ html.local-app .browser-only {
 	#layout {
 		--layout-toolbar-font-size: clamp(14px, 5cqw, 20px);
 		--layout-toolbar-height: 2.5em;
-		--layout-fret-font-size: 3.5cqw;
-		--layout-fretboard-height: 33cqw;
+		--layout-gap: 1vw;
+		--layout-fret-font-size: 4.5cqw;
+		--layout-fretboard-height: 45cqw;
 
 		aspect-ratio: auto;
 		height: 100dvh;
-		grid-template-rows: auto auto minmax(0, 1fr);
 
 		.landscape-only { display: none; }
 		nav.portrait-only { display: flex; }
 		> nav { grid-row: 1; }
-		> nav.categories { grid-row: 2; }
-		> main { grid-row: 3; }
+		> main { grid-row: 2; }
+
+		&.has-categories {
+			grid-template-rows: auto auto minmax(0, 1fr);
+			> nav.categories { grid-row: 2; }
+			> main { grid-row: 3; }
+		}
 
 		nav.categories {
-			margin-top: var(--layout-space-sm);
 			overflow-x: auto;
 
 			.group:last-child { margin-left: 0; }
+		}
+
+		main.home-page {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto auto;
+
+			.group {
+				grid-column: 1;
+				grid-row: 1;
+				flex-direction: row;
+			}
+
+			.menu { grid-column: 1; grid-row: 2; }
 		}
 
 		main #frets {

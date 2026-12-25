@@ -6,6 +6,7 @@ column. The app uses a centered, wide layout in landscape and fills the
 viewport height in portrait, with vertically scrolling rows of chords.
 In portrait, chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
+The Home page places its sound and tuning controls above the menu in portrait.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
 
@@ -27,7 +28,9 @@ icon, and fretboard font sizes are defined on `#layout`. The portrait media
 rule also provides toolbar font-size and height settings, overrides the
 fretboard font size, and sets its height separately. Set `--chords-per-row`
 in the portrait rule to size diagrams by width; chord names keep their
-landscape proportions, with optional overrides.
+landscape proportions, with optional overrides. Set `--layout-gap` in the
+default and portrait rules to adjust spacing between toolbar rows, the main
+content, and the fretboard.
 
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can
