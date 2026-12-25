@@ -42,6 +42,12 @@ content, and the fretboard.
 serves that build locally. The first visit must be online so the service worker can
 cache the app for later offline use.
 
+The Home toolbar displays the production build date and time in CET (UTC+1,
+without daylight saving time). It is
+generated automatically during each build; the development server shows
+`Development` instead. The package version in `package.json` is maintained
+separately.
+
 When running in an app display mode, including iOS standalone, the `html`
 element has a `pwa` class for styling. This detects display mode, not whether
 the app is installed; an installed app opened in a browser tab has no class.

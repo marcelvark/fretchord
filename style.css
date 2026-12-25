@@ -36,7 +36,7 @@ html:not(.pwa):not(.local-app) {
 }
 
 html:not(.pwa):not(.local-app) body {
-	background: var(--color-lightest);
+	background: var(--color-lighter);
 	display: block;
 	max-width: min(50rem, calc(100vw - 1rem));
 	margin: 1rem auto;
@@ -131,6 +131,13 @@ html.local-app .browser-only {
 
 		.title {
 			font-size: 125%;
+		}
+
+		.build-label {
+			font-size: 45%;
+			font-weight: 500;
+			margin-left: var(--layout-space-sm);
+			white-space: nowrap;
 		}
 
 		.group {

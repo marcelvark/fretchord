@@ -1,61 +1,61 @@
 :root {
-	--color-lightest: #FCFAFD;
-	--color-lighter:  #A6A0AB;
-	--color-dark:     #615B66;
-	--color-darker:   #3D3940;
+	--color-lighter: #FCFAFD;
+	--color-light:   #A6A0AB;
+	--color-dark:    #615B66;
+	--color-darker:  #3D3940;
 
 	--color-red:    #FC746F;
 	--color-yellow: #F5C947;
 	--color-green:  #8CD952;
 	--color-blue:   #47C9E6;
 
-	--theme-color:      var(--color-lighter);
+	--theme-color:      var(--color-light);
 	--theme-hover:      #fff2;
 	--theme-hover-zero: #0004;
 
 	--theme-app:                   var(--color-dark);
-	--theme-app-text:              var(--color-lightest);
-	--theme-app-focus:             var(--color-lighter);
+	--theme-app-text:              var(--color-lighter);
+	--theme-app-focus:             var(--color-light);
 	--theme-app-focus-text:        var(--color-darker);
 
 	--theme-toolbar:               var(--color-dark);
-	--theme-toolbar-tab:           var(--color-lighter);
+	--theme-toolbar-tab:           var(--color-light);
 	--theme-toolbar-tab-text:      var(--color-darker);
-	--theme-toolbar-labels:        var(--color-lighter);
-	--theme-toolbar-icons:         var(--color-lightest);
-	--theme-toolbar-icons-off:     var(--color-lighter);
-	--theme-toolbar-text:          var(--color-lightest);
-	--theme-toolbar-options:       var(--color-lighter);
+	--theme-toolbar-labels:        var(--color-light);
+	--theme-toolbar-icons:         var(--color-lighter);
+	--theme-toolbar-icons-off:     var(--color-light);
+	--theme-toolbar-text:          var(--color-lighter);
+	--theme-toolbar-options:       var(--color-light);
 	--theme-toolbar-options-text:  var(--color-darker);
 	--theme-toolbar-options-set:   var(--color-dark);
 
 	--theme-chords:                var(--color-darker);
-	--theme-chords-names:          var(--color-lightest);
-	--theme-chords-dots:           var(--color-lightest);
+	--theme-chords-names:          var(--color-lighter);
+	--theme-chords-dots:           var(--color-lighter);
 	--theme-chords-zero:           var(--color-dark);
 
 	--theme-frets:                 var(--color-darker);
 	--theme-frets-notes:           var(--color-dark);
-	--theme-frets-notes-text:      var(--color-lighter);
+	--theme-frets-notes-text:      var(--color-light);
 	--theme-frets-notes-note0:     var(--color-red);
 	--theme-frets-notes-note1:     var(--color-yellow);
 	--theme-frets-notes-note2:     var(--color-green);
 	--theme-frets-notes-note3:     var(--color-blue);
 	--theme-frets-notes-note-text: var(--color-darker);
-	--theme-frets-notes-find:      var(--color-lightest);
-	--theme-frets-notes-scale:     var(--color-lighter);
+	--theme-frets-notes-find:      var(--color-lighter);
+	--theme-frets-notes-scale:     var(--color-light);
 	--theme-frets-zero:            var(--color-dark);
 	--theme-frets-zero-notes:      var(--color-darker);
-	--theme-frets-zero-notes-text: var(--color-lighter);
-	--theme-frets-dots:            var(--color-lighter);
+	--theme-frets-zero-notes-text: var(--color-light);
+	--theme-frets-dots:            var(--color-light);
 
 	/*
 	Voor het eerste theme, met lichte toolbar en donkere tabs:
-	--color-lightest1: color-mix(#ddd 85%, var(--color-mix-cool));
+	--color-lighter1: color-mix(#ddd 85%, var(--color-mix-cool));
 	--color-light1:    color-mix(#666 85%, var(--color-mix-cool));
 	--theme-toolbar:               var(--color-light1);
 	--theme-toolbar-tab:           var(--color-dark);
-	--theme-toolbar-tab-text:      var(--color-lightest1);
+	--theme-toolbar-tab-text:      var(--color-lighter1);
 	--theme-toolbar-labels:        var(--color-darker);
 	--theme-toolbar-icons-off:     var(--color-darker);
 	*/

@@ -1,10 +1,25 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+function buildLabelPlugin(command) {
+	const label = command === 'build'
+		? `Build ${new Date(Date.now() + 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19)}`
+		: 'Development';
+
+	return {
+		name: 'build-label',
+		transformIndexHtml: {
+			order: 'pre',
+			handler: html => html.replace('%BUILD_LABEL%', label),
+		},
+	};
+}
+
+export default defineConfig(({ command }) => ({
 	base: process.env.VITE_BASE || '/fretchord/',
 
 	plugins: [
+		buildLabelPlugin(command),
 		VitePWA({
 			registerType: 'autoUpdate',
 			manifest: {
@@ -37,4 +52,4 @@ export default defineConfig({
 			input: ['index.html'],
 		},
 	},
-});
+}));
