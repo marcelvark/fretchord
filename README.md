@@ -50,8 +50,7 @@ the app is installed; an installed app opened in a browser tab has no class.
 
 The default palette and app theme variables are in `themes/default.css`;
 Web Awesome overrides remain in `style.css`. Hover colors are controlled by
-`--theme-hover` and `--theme-hover-zero`. The global `--theme-filter` applies
-to the entire page.
+`--theme-hover` and `--theme-hover-zero`.
 
 To add a theme, load its stylesheet after the default stylesheet in
 `index.html` and override variables on `:root[data-theme="name"]`. Keep

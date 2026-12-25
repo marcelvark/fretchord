@@ -23,7 +23,6 @@
 }
 
 html {
-	filter: var(--theme-filter);
 	background: var(--theme-app);
 }
 

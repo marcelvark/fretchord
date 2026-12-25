@@ -12,7 +12,7 @@ export default defineConfig({
 				short_name: 'Fretchord',
 				description: 'Ukulele chords and frets',
 				theme_color: '#000000',
-				background_color: '#b5ac9c',
+				background_color: '#A6A0AB',
 				display: 'standalone',
 				orientation: 'any',
 				start_url: './',
