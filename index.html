@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="wa-theme-default-" data-theme="default">
+<html lang="en" class="wa-theme-default-" data-theme="default" data-browser-layout="landscape">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,7 +10,7 @@
 	<link rel="stylesheet" href="./themes/default.css">
 	<link rel="stylesheet" href="./style.css">
 </head>
-<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme">
+<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme; document.documentElement.classList.toggle('layout-portrait', isPortrait); document.documentElement.classList.toggle('layout-landscape', !isPortrait)">
 
 	<section class="browser-only">
 		<h1>Fretchord.app</h1>

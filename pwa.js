@@ -14,4 +14,16 @@ export function watchPwaDisplayMode(window, showWelcomeOnLocalhost = false) {
 
 	displayMode.addEventListener('change', update);
 	update();
+	return displayMode;
+}
+
+export function isPortraitLayout(window, viewportIsPortrait) {
+	const root = window.document.documentElement;
+	const layout = root.dataset.browserLayout ?? 'auto';
+	if (!['auto', 'portrait', 'landscape'].includes(layout)) {
+		throw new Error(`Invalid browser layout: ${layout}`);
+	}
+
+	const browserPage = !root.classList.contains('pwa') && !root.classList.contains('local-app');
+	return browserPage && layout !== 'auto' ? layout === 'portrait' : viewportIsPortrait;
 }

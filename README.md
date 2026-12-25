@@ -23,8 +23,14 @@ Set `SHOW_WELCOME_ON_LOCALHOST` in `main.js` to `false` to show the app layout
 on localhost, or `true` to show the browser page. This does not change PWA
 display-mode detection.
 
+Set `data-browser-layout` on the `html` element in `index.html` to `auto`,
+`portrait`, or `landscape` to choose the embedded browser page's layout.
+The default `auto` follows the viewport; the override does not rotate the
+screen and is ignored in PWA and local app layouts. The effective layout is
+also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
+
 Font families are defined in `:root` in `style.css`. Responsive toolbar,
-icon, and fretboard font sizes are defined on `#layout`. The portrait media
+icon, and fretboard font sizes are defined on `#layout`. The portrait layout
 rule also provides toolbar font-size and height settings, overrides the
 fretboard font size, and sets its height separately. Set `--chords-per-row`
 in the portrait rule to size diagrams by width; chord names keep their

@@ -7,7 +7,7 @@ import scales, { scaleChordSuggestions } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
-import { watchPwaDisplayMode } from './pwa.js';
+import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -17,7 +17,7 @@ import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 
 const SHOW_WELCOME_ON_LOCALHOST = false;
-watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
+const displayMode = watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {
 	C: 0, 'B#': 0,
@@ -53,7 +53,7 @@ let previewRequest = 0;
 
 Alpine.data('data', () => ({
 	toolbar: 'explore',
-	isPortrait: portraitMode.matches,
+	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	soundIcon,
 	settings: {
@@ -82,12 +82,14 @@ Alpine.data('data', () => ({
 	scaleChordSuggestions,
 
 	init() {
-		this.onOrientationChange = event => { this.isPortrait = event.matches; };
+		this.onOrientationChange = () => { this.isPortrait = isPortraitLayout(window, portraitMode.matches); };
 		portraitMode.addEventListener('change', this.onOrientationChange);
+		displayMode.addEventListener('change', this.onOrientationChange);
 	},
 
 	destroy() {
 		portraitMode.removeEventListener('change', this.onOrientationChange);
+		displayMode.removeEventListener('change', this.onOrientationChange);
 	},
 
 	get tuning() {

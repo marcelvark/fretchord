@@ -495,11 +495,11 @@ html.local-app .browser-only {
 	}
 }
 
-@media (orientation: portrait) {
+html.layout-portrait {
 	#layout {
 		--layout-toolbar-font-size: clamp(14px, 5cqw, 20px);
 		--layout-toolbar-height: 2.5em;
-		--layout-gap: 1vw;
+		--layout-gap: 2vw;
 		--layout-fret-font-size: 4.5cqw;
 		--layout-fretboard-height: 45cqw;
 
@@ -574,4 +574,9 @@ html.local-app .browser-only {
 			}
 		}
 	}
+}
+
+html:not(.pwa):not(.local-app)[data-browser-layout="portrait"] #layout {
+	max-width: 60dvh;
+	margin-inline: auto;
 }
