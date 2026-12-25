@@ -29,7 +29,7 @@
 
 	<section id="layout">
 		<!-- Chord categories come from chords.js. -->
-		<nav class="explore" x-show="toolbar === 'explore'" style="display: none">
+		<nav class="explore landscape-only" x-show="toolbar === 'explore'" style="display: none">
 			<div class="group">
 				<wa-radio-group
 					class="tabs"
@@ -42,6 +42,19 @@
 					</template>
 				</wa-radio-group>
 			</div>
+			<div class="group">
+				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
+					<span x-text="scaleKey"></span>&nbsp;
+					<span class="condensed" x-text="settings.scale"></span>
+				</wa-button>
+				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="ellipsis-vertical" label="Open Fretchord home"></wa-icon>
+				</wa-button>
+			</div>
+		</nav>
+
+		<nav class="explore portrait-only" x-show="toolbar === 'explore'" style="display: none">
+			<span class="title">Fretchord</span>
 			<div class="group">
 				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
 					<span x-text="scaleKey"></span>&nbsp;
@@ -205,6 +218,18 @@
 				<wa-button @click="toolbar = 'explore'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
+			</div>
+		</nav>
+
+		<nav class="categories portrait-only" aria-label="Chord categories"
+			x-show="toolbar !== 'home' && !findingScales" style="display: none">
+			<div class="group">
+				<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
+					:value="selectedCategory" @change="selectedCategory = $event.target.value">
+					<template x-for="category in chordCategories" :key="category">
+						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
+					</template>
+				</wa-radio-group>
 			</div>
 		</nav>
 

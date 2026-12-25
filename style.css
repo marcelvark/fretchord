@@ -88,6 +88,8 @@ html.local-app .browser-only {
 
 	--layout-hover-color: var(--theme-hover);
 
+	.portrait-only { display: none; }
+
 	wa-button[appearance="plain"] {
 		--wa-color-fill-quiet: var(--layout-hover-color);
 	}
@@ -489,17 +491,63 @@ html.local-app .browser-only {
 
 @media (orientation: portrait) {
 	#layout {
+		--layout-toolbar-font-size: clamp(14px, 5cqw, 20px);
+		--layout-toolbar-height: 2.5em;
+		--layout-fret-font-size: 3.5cqw;
+		--layout-fretboard-height: 33cqw;
+
 		aspect-ratio: auto;
 		height: 100dvh;
+		grid-template-rows: auto auto minmax(0, 1fr);
+
+		.landscape-only { display: none; }
+		nav.portrait-only { display: flex; }
+		> nav { grid-row: 1; }
+		> nav.categories { grid-row: 2; }
+		> main { grid-row: 3; }
+
+		nav.categories {
+			margin-top: var(--layout-space-sm);
+			overflow-x: auto;
+
+			.group:last-child { margin-left: 0; }
+		}
+
+		main #frets {
+			height: var(--layout-fretboard-height);
+
+			.fret .note {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		}
 
 		main #chords {
+			--chords-per-row: 5;
+
 			flex-wrap: wrap;
 			align-content: flex-start;
 			overflow-x: hidden;
 			overflow-y: auto;
 
 			.chord {
-				--diagram-height: calc(var(--layout-toolbar-font-size) * 5);
+				/* --chord-name-scale: 0.16; */
+				/* --chord-name-line-height: 1.6; */
+				/* --diagram-height: calc(var(--layout-toolbar-font-size) * 4); */
+				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
+				/* Match the SVG viewBox, including space for the fret number. */
+				--diagram-height: calc(var(--diagram-width) * 6 / 4.7);
+
+				flex-basis: calc(100cqw / var(--chords-per-row));
+				min-width: 0;
+
+				.diagram { width: var(--diagram-width); }
+				.name {
+					max-width: 100%;
+					white-space: normal;
+					overflow-wrap: anywhere;
+				}
 			}
 		}
 	}

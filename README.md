@@ -4,6 +4,8 @@ Ukulele chords and frets
 Browser visitors see installation instructions and the app in a centered
 column. The app uses a centered, wide layout in landscape and fills the
 viewport height in portrait, with vertically scrolling rows of chords.
+In portrait, chord-category tabs appear below the toolbar while exploring,
+selecting keys, scales or tunings, comparing scales, and finding chords.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
 
@@ -21,7 +23,11 @@ on localhost, or `true` to show the browser page. This does not change PWA
 display-mode detection.
 
 Font families are defined in `:root` in `style.css`. Responsive toolbar,
-icon, and fretboard font sizes are defined on `#layout`.
+icon, and fretboard font sizes are defined on `#layout`. The portrait media
+rule also provides toolbar font-size and height settings, overrides the
+fretboard font size, and sets its height separately. Set `--chords-per-row`
+in the portrait rule to size diagrams by width; chord names keep their
+landscape proportions, with optional overrides.
 
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can
@@ -89,7 +95,8 @@ matching is not yet available.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
 Scale notes also appear as smaller circles, while selected notes and chord tones
-remain full-size.
+remain full-size. In portrait, use the category tabs to filter matching chords;
+select All to show every group. Landscape finder results remain unfiltered.
 
 ### Chord shape viewer
 

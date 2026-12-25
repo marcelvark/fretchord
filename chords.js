@@ -56,6 +56,12 @@ export const chordTypes = {
 // Flat list for easy iteration
 export const chordTypesList = Object.values(chordTypes).flat();
 
+export function filterChordsByCategory(chords, category) {
+  if (category === 'All') return chords;
+  const extensions = new Set(chordTypes[category].map(chord => chord.extension));
+  return chords.filter(chord => extensions.has(chord.type));
+}
+
 // Backward-compatible lookup by extension
 export const chordIntervals = {};
 chordTypesList.forEach(chord => {

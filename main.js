@@ -1,7 +1,7 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faVolume } from '@fortawesome/free-solid-svg-icons';
-import { chordIndices, chordTypes, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
+import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
 import { renderSvg } from './diagram.js';
 import scales, { scaleChordSuggestions } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
@@ -16,7 +16,7 @@ import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 
-const SHOW_WELCOME_ON_LOCALHOST = true;
+const SHOW_WELCOME_ON_LOCALHOST = false;
 watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {
@@ -43,10 +43,12 @@ const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'B
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
 const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
+const portraitMode = window.matchMedia('(orientation: portrait)');
 let previewRequest = 0;
 
 Alpine.data('data', () => ({
 	toolbar: 'explore',
+	isPortrait: portraitMode.matches,
 	soundMuted: false,
 	soundIcon,
 	settings: {
@@ -73,6 +75,15 @@ Alpine.data('data', () => ({
 	chordIndices,
 	scaleChordSuggestions,
 
+	init() {
+		this.onOrientationChange = event => { this.isPortrait = event.matches; };
+		portraitMode.addEventListener('change', this.onOrientationChange);
+	},
+
+	destroy() {
+		portraitMode.removeEventListener('change', this.onOrientationChange);
+	},
+
 	get tuning() {
 		return tuningNotes(tunings[this.selectedTuning]);
 	},
@@ -94,7 +105,12 @@ Alpine.data('data', () => ({
 	},
 
 	get displayedChords() {
-		if (this.toolbar === 'chordfinder') return this.findingScales ? [] : this.finderChords;
+		if (this.toolbar === 'chordfinder') {
+			if (this.findingScales) return [];
+			return this.isPortrait
+				? filterChordsByCategory(this.finderChords, this.selectedCategory)
+				: this.finderChords;
+		}
 		if (this.comparingScales) {
 			return mergeScaleChords(
 				this.chordsForScale(this.scaleNotes, this.settings.scale),
@@ -107,7 +123,8 @@ Alpine.data('data', () => ({
 	get hasSelectedChordInCurrentMode() {
 		return !this.comparingScales && this.selectedChord !== null && (
 			this.toolbar === 'chordfinder'
-				? this.selectedChordMode === 'chordfinder'
+				? this.selectedChordMode === 'chordfinder' &&
+					this.displayedChords.some(chord => chord.name === this.selectedChord)
 				: this.selectedChordMode !== 'chordfinder'
 		);
 	},
