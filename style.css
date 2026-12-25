@@ -70,6 +70,7 @@ html.local-app .browser-only {
 	--layout-toolbar-icon-font-size: calc(var(--layout-toolbar-font-size) * 1.4);
 	--layout-toolbar-height:    2.5em;
 	--layout-fret-font-size:    min(3.1cqw, 6.0cqh);
+	--layout-reference-note-scale: 0.8;
 	--layout-gap:               1vw;
 
 	--layout-space-md:          2cqw;
@@ -105,7 +106,7 @@ html.local-app .browser-only {
 			--layout-hover-color: var(--theme-hover-zero);
 		}
 
-		#frets #fretboard .fret:hover .note:not(.selected):not(.in-chord) {
+		#frets #fretboard .fret:hover .note:not(.selected):not(.in-chord):not(.comparison-chord) {
 			background-image: linear-gradient(var(--layout-hover-color), var(--layout-hover-color));
 		}
 	}
@@ -480,7 +481,7 @@ html.local-app .browser-only {
 					}
 
 					.note.scale-reference:not(.selected):not(.in-chord) {
-						transform: scale(0.8);
+						transform: scale(var(--layout-reference-note-scale));
 					}
 
 					&.zero {
@@ -508,7 +509,8 @@ html.local-app .browser-only {
 						}
 					}
 
-					.note.selected {
+					.note.selected,
+					.note.comparison-chord {
 						background: var(--theme-frets-notes-find) !important;
 						color: var(--theme-frets-notes-find-text) !important;
 					}

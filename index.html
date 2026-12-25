@@ -250,8 +250,9 @@
 						class="chord"
 						:role="comparingScales ? 'button' : 'radio'"
 						:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
+						:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
 						:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && selectedChord === chord.name ? 'selected' : ''}`"
+						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''}`"
 						@click="toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>

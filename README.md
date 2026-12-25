@@ -92,7 +92,11 @@ names use the comparison scale's spelling. The chord list shows the union of
 both scales for the selected chord category, sorted alphabetically; select All
 to include every category. Diagram symbols use the same colors to indicate
 which scale suggests each chord. Enharmonic chords are shown once.
-Activate a chord to play it without changing the existing chord selection.
+Select a chord to play it and highlight its diagram notes on the fretboard;
+other comparison notes shrink. Select it again to clear the highlight. Changing
+the comparison key or scale clears the highlight without changing the Explorer
+chord selection. Set `--layout-reference-note-scale` in `style.css` to adjust
+the size of smaller reference notes.
 
 ### Scale finder
 
