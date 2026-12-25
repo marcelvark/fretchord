@@ -16,6 +16,7 @@
 	--theme-app:                   var(--color-dark);
 	--theme-app-text:              var(--color-lightest);
 	--theme-app-focus:             var(--color-lighter);
+	--theme-app-focus-text:        var(--color-darker);
 
 	--theme-toolbar:               var(--color-dark);
 	--theme-toolbar-tab:           var(--color-lighter);
@@ -30,7 +31,6 @@
 
 	--theme-chords:                var(--color-darker);
 	--theme-chords-names:          var(--color-lightest);
-	--theme-chords-names-focus:    var(--color-darker);
 	--theme-chords-dots:           var(--color-lightest);
 	--theme-chords-zero:           var(--color-dark);
 
@@ -43,6 +43,7 @@
 	--theme-frets-notes-note3:     var(--color-blue);
 	--theme-frets-notes-note-text: var(--color-darker);
 	--theme-frets-notes-find:      var(--color-lightest);
+	--theme-frets-notes-scale:     var(--color-lighter);
 	--theme-frets-zero:            var(--color-dark);
 	--theme-frets-zero-notes:      var(--color-darker);
 	--theme-frets-zero-notes-text: var(--color-lighter);

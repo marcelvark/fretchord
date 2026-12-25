@@ -1,4 +1,4 @@
-# ukulele
+# Fretchord
 Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
@@ -97,14 +97,19 @@ Activate a chord to play it without changing the existing chord selection.
 ### Scale finder
 
 The Scales option in the finder displays the selected scale's note names as
-smaller circles. Select or deselect any fret by clicking it; selected notes use
-full-size circles, and multiple frets can be selected on each string. Scale
-matching is not yet available.
+smaller circles. Select or deselect any fret by clicking it; multiple frets can
+be selected on each string. After three distinct pitches are selected, matching
+scales appear as buttons. Select one to highlight its notes, or select it again
+to clear the highlight. Use the check button to set the highlighted scale as
+the app's current key and scale and return to Explore with no chord selected.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
 Scale notes also appear as smaller circles, while selected notes and chord tones
 remain full-size. In portrait, use the category tabs to filter matching chords;
 select All to show every group. Landscape finder results remain unfiltered.
+
+The finder shows an icon until two chord notes are selected, or whenever no
+scales match the selected pitches.
 
 ### Chord shape viewer
 

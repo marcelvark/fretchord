@@ -16,14 +16,15 @@
 		<h1>Fretchord.app</h1>
 		<p>
 			Aloha!
-			There are some great tools and resources for ukulele players out there...
-			But I could not find an app that shows both chords and scales how I wanted.
-			So I decided to make one myself.
+			There are plenty of tools and resources for ukulele players out there.
+			But I could not find an app that shows chords and notes per scale.
+			So I decided to build one myself.
+			Here's what I have so far, but more features are on the way.
 		</p>
 		<h2>Give it a try here</h2>
 		<p>
-			I made this app with phones and tablets in mind, but it works on desktop too
-			(use shift-wheel to scroll chords horizontally).
+			Fretchord was made with phones and tablets in mind, but works on desktop too.
+			Here's the full app interface (use shift-wheel to scroll horizontally).
 		</p>
 	</section>
 
@@ -214,27 +215,33 @@
 				</div>
 			</div>
 			<div class="group">
+				<wa-button x-show="findingScales" :disabled="!activeFinderScale" @click="applyFinderScale()"
+					aria-label="Set selected scale" title="Set selected scale" size="m" variant="neutral" appearance="plain">
+					<wa-icon name="square-check"></wa-icon>
+				</wa-button>
 				<wa-button @click="toolbar = 'explore'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
 
-		<nav class="categories portrait-only" aria-label="Chord categories"
-			x-show="showChordCategories" style="display: none">
-			<div class="group">
-				<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
-					:value="selectedCategory" @change="selectedCategory = $event.target.value">
-					<template x-for="category in chordCategories" :key="category">
-						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
-					</template>
-				</wa-radio-group>
-			</div>
-		</nav>
-
-		<main class="explore-page" x-show="toolbar !== 'home'" style="display: none">
+		<main class="explore-page"
+			:class="{ 'finder-placeholder': toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2) }"
+			x-show="toolbar !== 'home'" style="display: none">
+			<nav class="categories portrait-only" aria-label="Chord categories"
+				x-show="showChordCategories" style="display: none">
+				<div class="group">
+					<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
+						:value="selectedCategory" @change="selectedCategory = $event.target.value">
+						<template x-for="category in chordCategories" :key="category">
+							<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
+						</template>
+					</wa-radio-group>
+				</div>
+			</nav>
 			<section
 				id="chords"
+				x-show="!findingScales"
 				:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
 				:aria-label="findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
 			>
@@ -251,6 +258,15 @@
 						<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
 						<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
 					</section>
+				</template>
+			</section>
+			<section id="finder-scales" x-show="findingScales" aria-label="Matching scales" style="display: none">
+				<template x-for="scale in finderScales" :key="`${scale.key}:${scale.scale}`">
+					<button type="button" class="scale-result"
+						:class="{ selected: activeFinderScale?.key === scale.key && activeFinderScale?.scale === scale.scale }"
+						:aria-pressed="activeFinderScale?.key === scale.key && activeFinderScale?.scale === scale.scale"
+						@click="toggleFinderScale(scale)"
+						x-text="`${scale.key} ${scale.scale}`"></button>
 				</template>
 			</section>
 			<section id="frets">
@@ -304,29 +320,30 @@
 		<h2>App features</h2>
 		<p>
 			<ul>
-				<li>Displays chords and fretboard positions for scales.
-					Supports <strong><span x-text="availableScales.length"></span> scales</strong>,
+				<li>Display chords and fretboard positions for selected scales.
+					Supported are <strong><span x-text="availableScales.length"></span> scales</strong>,
 					<strong><span x-text="Object.values(chordTypes).flat().length"></span> chord types</strong>, and
 					<strong><span x-text="tuningOptions.length"></span> tunings</strong>.
 				</li>
 				<li>
-					<strong>Find chords and scales</strong>, based on selected notes.
-					Discover other shapes for chords.
+					Can be used in both <strong>landscape and portrait</strong> mode.
+				</li>
+				<li>
+					<strong>Find chords and scales</strong> based on selected notes.
+					Discover alternative shapes for chords.
 				</li>
 				<li><strong>Compare scales visually</strong>, and see which notes and chords overlap.</li>
 				<li>Also includes a <strong>left-handed</strong> fretboard view.</li>
 			</ul>
 		</p>
-		<h2>Quick manual</h2>
 		<h2>How to install it</h2>
 		<p>
-			For the best user experience, install Fretchord on your phone/tablet.
+			Like Fretchord?
+			For the best user experience, install it on your phone/tablet.
 			Look in the browser menu for something like Install (Android) or Add to Home screen (iOS).
+			Fretchord is 100% private and local (no data leaves your device).
 		</p>
-		<p class="condensed">
-			Fretchord is 100% private and local (no data leaves your device)!
-		</p>
-		<h2>Buy me a coffee</h2>
+		<!-- <h2>Buy me a coffee</h2> -->
 	</section>
 </body>
 </html>

@@ -1,3 +1,5 @@
+import { matchesSelectedPitchClasses, pitchClass } from './chords.js';
+
 /*
 	Intervals in scales are fixed, but note names are not.
 
@@ -159,6 +161,19 @@ const scales = {
 };
 
 export default scales;
+
+export function findMatchingScales(selectedPitchClasses) {
+	const selected = new Set(selectedPitchClasses);
+	if (selected.size < 3) return [];
+
+	return Object.entries(scales).flatMap(([scale, keys]) =>
+		Object.entries(keys).flatMap(([key, notes]) =>
+			matchesSelectedPitchClasses(notes.map(pitchClass), selected)
+				? [{ key, scale, notes }]
+				: []
+		)
+	);
+}
 
 export const scaleChordSuggestions = {
 	'Minor Pent.': [
