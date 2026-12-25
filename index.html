@@ -175,10 +175,9 @@
 						@click.capture="if ($event.target.closest('wa-radio')?.value === selectedTuning) previewTuning()"
 						@keydown.space="if (!$event.repeat && $event.target.closest('wa-radio')?.value === selectedTuning) previewTuning()"
 						@change="selectTuning($event.target.value)">
-						<wa-radio appearance="button" value="gCEA">Standard</wa-radio>
-						<wa-radio appearance="button" value="GCEA">Low-G</wa-radio>
-						<wa-radio appearance="button" value="aDF#B">D-Tuning</wa-radio>
-						<wa-radio appearance="button" value="DGBE">Baritone</wa-radio>
+						<template x-for="tuningOption in tuningOptions" :key="tuningOption.value">
+							<wa-radio appearance="button" :value="tuningOption.value" x-text="tuningOption.label"></wa-radio>
+						</template>
 					</wa-radio-group>
 				</div>
 				<span class="label" x-text="selectedTuning"></span>
@@ -308,7 +307,7 @@
 				<li>Displays chords and fretboard positions for scales.
 					Supports <strong><span x-text="availableScales.length"></span> scales</strong>,
 					<strong><span x-text="Object.values(chordTypes).flat().length"></span> chord types</strong>, and
-					<strong><span x-text="Object.keys(tunings).length"></span> tunings</strong>.
+					<strong><span x-text="tuningOptions.length"></span> tunings</strong>.
 				</li>
 				<li>
 					<strong>Find chords and scales</strong>, based on selected notes.

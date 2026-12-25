@@ -62,8 +62,8 @@ Select a key or scale to hear its notes, a tuning to hear its open strings, or a
 chord diagram to hear its displayed fingering strummed. Select a tuning again
 to replay its open strings. A new selection stops
 the previous sound. Scale previews end on the root an octave higher. Chord
-playback uses the selected tuning: Standard (G4–C4–E4–A4), Low-G
-(G3–C4–E4–A4), D-Tuning (A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
+playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
+(A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
 Changing tuning keeps the selected sounding key. Use the home page's volume
 button to mute or unmute playback.
 

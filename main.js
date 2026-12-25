@@ -44,6 +44,11 @@ const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
 const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
 const portraitMode = window.matchMedia('(orientation: portrait)');
+const tuningOptions = [
+	{ value: 'gCEA', label: 'Standard' },
+	{ value: 'aDF#B', label: 'D-Tuning' },
+	{ value: 'DGBE', label: 'Baritone' }
+];
 let previewRequest = 0;
 
 Alpine.data('data', () => ({
@@ -62,6 +67,7 @@ Alpine.data('data', () => ({
 	comparisonInitialized: false,
 	selectedCategory: 'Basic',
 	selectedTuning: 'gCEA',
+	tuningOptions,
 	selectedFinder: 'Chords',
 	selectedChord: null,
 	selectedChordMode: null,
