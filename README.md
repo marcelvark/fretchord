@@ -6,6 +6,9 @@ column. The app uses a centered, wide layout in landscape and fills the
 viewport height in portrait, with vertically scrolling rows of chords.
 In portrait, chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
+In landscape, use the grip button in the key, scale, comparison, or chord
+finder toolbar to change chord categories, then close the category toolbar
+to return.
 The Home page places its sound and tuning controls above the menu in portrait.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
@@ -121,8 +124,8 @@ displays its own notes until deselected.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
 Scale notes also appear as smaller circles, while selected notes and chord tones
-remain full-size. In portrait, use the category tabs to filter matching chords;
-select All to show every group. Landscape finder results remain unfiltered.
+remain full-size. Use the category tabs to filter matching chords; select All
+to show every group.
 
 The finder shows an icon until two chord notes are selected, or whenever no
 scales match the selected pitches.
