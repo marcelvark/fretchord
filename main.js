@@ -1,13 +1,13 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faVolume } from '@fortawesome/free-solid-svg-icons';
-import { chordIndices, chordTypes, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
+import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
 import { renderSvg } from './diagram.js';
-import scales, { scaleChordSuggestions } from './scales.js';
+import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
-import { watchPwaDisplayMode } from './pwa.js';
+import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -17,7 +17,7 @@ import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 
 const SHOW_WELCOME_ON_LOCALHOST = true;
-watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
+const displayMode = watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {
 	C: 0, 'B#': 0,
@@ -43,33 +43,61 @@ const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'B
 const allChordTypes = Object.values(chordTypes).flat();
 const generatedShapes = new Map();
 const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
+const portraitMode = window.matchMedia('(orientation: portrait)');
+const tuningOptions = [
+	{ value: 'gCEA', label: 'Standard' },
+	{ value: 'aDF#B', label: 'D-Tuning' },
+	{ value: 'DGBE', label: 'Baritone' }
+];
 let previewRequest = 0;
 
-Alpine.data('data', () => ({
+Alpine.data('data', () => {
+	let chordListKey;
+	let chordList;
+
+	return {
 	toolbar: 'explore',
+	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	soundIcon,
 	settings: {
 		scale: 'Major',
 		key: 'C',
 		dots: [5, 7, 10],
+		theme: 'default',
+		leftHanded: false,
 	},
 	comparison: { key: 'Bb', scale: 'Major' },
 	comparisonInitialized: false,
 	selectedCategory: 'Basic',
 	selectedTuning: 'gCEA',
+	tuningOptions,
 	selectedFinder: 'Chords',
+	finderCMajor: false,
 	selectedChord: null,
 	selectedChordMode: null,
+	comparisonSelectedChord: null,
 	chordSelectionLevel: 0,
 	selectedFrets: [null, null, null, null],
 	selectedScaleFrets: [[], [], [], []],
+	selectedFinderScale: null,
 	finderChords: [],
 	scales,
 	tunings,
 	chordTypes,
 	chordIndices,
 	scaleChordSuggestions,
+
+	init() {
+		this.onOrientationChange = () => { this.isPortrait = isPortraitLayout(window, portraitMode.matches); };
+		portraitMode.addEventListener('change', this.onOrientationChange);
+		displayMode.addEventListener('change', this.onOrientationChange);
+	},
+
+	destroy() {
+		portraitMode.removeEventListener('change', this.onOrientationChange);
+		displayMode.removeEventListener('change', this.onOrientationChange);
+	},
 
 	get tuning() {
 		return tuningNotes(tunings[this.selectedTuning]);
@@ -87,27 +115,74 @@ Alpine.data('data', () => ({
 		))];
 	},
 
+	get selectedScalePitchClasses() {
+		return [...new Set(this.selectedScaleFrets.flatMap((frets, stringIndex) =>
+			frets.map(fret => (this.noteIndex(this.tuning[stringIndex]) + fret) % 12)
+		))];
+	},
+
+	get finderScales() {
+		return findMatchingScales(this.selectedScalePitchClasses);
+	},
+
+	get activeFinderScale() {
+		if (!this.selectedFinderScale) return null;
+		const { key, scale } = this.selectedFinderScale;
+		const notes = this.scales[scale][key];
+		const selected = this.selectedScalePitchClasses;
+		const pitches = notes.map(note => this.noteIndex(note));
+		return selected.length >= 3 && selected.every(pitch => pitches.includes(pitch))
+			? { key, scale, notes }
+			: null;
+	},
+
 	get findingScales() {
 		return this.toolbar === 'chordfinder' && this.selectedFinder === 'Scales';
 	},
 
+	get showChordCategories() {
+		return this.toolbar !== 'home' && !this.findingScales;
+	},
+
 	get displayedChords() {
-		if (this.toolbar === 'chordfinder') return this.findingScales ? [] : this.finderChords;
-		if (this.comparingScales) {
-			return mergeScaleChords(
+		if (this.toolbar === 'chordfinder') {
+			if (this.findingScales) return [];
+			return this.isPortrait
+				? filterChordsByCategory(this.finderChords, this.selectedCategory)
+				: this.finderChords;
+		}
+
+		const comparing = this.comparingScales;
+		// Read all list inputs even on cache hits so Alpine tracks their changes.
+		const key = JSON.stringify([
+			this.selectedCategory, this.selectedTuning, this.settings.scale, this.scaleKey,
+			comparing, comparing ? this.comparison.scale : null, comparing ? this.comparisonKey : null
+		]);
+		if (key !== chordListKey) {
+			chordList = comparing ? mergeScaleChords(
 				this.chordsForScale(this.scaleNotes, this.settings.scale),
 				this.chordsForScale(this.comparisonNotes, this.comparison.scale)
-			);
+			) : this.primaryChords;
+			chordListKey = key;
 		}
-		return this.primaryChords;
+		return chordList;
 	},
 
 	get hasSelectedChordInCurrentMode() {
-		return !this.comparingScales && this.selectedChord !== null && (
+		if (this.comparingScales) {
+			return this.comparisonSelectedChord !== null &&
+				this.displayedChords.some(chord => chord.name === this.comparisonSelectedChord);
+		}
+		return this.selectedChord !== null && (
 			this.toolbar === 'chordfinder'
-				? this.selectedChordMode === 'chordfinder'
+				? this.selectedChordMode === 'chordfinder' &&
+					this.displayedChords.some(chord => chord.name === this.selectedChord)
 				: this.selectedChordMode !== 'chordfinder'
 		);
+	},
+
+	get activeSelectedChord() {
+		return this.comparingScales ? this.comparisonSelectedChord : this.selectedChord;
 	},
 
 	get availableScales() {
@@ -128,16 +203,16 @@ Alpine.data('data', () => ({
 
 	get selectedChordIndex() {
 		return this.hasSelectedChordInCurrentMode
-			? this.displayedChords.findIndex(chord => chord.name === this.selectedChord)
+			? this.displayedChords.findIndex(chord => chord.name === this.activeSelectedChord)
 			: -1;
 	},
 
 	get selectedChordShape() {
-		return this.displayedChords.find(chord => chord.name === this.selectedChord)?.shape ?? null;
+		return this.displayedChords.find(chord => chord.name === this.activeSelectedChord)?.shape ?? null;
 	},
 
 	get selectedChordPitchClasses() {
-		const chord = this.displayedChords.find(chord => chord.name === this.selectedChord);
+		const chord = this.displayedChords.find(chord => chord.name === this.activeSelectedChord);
 		if (!chord) return [];
 
 		const rootIndex = this.noteIndex(chord.root);
@@ -162,6 +237,12 @@ Alpine.data('data', () => ({
 
 	get scaleNotes() {
 		return this.scales[this.settings.scale][this.scaleKey];
+	},
+
+	get referenceNotes() {
+		return this.toolbar === 'chordfinder' && this.finderCMajor
+			? this.scales.Major.C
+			: this.scaleNotes;
 	},
 
 	get scaleIndices() {
@@ -201,6 +282,7 @@ Alpine.data('data', () => ({
 		this.settings.key = this.comparison.key;
 		this.settings.scale = this.comparison.scale;
 		this.comparison = original;
+		this.comparisonSelectedChord = null;
 	},
 
 	toggleSound() {
@@ -229,21 +311,25 @@ Alpine.data('data', () => ({
 	},
 
 	selectKey(key) {
+		if (key !== this.scaleKey) this.comparisonSelectedChord = null;
 		this.settings.key = key;
 		this.previewScale();
 	},
 
 	selectScale(scale) {
+		if (scale !== this.settings.scale) this.comparisonSelectedChord = null;
 		this.settings.scale = scale;
 		this.previewScale();
 	},
 
 	selectComparisonKey(key) {
+		if (key !== this.comparisonKey) this.comparisonSelectedChord = null;
 		this.comparison.key = key;
 		this.previewComparison();
 	},
 
 	selectComparisonScale(scale) {
+		if (scale !== this.comparison.scale) this.comparisonSelectedChord = null;
 		this.comparison.scale = scale;
 		this.previewComparison();
 	},
@@ -258,9 +344,11 @@ Alpine.data('data', () => ({
 		if (previousNotes.some((note, index) => note !== this.tuning[index])) {
 			this.selectedChord = null;
 			this.selectedChordMode = null;
+			this.comparisonSelectedChord = null;
 			this.chordSelectionLevel = 0;
 			this.selectedFrets = Array(this.tuning.length).fill(null);
 			this.selectedScaleFrets = Array.from({ length: this.tuning.length }, () => []);
+			this.selectedFinderScale = null;
 			this.finderChords = [];
 		}
 		this.previewTuning();
@@ -283,13 +371,21 @@ Alpine.data('data', () => ({
 	},
 
 	get notesPerString() {
-		const notes = this.comparingScales ? this.comparisonNotes : this.scaleNotes;
+		const notes = this.findingScales && this.activeFinderScale
+			? this.activeFinderScale.notes
+			: this.referenceNotes;
 		const indices = notes.map(note => this.noteIndex(note));
-		return this.tuning.map(openNote => {
+		const comparisonShape = this.comparingScales && this.hasSelectedChordInCurrentMode
+			? this.selectedChordShape
+			: null;
+		return this.tuning.map((openNote, stringIndex) => {
 			const first = this.noteIndex(openNote);
 			return Array.from({ length: 13 }, (_, fret) => {
 				const index = (first + fret) % 12;
 				const scaleIndex = indices.indexOf(index);
+				if (scaleIndex === -1 && comparisonShape?.[stringIndex] === fret) {
+					return this.comparisonNotes.find(note => this.noteIndex(note) === index) ?? chordRootNames[index];
+				}
 				return scaleIndex === -1 ? '' : notes[scaleIndex];
 			});
 		}).reverse();
@@ -298,13 +394,13 @@ Alpine.data('data', () => ({
 	isInScale(stringIndex, fret) {
 		const openIndex = this.noteIndex(this.tuning[stringIndex]);
 		const index = (openIndex + fret) % 12;
-		return this.scaleIndices.includes(index);
+		return this.referenceNotes.some(note => this.noteIndex(note) === index);
 	},
 
 	isInSelectedChord(stringIndex, fret) {
 		if (!this.hasSelectedChordInCurrentMode) return false;
 
-		if (this.chordSelectionLevel === 1) {
+		if (this.comparingScales || this.chordSelectionLevel === 1) {
 			return this.selectedChordShape?.[stringIndex] === fret;
 		}
 
@@ -332,9 +428,13 @@ Alpine.data('data', () => ({
 	getFretNoteClasses(stringIndex, fret) {
 		if (this.findingScales) {
 			const inScale = this.isInScale(stringIndex, fret);
+			const pitchClass = (this.noteIndex(this.tuning[stringIndex]) + fret) % 12;
+			const foundScale = this.activeFinderScale;
+			const inFoundScale = foundScale?.notes.some(note => this.noteIndex(note) === pitchClass);
 			return {
-				'in-scale': inScale,
-				'scale-reference': inScale,
+				'in-scale': !foundScale && inScale,
+				'scale-reference': !foundScale && inScale,
+				'found-scale': inFoundScale,
 				selected: this.selectedScaleFrets[stringIndex].includes(fret)
 			};
 		}
@@ -343,11 +443,15 @@ Alpine.data('data', () => ({
 			const pitchClass = (this.noteIndex(this.tuning[stringIndex]) + fret) % 12;
 			const inPrimary = this.scaleIndices.includes(pitchClass);
 			const inComparison = this.comparisonIndices.includes(pitchClass);
+			const hasSelectedChord = this.hasSelectedChordInCurrentMode;
+			const inChord = hasSelectedChord && this.selectedChordShape?.[stringIndex] === fret;
 
 			return {
 				'comparison-primary': inPrimary && !inComparison,
 				'comparison-secondary': inComparison && !inPrimary,
-				'comparison-overlap': inPrimary && inComparison
+				'comparison-overlap': inPrimary && inComparison,
+				'comparison-chord': inChord,
+				'scale-reference': hasSelectedChord && !inChord && (inPrimary || inComparison)
 			};
 		}
 
@@ -390,10 +494,38 @@ Alpine.data('data', () => ({
 		if (isNewSelection) this.previewChord(chord);
 	},
 
+	toggleFinderScale(scale) {
+		this.selectedFinderScale = this.activeFinderScale?.key === scale.key &&
+			this.activeFinderScale?.scale === scale.scale
+			? null
+			: { key: scale.key, scale: scale.scale };
+	},
+
+	isEquivalentFinderScale(scale) {
+		const selected = this.activeFinderScale;
+		return selected !== null &&
+			(selected.key !== scale.key || selected.scale !== scale.scale) &&
+			scalesShareNotes(selected.notes, scale.notes);
+	},
+
+	applyFinderScale() {
+		const scale = this.activeFinderScale;
+		if (!scale) return;
+		if (scale.key !== this.scaleKey || scale.scale !== this.settings.scale) this.comparisonSelectedChord = null;
+		this.settings.key = scale.key;
+		this.settings.scale = scale.scale;
+		this.selectedChord = null;
+		this.selectedChordMode = null;
+		this.chordSelectionLevel = 0;
+		this.toolbar = 'explore';
+		this.previewScale();
+	},
+
 	handleFretClick(stringIndex, fret) {
 		if (this.toolbar === 'explore') {
 			this.selectedFrets = Array(this.tuning.length).fill(null);
 			this.selectedScaleFrets = Array.from({ length: this.tuning.length }, () => []);
+			this.selectedFinderScale = null;
 			this.finderChords = [];
 			if (this.selectedChordMode === 'chordfinder') {
 				this.selectedChord = null;
@@ -408,6 +540,7 @@ Alpine.data('data', () => ({
 			this.selectedScaleFrets[stringIndex] = selected.includes(fret)
 				? selected.filter(selectedFret => selectedFret !== fret)
 				: [...selected, fret];
+			if (!this.activeFinderScale) this.selectedFinderScale = null;
 		} else if (this.toolbar === 'chordfinder') {
 			this.selectedFrets[stringIndex] = this.selectedFrets[stringIndex] === fret ? null : fret;
 			this.finderChords = this.findChordsForSelectedNotes();
@@ -422,7 +555,12 @@ Alpine.data('data', () => ({
 
 	toggleChord(chord) {
 		if (this.comparingScales) {
-			this.previewChord(chord);
+			if (this.comparisonSelectedChord === chord.name) {
+				this.comparisonSelectedChord = null;
+			} else {
+				this.comparisonSelectedChord = chord.name;
+				this.previewChord(chord);
+			}
 			return;
 		}
 
@@ -602,6 +740,7 @@ Alpine.data('data', () => ({
 			);
 		});
 	}
-}));
+	};
+});
 
 Alpine.start();

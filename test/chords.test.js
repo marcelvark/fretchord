@@ -1,6 +1,6 @@
 import { deepStrictEqual, equal } from 'node:assert/strict';
 import { test } from 'node:test';
-import { chordIntervals, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords, pitchClass } from '../chords.js';
+import { chordIntervals, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords, pitchClass } from '../chords.js';
 import { tunings, tuningNotes } from '../tunings.js';
 
 test('comparison merges enharmonic chords and distinguishes chord types', () => {
@@ -58,6 +58,20 @@ test('finder ranks displayed fingering, exact notes, then chords with extra note
   equal(finderChordMatchRank([0, 0, 0, 3], selectedFrets, chordPitches, selectedPitches), 1);
   equal(finderChordMatchRank(null, selectedFrets, chordPitches, selectedPitches), 1);
   equal(finderChordMatchRank([0, 0, 0, 0], selectedFrets, [0, 4, 7, 9], selectedPitches), 0);
+});
+
+test('finder category filtering keeps matching chord types in their ranked order', () => {
+  const chords = [
+    { name: 'C7', type: '7' },
+    { name: 'Cm', type: 'm' },
+    { name: 'C', type: '' },
+    { name: 'Cm7', type: 'm7' }
+  ];
+
+  deepStrictEqual(filterChordsByCategory(chords, 'Basic').map(chord => chord.name), ['Cm', 'C']);
+  deepStrictEqual(filterChordsByCategory(chords, 'Soul').map(chord => chord.name), ['C7', 'Cm7']);
+  deepStrictEqual(filterChordsByCategory(chords, 'Tense'), []);
+  deepStrictEqual(filterChordsByCategory(chords, 'All'), chords);
 });
 
 test('expanded shapes include the preferred Cm9 fingering', () => {

@@ -1,6 +1,6 @@
-import { equal } from 'node:assert/strict';
+import { equal, throws } from 'node:assert/strict';
 import { test } from 'node:test';
-import { watchPwaDisplayMode } from '../pwa.js';
+import { isPortraitLayout, watchPwaDisplayMode } from '../pwa.js';
 
 function createWindow(mode = 'browser', standalone = false, hostname = 'example.com') {
   const classes = new Set();
@@ -16,7 +16,11 @@ function createWindow(mode = 'browser', standalone = false, hostname = 'example.
     location: { hostname },
     document: {
       documentElement: {
+        dataset: {},
         classList: {
+          contains(name) {
+            return classes.has(name);
+          },
           toggle(name, enabled) {
             if (enabled) classes.add(name);
             else classes.delete(name);
@@ -47,6 +51,35 @@ test('marks app display modes and iOS standalone, but not browser tabs', () => {
   const browser = createWindow();
   watchPwaDisplayMode(browser.window);
   equal(browser.classes.has('pwa'), false);
+});
+
+test('browser page layout override does not affect PWA or local app layouts', () => {
+  const browser = createWindow();
+  watchPwaDisplayMode(browser.window);
+  const root = browser.window.document.documentElement;
+
+  equal(isPortraitLayout(browser.window, true), true);
+  equal(isPortraitLayout(browser.window, false), false);
+  root.dataset.browserLayout = 'portrait';
+  equal(isPortraitLayout(browser.window, false), true);
+  root.dataset.browserLayout = 'landscape';
+  equal(isPortraitLayout(browser.window, true), false);
+
+  const pwa = createWindow('standalone');
+  watchPwaDisplayMode(pwa.window);
+  pwa.window.document.documentElement.dataset.browserLayout = 'portrait';
+  equal(isPortraitLayout(pwa.window, false), false);
+
+  const local = createWindow('browser', false, 'localhost');
+  watchPwaDisplayMode(local.window);
+  local.window.document.documentElement.dataset.browserLayout = 'landscape';
+  equal(isPortraitLayout(local.window, true), true);
+});
+
+test('invalid browser layout settings fail explicitly', () => {
+  const { window } = createWindow();
+  window.document.documentElement.dataset.browserLayout = 'sideways';
+  throws(() => isPortraitLayout(window, true), /Invalid browser layout: sideways/);
 });
 
 test('updates the class when the display mode changes', () => {

@@ -1,8 +1,12 @@
-# ukulele
+# Fretchord
 Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
-column. The installed app uses a centered, wide layout at all screen sizes.
+column. The app uses a centered, wide layout in landscape and fills the
+viewport height in portrait, with vertically scrolling rows of chords.
+In portrait, chord-category tabs appear below the toolbar while exploring,
+selecting keys, scales or tunings, comparing scales, and finding chords.
+The Home page places its sound and tuning controls above the menu in portrait.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
 
@@ -19,13 +23,49 @@ Set `SHOW_WELCOME_ON_LOCALHOST` in `main.js` to `false` to show the app layout
 on localhost, or `true` to show the browser page. This does not change PWA
 display-mode detection.
 
+Set `data-browser-layout` on the `html` element in `index.html` to `auto`,
+`portrait`, or `landscape` to choose the embedded browser page's layout.
+The default `auto` follows the viewport; the override does not rotate the
+screen and is ignored in PWA and local app layouts. The effective layout is
+also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
+
+Font families are defined in `:root` in `style.css`. Responsive toolbar,
+icon, and fretboard font sizes are defined on `#layout`. The portrait layout
+rule also provides toolbar font-size and height settings, overrides the
+fretboard font size, and sets its height separately. Set `--chords-per-row`
+in the portrait rule to size diagrams by width; chord names keep their
+landscape proportions, with optional overrides. Set `--layout-gap` in the
+default and portrait rules to adjust spacing between toolbar rows, the main
+content, and the fretboard.
+
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can
 cache the app for later offline use.
 
+The Home toolbar displays the production build date and time in CET (UTC+1,
+without daylight saving time). It is
+generated automatically during each build; the development server shows
+`Development` instead. The package version in `package.json` is maintained
+separately.
+
 When running in an app display mode, including iOS standalone, the `html`
 element has a `pwa` class for styling. This detects display mode, not whether
 the app is installed; an installed app opened in a browser tab has no class.
+
+### Themes
+
+The default palette and app theme variables are in `themes/default.css`;
+Web Awesome overrides remain in `style.css`. Hover colors are controlled by
+`--theme-hover` and `--theme-hover-zero`.
+
+To add a theme, load its stylesheet after the default stylesheet in
+`index.html` and override variables on `:root[data-theme="name"]`. Keep
+overrides on the root so dependent variables resolve against the selected
+palette. The default variables remain available as fallbacks.
+
+The Alpine `settings.theme` value controls the `html` element's `data-theme`
+attribute, so changing it selects a loaded theme immediately. It defaults to
+`default`; there is no selection UI or persistence yet.
 
 ### Listening to notes
 
@@ -33,37 +73,59 @@ Select a key or scale to hear its notes, a tuning to hear its open strings, or a
 chord diagram to hear its displayed fingering strummed. Select a tuning again
 to replay its open strings. A new selection stops
 the previous sound. Scale previews end on the root an octave higher. Chord
-playback uses the selected tuning: Standard (G4–C4–E4–A4), Low-G
-(G3–C4–E4–A4), D-Tuning (A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
+playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
+(A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
 Changing tuning keeps the selected sounding key. Use the home page's volume
 button to mute or unmute playback.
 
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.
 
+### Left-handed view
+
+Use the hand button in the tuning toolbar to reverse the fretboard horizontally.
+The view defaults to right-handed and resets on reload.
+
 ### Comparing scales
 
 Use the half-circle button in the key or scale toolbar to choose a separate
 key and scale for comparison. The comparison selection is retained when the
 toolbar is closed. Use the original key/scale button to swap the two scales.
+The original button is underlined in red and the comparison button in green.
 On the fretboard, red notes belong only to the original
 scale, green notes only to the comparison scale, and yellow notes to both. Note
 names use the comparison scale's spelling. The chord list shows the union of
 both scales for the selected chord category, sorted alphabetically; select All
 to include every category. Diagram symbols use the same colors to indicate
 which scale suggests each chord. Enharmonic chords are shown once.
-Activate a chord to play it without changing the existing chord selection.
+Select a chord to play it and highlight its diagram notes on the fretboard;
+other comparison notes shrink. Select it again to clear the highlight. Changing
+the comparison key or scale clears the highlight without changing the Explorer
+chord selection. Set `--layout-reference-note-scale` in `style.css` to adjust
+the size of smaller reference notes.
 
 ### Scale finder
 
 The Scales option in the finder displays the selected scale's note names as
-smaller circles. Select or deselect any fret by clicking it; selected notes use
-full-size circles, and multiple frets can be selected on each string. Scale
-matching is not yet available.
+smaller circles. Select or deselect any fret by clicking it; multiple frets can
+be selected on each string. After three distinct pitches are selected, matching
+scales appear as buttons. Select one to highlight its notes, or select it again
+to clear the highlight. Other scales with the same notes are shown dimmed.
+Use the check button to set the highlighted scale as
+the app's current key and scale and return to Explore with no chord selected.
+
+In either finder mode, when the current scale is not C Major, use the keyboard
+button to switch the reference notes between the current scale and C Major.
+The button retains its setting when hidden. A selected scale result still
+displays its own notes until deselected.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
 Scale notes also appear as smaller circles, while selected notes and chord tones
-remain full-size.
+remain full-size. In portrait, use the category tabs to filter matching chords;
+select All to show every group. Landscape finder results remain unfiltered.
+
+The finder shows an icon until two chord notes are selected, or whenever no
+scales match the selected pitches.
 
 ### Chord shape viewer
 

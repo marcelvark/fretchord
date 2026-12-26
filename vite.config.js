@@ -1,10 +1,25 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
-	base: process.env.VITE_BASE || '/',
+function buildLabelPlugin(command) {
+	const label = command === 'build'
+		? `Build ${new Date(Date.now() + 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 16)}`
+		: 'Development';
+
+	return {
+		name: 'build-label',
+		transformIndexHtml: {
+			order: 'pre',
+			handler: html => html.replace('%BUILD_LABEL%', label),
+		},
+	};
+}
+
+export default defineConfig(({ command }) => ({
+	base: process.env.VITE_BASE || '/fretchord/',
 
 	plugins: [
+		buildLabelPlugin(command),
 		VitePWA({
 			registerType: 'autoUpdate',
 			manifest: {
@@ -12,14 +27,14 @@ export default defineConfig({
 				short_name: 'Fretchord',
 				description: 'Ukulele chords and frets',
 				theme_color: '#000000',
-				background_color: '#716b62',
+				background_color: '#A6A0AB',
 				display: 'standalone',
 				orientation: 'any',
 				start_url: './',
 				scope: './',
 				icons: [
 					{
-						src: './favicon.svg',
+						src: './icon.svg',
 						sizes: 'any',
 						type: 'image/svg+xml',
 						purpose: 'maskable',
@@ -37,4 +52,4 @@ export default defineConfig({
 			input: ['index.html'],
 		},
 	},
-});
+}));
