@@ -114,9 +114,10 @@ to clear the highlight. Other scales with the same notes are shown dimmed.
 Use the check button to set the highlighted scale as
 the app's current key and scale and return to Explore with no chord selected.
 
-In either finder mode, use the keyboard button to switch the reference notes
-between the current scale and C Major. A selected scale result still displays
-its own notes until deselected.
+In either finder mode, when the current scale is not C Major, use the keyboard
+button to switch the reference notes between the current scale and C Major.
+The button retains its setting when hidden. A selected scale result still
+displays its own notes until deselected.
 
 In Chords mode, select at least two notes to see all matching chord diagrams.
 Scale notes also appear as smaller circles, while selected notes and chord tones
