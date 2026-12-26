@@ -278,7 +278,7 @@ html.local-app .browser-only {
 			&.finder-placeholder::before {
 				content: '';
 				position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 15%;
-				background: url('/icon.svg') center / contain no-repeat;
+				background: url('/logo.svg') center / contain no-repeat;
 				opacity: 0.25;
 				pointer-events: none;
 			}
