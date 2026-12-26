@@ -10,7 +10,13 @@
    xml:space="preserve"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg"><defs
-     id="defs1" /><g
+     id="defs1" /><rect
+     style="fill:#615b66;fill-opacity:1;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"
+     id="rect1"
+     width="90"
+     height="90"
+     x="0"
+     y="0" /><g
      id="layer1"
      transform="matrix(0.75842907,0,0,0.75842907,11.043227,10.903041)"
      style="stroke-width:4.80746;stroke-dasharray:none"><g

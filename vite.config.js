@@ -27,14 +27,14 @@ export default defineConfig(({ command }) => ({
 				short_name: 'Fretchord',
 				description: 'Ukulele chords and frets',
 				theme_color: '#000000',
-				background_color: '#A6A0AB',
+				background_color: '#615B66',
 				display: 'standalone',
 				orientation: 'any',
 				start_url: './',
 				scope: './',
 				icons: [
 					{
-						src: './favicon.svg',
+						src: './icon.svg',
 						sizes: 'any',
 						type: 'image/svg+xml',
 						purpose: 'maskable',
