@@ -79,7 +79,9 @@ the previous sound. Scale previews end on the root an octave higher. Chord
 playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
 (A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
 Changing tuning keeps the selected sounding key. Use the home page's volume
-button to mute or unmute playback.
+button to mute or unmute playback. Use the wave button to toggle sympathetic
+resonance for chord previews; the effect is off by default and can be compared
+by switching it on and off.
 
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.

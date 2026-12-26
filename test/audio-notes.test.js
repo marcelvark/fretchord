@@ -1,6 +1,6 @@
 import { deepStrictEqual } from 'node:assert/strict';
 import { test } from 'node:test';
-import { chordPitches, scalePitches } from '../audio-notes.js';
+import { chordPitches, scalePitches, sympatheticPitches } from '../audio-notes.js';
 import scales from '../scales.js';
 import { tunings } from '../tunings.js';
 
@@ -30,4 +30,12 @@ test('chord playback uses the string octaves of each tuning', () => {
 	deepStrictEqual(chordPitches(shape, tunings.GCEA), [55, 60, 64, 72]);
 	deepStrictEqual(chordPitches(shape, tunings['aDF#B']), [69, 62, 66, 74]);
 	deepStrictEqual(chordPitches(shape, tunings.DGBE), [50, 55, 59, 67]);
+});
+
+test('sympathetic pitches include chord tones close to harmonic ratios', () => {
+	deepStrictEqual(sympatheticPitches([60, 64, 67, 72]), [64, 67, 72]);
+});
+
+test('sympathetic pitches ignore muted strings and unrelated intervals', () => {
+	deepStrictEqual(sympatheticPitches([null, 60, 61, 63]), []);
 });

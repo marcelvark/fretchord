@@ -1,4 +1,5 @@
 import * as Tone from 'tone';
+import { sympatheticPitches } from './audio-notes.js';
 
 const config = {
 	attackNoise: 0.8,
@@ -10,7 +11,9 @@ const config = {
 	reverbDecay: 1.4,
 	reverbWet: 0.18,
 	strumSpeed: 0.035,
-	scaleSpeed: 0.3
+	scaleSpeed: 0.3,
+	sympatheticVolume: -24,
+	sympatheticResonance: 0.998
 };
 
 let activeSound;
@@ -50,8 +53,25 @@ function createSound() {
 		synth.volume.value = -6;
 		return synth;
 	});
+	const sympatheticStrings = [
+		{ pan: -0.15 },
+		{ pan: -0.05 },
+		{ pan: 0.05 },
+		{ pan: 0.15 }
+	].map(({ pan }) => {
+		const panner = new Tone.Panner(pan).connect(bodyFilter);
+		panners.push(panner);
+		const synth = new Tone.PluckSynth({
+			attackNoise: config.attackNoise,
+			dampening: config.baseDampening,
+			resonance: config.sympatheticResonance,
+			release: config.release
+		}).connect(panner);
+		synth.volume.value = config.sympatheticVolume;
+		return synth;
+	});
 
-	return { output, bodyFilter, bodyEQ, reverb, panners, strings };
+	return { output, bodyFilter, bodyEQ, reverb, panners, strings, sympatheticStrings };
 }
 
 export function stopAudio() {
@@ -62,13 +82,13 @@ export function stopAudio() {
 	sound.output.gain.setValueAtTime(1, now);
 	sound.output.gain.linearRampToValueAtTime(0, now + 0.01);
 	setTimeout(() => {
-		for (const node of [...sound.strings, ...sound.panners, sound.bodyFilter, sound.bodyEQ, sound.reverb, sound.output]) {
+		for (const node of [...sound.strings, ...sound.sympatheticStrings, ...sound.panners, sound.bodyFilter, sound.bodyEQ, sound.reverb, sound.output]) {
 			node.dispose();
 		}
 	}, 50);
 }
 
-function playPitches(pitches, interval) {
+function playPitches(pitches, interval, resonance = false) {
 	stopAudio();
 	const sound = createSound();
 	activeSound = sound;
@@ -79,12 +99,18 @@ function playPitches(pitches, interval) {
 		const synth = sound.strings[index % sound.strings.length];
 		synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + index * interval);
 	});
+	if (resonance) {
+		sympatheticPitches(pitches).forEach((pitch, index) => {
+			const synth = sound.sympatheticStrings[index % sound.sympatheticStrings.length];
+			synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + index * interval + 0.02);
+		});
+	}
 }
 
 export function playScale(pitches) {
 	playPitches(pitches, config.scaleSpeed);
 }
 
-export function playChord(pitches) {
-	playPitches(pitches, config.strumSpeed);
+export function playChord(pitches, resonance = false) {
+	playPitches(pitches, config.strumSpeed, resonance);
 }

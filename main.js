@@ -67,6 +67,7 @@ Alpine.data('data', () => {
 		dots: [5, 7, 10],
 		theme: 'default',
 		leftHanded: false,
+		sympatheticResonance: false,
 	},
 	comparison: { key: 'Bb', scale: 'Major' },
 	comparisonInitialized: false,
@@ -295,6 +296,12 @@ Alpine.data('data', () => {
 		}
 	},
 
+	toggleSympatheticResonance() {
+		this.settings.sympatheticResonance = !this.settings.sympatheticResonance;
+		const chord = this.displayedChords.find(({ name }) => name === this.activeSelectedChord);
+		if (chord) this.previewChord(chord);
+	},
+
 	preview(pitches, play) {
 		if (this.soundMuted) return;
 		const request = ++previewRequest;
@@ -369,7 +376,8 @@ Alpine.data('data', () => {
 	},
 
 	previewChord(chord) {
-		this.preview(chord.shape ? chordPitches(chord.shape, tunings[this.selectedTuning]) : null, playChord);
+		this.preview(chord.shape ? chordPitches(chord.shape, tunings[this.selectedTuning]) : null,
+			pitches => playChord(pitches, this.settings.sympatheticResonance));
 	},
 
 	get notesPerString() {
