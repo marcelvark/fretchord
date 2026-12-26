@@ -51,7 +51,11 @@ const tuningOptions = [
 ];
 let previewRequest = 0;
 
-Alpine.data('data', () => ({
+Alpine.data('data', () => {
+	let chordListKey;
+	let chordList;
+
+	return {
 	toolbar: 'explore',
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
@@ -147,13 +151,21 @@ Alpine.data('data', () => ({
 				? filterChordsByCategory(this.finderChords, this.selectedCategory)
 				: this.finderChords;
 		}
-		if (this.comparingScales) {
-			return mergeScaleChords(
+
+		const comparing = this.comparingScales;
+		// Read all list inputs even on cache hits so Alpine tracks their changes.
+		const key = JSON.stringify([
+			this.selectedCategory, this.selectedTuning, this.settings.scale, this.scaleKey,
+			comparing, comparing ? this.comparison.scale : null, comparing ? this.comparisonKey : null
+		]);
+		if (key !== chordListKey) {
+			chordList = comparing ? mergeScaleChords(
 				this.chordsForScale(this.scaleNotes, this.settings.scale),
 				this.chordsForScale(this.comparisonNotes, this.comparison.scale)
-			);
+			) : this.primaryChords;
+			chordListKey = key;
 		}
-		return this.primaryChords;
+		return chordList;
 	},
 
 	get hasSelectedChordInCurrentMode() {
@@ -728,6 +740,7 @@ Alpine.data('data', () => ({
 			);
 		});
 	}
-}));
+	};
+});
 
 Alpine.start();
