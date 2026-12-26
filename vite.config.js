@@ -27,7 +27,7 @@ export default defineConfig(({ command }) => ({
 				short_name: 'Fretchord',
 				description: 'Ukulele chords and frets',
 				theme_color: '#000000',
-				background_color: '#615B66',
+				background_color: '#A6A0AB',
 				display: 'standalone',
 				orientation: 'any',
 				start_url: './',
