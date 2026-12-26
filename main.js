@@ -3,7 +3,7 @@ import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faVolume } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
 import { renderSvg } from './diagram.js';
-import scales, { findMatchingScales, scaleChordSuggestions } from './scales.js';
+import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
@@ -69,6 +69,7 @@ Alpine.data('data', () => ({
 	selectedTuning: 'gCEA',
 	tuningOptions,
 	selectedFinder: 'Chords',
+	finderCMajor: false,
 	selectedChord: null,
 	selectedChordMode: null,
 	comparisonSelectedChord: null,
@@ -226,6 +227,12 @@ Alpine.data('data', () => ({
 		return this.scales[this.settings.scale][this.scaleKey];
 	},
 
+	get referenceNotes() {
+		return this.toolbar === 'chordfinder' && this.finderCMajor
+			? this.scales.Major.C
+			: this.scaleNotes;
+	},
+
 	get scaleIndices() {
 		return this.scaleNotes.map(note => this.noteIndex(note));
 	},
@@ -354,7 +361,7 @@ Alpine.data('data', () => ({
 	get notesPerString() {
 		const notes = this.findingScales && this.activeFinderScale
 			? this.activeFinderScale.notes
-			: this.scaleNotes;
+			: this.referenceNotes;
 		const indices = notes.map(note => this.noteIndex(note));
 		const comparisonShape = this.comparingScales && this.hasSelectedChordInCurrentMode
 			? this.selectedChordShape
@@ -375,7 +382,7 @@ Alpine.data('data', () => ({
 	isInScale(stringIndex, fret) {
 		const openIndex = this.noteIndex(this.tuning[stringIndex]);
 		const index = (openIndex + fret) % 12;
-		return this.scaleIndices.includes(index);
+		return this.referenceNotes.some(note => this.noteIndex(note) === index);
 	},
 
 	isInSelectedChord(stringIndex, fret) {
@@ -480,6 +487,13 @@ Alpine.data('data', () => ({
 			this.activeFinderScale?.scale === scale.scale
 			? null
 			: { key: scale.key, scale: scale.scale };
+	},
+
+	isEquivalentFinderScale(scale) {
+		const selected = this.activeFinderScale;
+		return selected !== null &&
+			(selected.key !== scale.key || selected.scale !== scale.scale) &&
+			scalesShareNotes(selected.notes, scale.notes);
 	},
 
 	applyFinderScale() {

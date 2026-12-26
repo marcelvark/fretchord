@@ -215,6 +215,12 @@
 				</div>
 			</div>
 			<div class="group">
+				<wa-button @click="finderCMajor = !finderCMajor" :aria-pressed="finderCMajor"
+					:aria-label="finderCMajor ? 'Show selected scale reference notes' : 'Show C Major reference notes'"
+					:title="finderCMajor ? 'Show selected scale reference notes' : 'Show C Major reference notes'"
+					size="m" variant="neutral" appearance="plain">
+					<wa-icon name="keyboard" :class="{ off: !finderCMajor }"></wa-icon>
+				</wa-button>
 				<wa-button x-show="findingScales" :disabled="!activeFinderScale" @click="applyFinderScale()"
 					aria-label="Set selected scale" title="Set selected scale" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="square-check"></wa-icon>
@@ -264,7 +270,7 @@
 			<section id="finder-scales" x-show="findingScales" aria-label="Matching scales" style="display: none">
 				<template x-for="scale in finderScales" :key="`${scale.key}:${scale.scale}`">
 					<button type="button" class="scale-result"
-						:class="{ selected: activeFinderScale?.key === scale.key && activeFinderScale?.scale === scale.scale }"
+						:class="{ selected: activeFinderScale?.key === scale.key && activeFinderScale?.scale === scale.scale, equivalent: isEquivalentFinderScale(scale) }"
 						:aria-pressed="activeFinderScale?.key === scale.key && activeFinderScale?.scale === scale.scale"
 						@click="toggleFinderScale(scale)"
 						x-text="`${scale.key} ${scale.scale}`"></button>

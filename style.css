@@ -134,9 +134,10 @@ html.local-app .browser-only {
 		}
 
 		.build-label {
-			font-size: 45%;
+			font-size: 50%;
 			font-weight: 500;
-			margin-left: var(--layout-space-sm);
+			vertical-align: bottom;
+			margin-left: calc(2 * var(--layout-space-sm));
 			white-space: nowrap;
 		}
 
@@ -431,6 +432,8 @@ html.local-app .browser-only {
 				font: 500 1em var(--font-family-body);
 				padding: var(--layout-space-sm) var(--layout-space-md);
 				text-align: left;
+
+				&.equivalent { color: var(--theme-app-text-dim); }
 
 				&.selected {
 					background: var(--theme-app-focus);

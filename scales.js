@@ -162,6 +162,13 @@ const scales = {
 
 export default scales;
 
+export function scalesShareNotes(first, second) {
+	const pitches = new Set(first.map(pitchClass));
+	const otherPitches = new Set(second.map(pitchClass));
+	return pitches.size === otherPitches.size &&
+		[...pitches].every(pitch => otherPitches.has(pitch));
+}
+
 export function findMatchingScales(selectedPitchClasses) {
 	const selected = new Set(selectedPitchClasses);
 	if (selected.size < 3) return [];
