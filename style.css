@@ -245,6 +245,12 @@ html.local-app .browser-only {
 			overflow-x: auto;
 		}
 
+		&.chord-groups .group:first-child {
+			flex: 0 1 auto;
+			min-width: 0;
+			overflow-x: auto;
+		}
+
 		&.comparison {
 			> wa-button::part(label),
 			.select-group > wa-button::part(label) {

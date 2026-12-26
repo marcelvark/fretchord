@@ -16,7 +16,7 @@ import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 
-const SHOW_WELCOME_ON_LOCALHOST = true;
+const SHOW_WELCOME_ON_LOCALHOST = false;
 const displayMode = watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {
@@ -57,6 +57,7 @@ Alpine.data('data', () => {
 
 	return {
 	toolbar: 'explore',
+	chordToolbarOpen: false,
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	soundIcon,
@@ -89,7 +90,10 @@ Alpine.data('data', () => {
 	scaleChordSuggestions,
 
 	init() {
-		this.onOrientationChange = () => { this.isPortrait = isPortraitLayout(window, portraitMode.matches); };
+		this.onOrientationChange = () => {
+			this.isPortrait = isPortraitLayout(window, portraitMode.matches);
+			if (this.isPortrait) this.chordToolbarOpen = false;
+		};
 		portraitMode.addEventListener('change', this.onOrientationChange);
 		displayMode.addEventListener('change', this.onOrientationChange);
 	},
@@ -147,9 +151,7 @@ Alpine.data('data', () => {
 	get displayedChords() {
 		if (this.toolbar === 'chordfinder') {
 			if (this.findingScales) return [];
-			return this.isPortrait
-				? filterChordsByCategory(this.finderChords, this.selectedCategory)
-				: this.finderChords;
+			return filterChordsByCategory(this.finderChords, this.selectedCategory);
 		}
 
 		const comparing = this.comparingScales;
