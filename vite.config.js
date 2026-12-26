@@ -3,7 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 function buildLabelPlugin(command) {
 	const label = command === 'build'
-		? `Build ${new Date(Date.now() + 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19)}`
+		? `Build ${new Date(Date.now() + 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 16)}`
 		: 'Development';
 
 	return {
