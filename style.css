@@ -467,6 +467,8 @@ html.local-app .browser-only {
 				}
 
 				#side-dots {
+					--side-dot-radius: min(calc(var(--layout-gap) / 2), max(0px, calc(var(--layout-space-sm) - 1px)));
+
 					grid-template-columns: repeat(13, 1fr); display: grid;
 					min-height: var(--layout-space-md);
 
@@ -474,8 +476,8 @@ html.local-app .browser-only {
 						background: radial-gradient(
 							circle,
 							var(--theme-frets-dots) 0,
-							var(--theme-frets-dots) var(--layout-space-xs),
-							transparent calc(var(--layout-space-xs) + 1px)
+							var(--theme-frets-dots) var(--side-dot-radius),
+							transparent calc(var(--side-dot-radius) + 1px)
 						);
 					}
 				}
