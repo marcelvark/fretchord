@@ -10,9 +10,15 @@
    xml:space="preserve"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg"><defs
-     id="defs1" /><g
+     id="defs1" /><rect
+     style="fill:#a6a0ab;fill-opacity:1;stroke:none;stroke-width:4.99999;stroke-linecap:round;stroke-linejoin:round"
+     id="rect1"
+     width="90"
+     height="90"
+     x="0"
+     y="0" /><g
      id="layer1"
-     transform="matrix(1.1360955,0,0,1.1360955,-6.2210258,-6.1436308)"
+     transform="matrix(1.085841,0,0,1.085841,-3.9237442,-3.8753018)"
      style="stroke-width:4.80746;stroke-dasharray:none"><g
        id="g1-9"
        transform="matrix(0.89664514,-0.21421993,0.21421993,0.89664514,51.569044,-104.93675)"
