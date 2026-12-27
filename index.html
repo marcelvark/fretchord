@@ -342,6 +342,12 @@
 					<wa-icon slot="start" name="compass"></wa-icon>
 					Explore scales and their chords
 				</wa-button>
+				<wa-button class="quick-play" :disabled="!quickPlayChord?.shape || soundMuted"
+					@pointerdown="if ($event.isPrimary && $event.button === 0) previewQuickChord()"
+					@click="if ($event.detail === 0) previewQuickChord()"
+					size="m" variant="neutral" appearance="plain"
+					x-text="quickPlayChord?.shape ? `Quick play: ${quickPlayChord.name}` : 'Select a chord for quick play'">
+				</wa-button>
 			</div>
 			<div class="group">
 				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">

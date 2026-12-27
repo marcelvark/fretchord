@@ -315,6 +315,8 @@ html.local-app .browser-only {
 						white-space: normal;
 					}
 				}
+
+				.quick-play { touch-action: manipulation; }
 			}
 
 			.group {
