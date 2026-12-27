@@ -72,6 +72,11 @@ attribute, so changing it selects a loaded theme immediately. It defaults to
 
 ### Listening to notes
 
+The scale selector includes Harm. Min. (harmonic minor) and Mel. Min. (melodic
+minor). Melodic minor uses the ascending form as a fixed note set throughout the
+app; classical descending melodic minor instead uses natural minor. The existing
+Minor scale is natural minor.
+
 Select a key or scale to hear its notes, a tuning to hear its open strings, or a
 chord diagram to hear its displayed fingering strummed. Select a tuning again
 to replay its open strings. A new selection stops

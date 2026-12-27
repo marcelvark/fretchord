@@ -3,6 +3,33 @@ import { test } from 'node:test';
 import scales, { findMatchingScales, scalesShareNotes } from '../scales.js';
 import { pitchClass } from '../chords.js';
 
+test('harmonic and melodic minor have correct intervals and note spellings in every key', () => {
+	for (const [name, intervals] of [
+		['Harm. Min.', [0, 2, 3, 5, 7, 8, 11]],
+		['Mel. Min.', [0, 2, 3, 5, 7, 9, 11]]
+	]) {
+		const keys = Object.entries(scales[name]);
+		equal(keys.length, 12);
+		equal(new Set(keys.map(([key]) => pitchClass(key))).size, 12);
+		for (const [key, notes] of keys) {
+			equal(notes[0], key);
+			deepStrictEqual(notes.map(note => (pitchClass(note) - pitchClass(key) + 12) % 12), intervals, `${key} ${name}`);
+			equal(new Set(notes.map(note => note[0])).size, 7, `${key} ${name}`);
+		}
+	}
+	deepStrictEqual(scales['Harm. Min.'].A, ['A', 'B', 'C', 'D', 'E', 'F', 'G#']);
+	deepStrictEqual(scales['Mel. Min.'].A, ['A', 'B', 'C', 'D', 'E', 'F#', 'G#']);
+});
+
+test('scale finder distinguishes the new minor scales', () => {
+	for (const name of ['Harm. Min.', 'Mel. Min.']) {
+		const notes = scales[name].A;
+		const matches = findMatchingScales(notes.map(pitchClass));
+		ok(matches.some(match => match.key === 'A' && match.scale === name));
+		ok(!matches.some(match => match.key === 'A' && match.scale === 'Minor'));
+	}
+});
+
 test('scale finder requires three distinct pitches', () => {
 	deepStrictEqual(findMatchingScales([]), []);
 	deepStrictEqual(findMatchingScales([0, 4, 0, 4]), []);

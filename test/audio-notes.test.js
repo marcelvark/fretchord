@@ -7,6 +7,8 @@ import { tunings } from '../tunings.js';
 test('scale pitches ascend across octave boundaries and enharmonic spellings', () => {
 	deepStrictEqual(scalePitches(['Gb', 'Ab', 'Bb', 'Cb', 'Db', 'Eb', 'F']), [66, 68, 70, 71, 73, 75, 77, 78]);
 	deepStrictEqual(scalePitches(['B', 'C#', 'D#', 'E#']), [71, 73, 75, 77, 83]);
+	deepStrictEqual(scalePitches(scales['Harm. Min.'].A), [69, 71, 72, 74, 76, 77, 80, 81]);
+	deepStrictEqual(scalePitches(scales['Mel. Min.'].A), [69, 71, 72, 74, 76, 78, 80, 81]);
 });
 
 test('all scale previews end on the root one octave higher', () => {
