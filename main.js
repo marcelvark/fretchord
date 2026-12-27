@@ -313,15 +313,28 @@ Alpine.data('data', () => {
 	},
 
 	selectKey(key) {
-		if (key !== this.scaleKey) this.comparisonSelectedChord = null;
+		const changed = key !== this.scaleKey;
+		if (changed) this.comparisonSelectedChord = null;
 		this.settings.key = key;
+		if (changed) this.clearSelectedChordIfUnavailable();
 		this.previewScale();
 	},
 
 	selectScale(scale) {
-		if (scale !== this.settings.scale) this.comparisonSelectedChord = null;
+		const changed = scale !== this.settings.scale;
+		if (changed) this.comparisonSelectedChord = null;
 		this.settings.scale = scale;
+		if (changed) this.clearSelectedChordIfUnavailable();
 		this.previewScale();
+	},
+
+	clearSelectedChordIfUnavailable() {
+		if (this.selectedChord !== null &&
+			!this.primaryChords.some(chord => chord.name === this.selectedChord)) {
+			this.selectedChord = null;
+			this.selectedChordMode = null;
+			this.chordSelectionLevel = 0;
+		}
 	},
 
 	selectComparisonKey(key) {
