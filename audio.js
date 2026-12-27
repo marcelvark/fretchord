@@ -13,7 +13,7 @@ const config = {
 	reverbWet: 0.18,     // Reverb mix           [0, 0.4]         dry/more room (range 0-1)
 	strumSpeed: 0.035,   // Strum interval [s]   [0.01, 0.08]     faster/slower
 	scaleSpeed: 0.3,     // Scale interval [s]   [0.15, 0.5]      faster/slower
-	lookAhead: 0.075,    // Scheduling ahead [s] [0.05, 0.1]      faster/more reliable
+	lookAhead: 0.05,     // Scheduling ahead [s] [0.05, 0.1]      faster/more reliable audio
 	couplingLevel: 0.7,  // Resonator mix        [0, 0.7]         quieter/louder
 	couplingDecay: 0.14, // Resonator decay [s]  [0.05, 0.3]      shorter/longer
 };
