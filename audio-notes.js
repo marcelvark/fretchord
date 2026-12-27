@@ -25,6 +25,33 @@ export function chordPitches(shape, openPitches) {
 	);
 }
 
+export function resonantPair(pitches) {
+	let best = null;
+	let bestScore = 0;
+	for (let sourceIndex = 0; sourceIndex < pitches.length; sourceIndex++) {
+		if (pitches[sourceIndex] === null) continue;
+		const sourceFrequency = 440 * 2 ** ((pitches[sourceIndex] - 69) / 12);
+		for (let targetIndex = sourceIndex + 1; targetIndex < pitches.length; targetIndex++) {
+			if (pitches[targetIndex] === null) continue;
+			const targetFrequency = 440 * 2 ** ((pitches[targetIndex] - 69) / 12);
+			for (let sourceHarmonic = 1; sourceHarmonic <= 5; sourceHarmonic++) {
+				for (let targetHarmonic = 1; targetHarmonic <= 5; targetHarmonic++) {
+					const frequency = targetFrequency * targetHarmonic;
+					if (frequency > 3000) continue;
+					const cents = Math.abs(1200 * Math.log2(sourceFrequency * sourceHarmonic / frequency));
+					if (cents >= 18) continue;
+					const score = (1 - cents / 18) / (sourceHarmonic * targetHarmonic);
+					if (score > bestScore) {
+						bestScore = score;
+						best = { sourceIndex, targetIndex, frequency };
+					}
+				}
+			}
+		}
+	}
+	return best;
+}
+
 export function playbackPlan(pitches, interval, varied = false) {
 	return pitches.flatMap((pitch, index) => {
 		if (pitch === null) return [];

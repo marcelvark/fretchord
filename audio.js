@@ -1,18 +1,20 @@
 import * as Tone from 'tone';
-import { playbackPlan } from './audio-notes.js';
+import { playbackPlan, resonantPair } from './audio-notes.js';
 
 const config = {
 	// (bracketed values are examples, not limits)
-	attackNoise: 1.2,    // Noise burst    [0.2, 2]          short/longer and noisier
-	baseDampening: 1000, // Cutoff [Hz]    [600, 4000]       darker/bright (string offsets apply)
-	resonance: 0.990,    // Feedback       [0.95, 0.995]     shorter/longer (keep below 1)
-	release: 0.5,        // Release        [s] [0.1, 1]      faster/slower (stopAudio overrides this)
-	bodyFreq: 550,       // Body EQ        [Hz] [300, 1000]  lower/higher mids
-	bodyGain: 6,         // Body EQ        [dB] [0, 8]       neutral/stronger
-	reverbDecay: 1.4,    // Reverb [s]     [0.5, 3]          shorter/longer
-	reverbWet: 0.18,     // Reverb mix     [0, 0.4]          dry/more room (range 0-1)
-	strumSpeed: 0.035,   // Strum interval [s] [0.01, 0.08]  faster/slower
-	scaleSpeed: 0.3,     // Scale interval [s] [0.15, 0.5]   faster/slower
+	attackNoise: 1.2,    // Noise burst     [0.2, 2]          short/longer and noisier
+	baseDampening: 1000, // Cutoff [Hz]     [600, 4000]       darker/bright (string offsets apply)
+	resonance: 0.990,    // Feedback        [0.95, 0.995]     shorter/longer (keep below 1)
+	release: 0.5,        // Release         [s] [0.1, 1]      faster/slower (stopAudio overrides this)
+	bodyFreq: 550,       // Body EQ         [Hz] [300, 1000]  lower/higher mids
+	bodyGain: 6,         // Body EQ         [dB] [0, 8]       neutral/stronger
+	reverbDecay: 1.4,    // Reverb [s]      [0.5, 3]          shorter/longer
+	reverbWet: 0.18,     // Reverb mix      [0, 0.4]          dry/more room (range 0-1)
+	strumSpeed: 0.035,   // Strum interval  [s] [0.01, 0.08]  faster/slower
+	scaleSpeed: 0.3,     // Scale interval  [s] [0.15, 0.5]   faster/slower
+	couplingLevel: 0.8,  // Resonator mix   [0, 0.8]          quieter/louder
+	couplingDecay: 0.14, // Resonator decay [s] [0.05, 0.3]   shorter/longer
 };
 
 const stringSettings = [
@@ -53,8 +55,20 @@ function createSound() {
 		synth.volume.value = 0; // Volume [dB]  [-12, 0]  quieter/louder (may clip)
 		return synth;
 	});
+	return { output, reverb, strings, bodyFilter, coupling: null };
+}
 
-	return { output, reverb, strings };
+function createCoupling(sound) {
+	const output = new Tone.Gain(0).connect(sound.bodyFilter);
+	const filter = new Tone.BiquadFilter({
+		type: 'bandpass', frequency: 440, Q: 20
+	}).connect(output);
+	const sends = sound.strings.map(synth => {
+		const send = new Tone.Gain(0).connect(filter);
+		synth.connect(send);
+		return send;
+	});
+	return { output, filter, sends };
 }
 
 function getSound() {
@@ -68,6 +82,10 @@ function getSound() {
 export function stopAudio() {
 	if (!sound) return;
 	const now = Tone.immediate();
+	if (sound.coupling) {
+		sound.coupling.output.gain.cancelAndHoldAtTime(now);
+		sound.coupling.output.gain.linearRampToValueAtTime(0, now + 0.01);
+	}
 	sound.output.gain.cancelScheduledValues(now);
 	sound.output.gain.setValueAtTime(1, now);
 	sound.output.gain.linearRampToValueAtTime(0, now + 0.01);
@@ -79,10 +97,31 @@ export function stopAudio() {
 	}
 }
 
-async function playPitches(pitches, interval, varied = false) {
+async function playPitches(pitches, interval, varied = false, coupling = false) {
 	const audio = await getSound();
+	const pair = coupling ? resonantPair(pitches) : null;
+	if (pair && !audio.coupling) audio.coupling = createCoupling(audio);
 	// Schedule the entire sequence on the audio clock, not JavaScript timers.
 	const start = Tone.now();
+	if (audio.coupling) {
+		const now = Tone.immediate();
+		const { output, filter, sends } = audio.coupling;
+		output.gain.cancelAndHoldAtTime(now);
+		output.gain.linearRampToValueAtTime(0, now + 0.01);
+		sends.forEach((send, index) => {
+			send.gain.cancelScheduledValues(now);
+			send.gain.setValueAtTime(pair?.sourceIndex === index ? 1 : 0, now);
+		});
+		if (pair) {
+			filter.frequency.cancelScheduledValues(now);
+			filter.Q.cancelScheduledValues(now);
+			filter.frequency.setValueAtTime(pair.frequency, start);
+			// Approximate the requested -60 dB ring-down time for the band-pass filter.
+			filter.Q.setValueAtTime(Math.PI * pair.frequency * config.couplingDecay / Math.log(1000), start);
+			output.gain.setValueAtTime(0, start);
+			output.gain.linearRampToValueAtTime(config.couplingLevel, start + 0.01);
+		}
+	}
 	audio.output.gain.cancelScheduledValues(start);
 	audio.output.gain.setValueAtTime(0, start);
 	audio.output.gain.linearRampToValueAtTime(1, start + 0.01);
@@ -101,5 +140,5 @@ export function playScale(pitches) {
 }
 
 export function playChord(pitches, varied = false) {
-	return playPitches(pitches, config.strumSpeed, varied);
+	return playPitches(pitches, config.strumSpeed, varied, true);
 }

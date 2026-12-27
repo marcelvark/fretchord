@@ -1,6 +1,6 @@
-import { deepStrictEqual, ok } from 'node:assert/strict';
+import { deepStrictEqual, equal, ok } from 'node:assert/strict';
 import { test } from 'node:test';
-import { chordPitches, playbackPlan, scalePitches } from '../audio-notes.js';
+import { chordPitches, playbackPlan, resonantPair, scalePitches } from '../audio-notes.js';
 import scales from '../scales.js';
 import { tunings } from '../tunings.js';
 
@@ -30,6 +30,34 @@ test('chord playback uses the string octaves of each tuning', () => {
 	deepStrictEqual(chordPitches(shape, tunings.GCEA), [55, 60, 64, 72]);
 	deepStrictEqual(chordPitches(shape, tunings['aDF#B']), [69, 62, 66, 74]);
 	deepStrictEqual(chordPitches(shape, tunings.DGBE), [50, 55, 59, 67]);
+});
+
+test('resonator selects a shared harmonic of two sounding strings', () => {
+	const pair = resonantPair([67, 60, 64, 72]);
+	equal(pair.sourceIndex, 1);
+	equal(pair.targetIndex, 3);
+	ok(Math.abs(pair.frequency - 523.251) < 0.01);
+
+	const fifth = resonantPair([60, 67]);
+	equal(fifth.sourceIndex, 0);
+	equal(fifth.targetIndex, 1);
+	ok(Math.abs(fifth.frequency - 783.991) < 0.01);
+});
+
+test('resonator ignores muted strings and pitches without close harmonics', () => {
+	const pair = resonantPair([null, 60, null, 72]);
+	equal(pair.sourceIndex, 1);
+	equal(pair.targetIndex, 3);
+	equal(resonantPair([60, null, null, null]), null);
+	equal(resonantPair([60, 61]), null);
+	equal(resonantPair([null, null, null, null]), null);
+});
+
+test('resonator follows the selected tuning and respects its frequency range', () => {
+	const standard = resonantPair([60, 67]);
+	const dTuning = resonantPair([62, 69]);
+	ok(Math.abs(dTuning.frequency / standard.frequency - 2 ** (2 / 12)) < 1e-10);
+	equal(resonantPair([120, 120]), null);
 });
 
 test('string variation preserves pitches, muted strings and strum order', () => {

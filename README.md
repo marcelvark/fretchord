@@ -86,6 +86,11 @@ sustain and strum timing to chord previews, without changing their pitches.
 It is enabled by default through `settings.stringVariation` in `main.js`.
 Scale and tuning previews are unchanged.
 
+Chord previews also use a quiet, short resonator when two sounding strings have
+a close harmonic. It approximates string coupling rather than physically
+modeling two-way energy transfer. Muted strings, scales and tuning previews
+are excluded.
+
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.
 
