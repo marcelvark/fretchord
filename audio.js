@@ -1,4 +1,5 @@
 import * as Tone from 'tone';
+import { playbackPlan } from './audio-notes.js';
 
 const config = {
 	// (bracketed values are examples, not limits)
@@ -13,6 +14,13 @@ const config = {
 	strumSpeed: 0.035,   // Strum interval [s] [0.01, 0.08]  faster/slower
 	scaleSpeed: 0.3,     // Scale interval [s] [0.15, 0.5]   faster/slower
 };
+
+const stringSettings = [
+	{ dampOffset: 100, pan: -0.15 },
+	{ dampOffset: -400, pan: -0.05 },
+	{ dampOffset: 0, pan: 0.05 },
+	{ dampOffset: 400, pan: 0.15 }
+];
 
 let sound;
 let soundReady;
@@ -34,12 +42,7 @@ function createSound() {
 	}).connect(output);
 	bodyFilter.chain(bodyEQ, reverb);
 
-	const strings = [
-		{ dampOffset: 100, pan: -0.15 },
-		{ dampOffset: -400, pan: -0.05 },
-		{ dampOffset: 0, pan: 0.05 },
-		{ dampOffset: 400, pan: 0.15 }
-	].map(({ dampOffset, pan }) => {
+	const strings = stringSettings.map(({ dampOffset, pan }) => {
 		const panner = new Tone.Panner(pan).connect(bodyFilter);
 		const synth = new Tone.PluckSynth({
 			attackNoise: config.attackNoise,
@@ -76,24 +79,27 @@ export function stopAudio() {
 	}
 }
 
-async function playPitches(pitches, interval) {
+async function playPitches(pitches, interval, varied = false) {
 	const audio = await getSound();
 	// Schedule the entire sequence on the audio clock, not JavaScript timers.
 	const start = Tone.now();
 	audio.output.gain.cancelScheduledValues(start);
 	audio.output.gain.setValueAtTime(0, start);
 	audio.output.gain.linearRampToValueAtTime(1, start + 0.01);
-	pitches.forEach((pitch, index) => {
-		if (pitch === null) return;
-		const synth = audio.strings[index % audio.strings.length];
-		synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + 0.02 + index * interval);
+	playbackPlan(pitches, interval, varied).forEach(note => {
+		const synth = audio.strings[note.stringIndex];
+		const dampening = (config.baseDampening + stringSettings[note.stringIndex].dampOffset) * note.brightness;
+		synth.attackNoise = config.attackNoise * note.attack;
+		if (synth.dampening !== dampening) synth.dampening = dampening;
+		synth.resonance = Math.min(0.9999, Math.max(0, config.resonance + note.resonance));
+		synth.triggerAttack(440 * 2 ** ((note.pitch - 69) / 12), start + 0.02 + note.time);
 	});
 }
 
 export function playScale(pitches) {
-	playPitches(pitches, config.scaleSpeed);
+	return playPitches(pitches, config.scaleSpeed);
 }
 
-export function playChord(pitches) {
-	playPitches(pitches, config.strumSpeed);
+export function playChord(pitches, varied = false) {
+	return playPitches(pitches, config.strumSpeed, varied);
 }

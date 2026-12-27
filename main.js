@@ -67,6 +67,7 @@ Alpine.data('data', () => {
 		dots: [5, 7, 10],
 		theme: 'default',
 		leftHanded: false,
+		stringVariation: true,
 	},
 	comparison: { key: 'Bb', scale: 'Major' },
 	comparisonInitialized: false,
@@ -382,7 +383,8 @@ Alpine.data('data', () => {
 	},
 
 	previewChord(chord) {
-		this.preview(chord.shape ? chordPitches(chord.shape, tunings[this.selectedTuning]) : null, playChord);
+		this.preview(chord.shape ? chordPitches(chord.shape, tunings[this.selectedTuning]) : null,
+			pitches => playChord(pitches, this.settings.stringVariation));
 	},
 
 	get notesPerString() {
