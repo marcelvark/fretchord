@@ -162,7 +162,7 @@ html.local-app .browser-only {
 				overflow-x: auto;
 
 				> wa-button wa-icon {
-					color: var(--theme-toolbar-options-set);
+					color: var(--theme-toolbar-options-text);
 				}
 
 				wa-radio-group {
