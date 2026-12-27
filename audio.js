@@ -3,18 +3,19 @@ import { playbackPlan, resonantPair } from './audio-notes.js';
 
 const config = {
 	// (bracketed values are examples, not limits)
-	attackNoise: 1.2,    // Noise burst     [0.2, 2]          short/longer and noisier
-	baseDampening: 1000, // Cutoff [Hz]     [600, 4000]       darker/bright (string offsets apply)
-	resonance: 0.990,    // Feedback        [0.95, 0.995]     shorter/longer (keep below 1)
-	release: 0.5,        // Release         [s] [0.1, 1]      faster/slower (stopAudio overrides this)
-	bodyFreq: 550,       // Body EQ         [Hz] [300, 1000]  lower/higher mids
-	bodyGain: 6,         // Body EQ         [dB] [0, 8]       neutral/stronger
-	reverbDecay: 1.4,    // Reverb [s]      [0.5, 3]          shorter/longer
-	reverbWet: 0.18,     // Reverb mix      [0, 0.4]          dry/more room (range 0-1)
-	strumSpeed: 0.035,   // Strum interval  [s] [0.01, 0.08]  faster/slower
-	scaleSpeed: 0.3,     // Scale interval  [s] [0.15, 0.5]   faster/slower
-	couplingLevel: 0.8,  // Resonator mix   [0, 0.8]          quieter/louder
-	couplingDecay: 0.14, // Resonator decay [s] [0.05, 0.3]   shorter/longer
+	attackNoise: 1.2,    // Noise burst          [0.2, 2]         short/longer and noisier
+	baseDampening: 1000, // Cutoff [Hz]          [600, 4000]      darker/bright (string offsets apply)
+	resonance: 0.990,    // Feedback             [0.95, 0.995]    shorter/longer (keep below 1)
+	release: 0.5,        // Release              [s] [0.1, 1]     faster/slower (stopAudio overrides this)
+	bodyFreq: 550,       // Body EQ              [Hz] [300, 1000] lower/higher mids
+	bodyGain: 6,         // Body EQ              [dB] [0, 8]      neutral/stronger
+	reverbDecay: 1.4,    // Reverb [s]           [0.5, 3]         shorter/longer
+	reverbWet: 0.18,     // Reverb mix           [0, 0.4]         dry/more room (range 0-1)
+	strumSpeed: 0.035,   // Strum interval [s]   [0.01, 0.08]     faster/slower
+	scaleSpeed: 0.3,     // Scale interval [s]   [0.15, 0.5]      faster/slower
+	lookAhead: 0.075,    // Scheduling ahead [s] [0.05, 0.1]      faster/more reliable
+	couplingLevel: 0.7,  // Resonator mix        [0, 0.7]         quieter/louder
+	couplingDecay: 0.14, // Resonator decay [s]  [0.05, 0.3]      shorter/longer
 };
 
 const stringSettings = [
@@ -32,6 +33,7 @@ export function unlockAudio() {
 }
 
 function createSound() {
+	Tone.getContext().lookAhead = config.lookAhead;
 	const output = new Tone.Gain(1).toDestination();
 	const bodyFilter = new Tone.Filter({
 		type: 'peaking', frequency: config.bodyFreq, Q: 2.5, gain: config.bodyGain

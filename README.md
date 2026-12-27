@@ -81,6 +81,9 @@ playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
 Changing tuning keeps the selected sounding key. Use the home page's volume
 button to mute or unmute playback.
 
+Tone.js schedules playback 75 ms ahead, adjustable with `lookAhead` in
+`audio.js`. A shorter buffer can improve response but may cause glitches.
+
 String variation adds subtle per-string differences in attack, brightness,
 sustain and strum timing to chord previews, without changing their pitches.
 It is enabled by default through `settings.stringVariation` in `main.js`.
