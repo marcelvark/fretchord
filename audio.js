@@ -1,16 +1,17 @@
 import * as Tone from 'tone';
 
 const config = {
-	attackNoise: 0.8,
-	baseDampening: 3500,
-	resonance: 0.985,
-	release: 0.5,
-	bodyFreq: 550,
-	bodyGain: 6,
-	reverbDecay: 1.4,
-	reverbWet: 0.18,
-	strumSpeed: 0.035,
-	scaleSpeed: 0.3
+	// (bracketed values are examples, not limits)
+	attackNoise: 1.2,    // Noise burst    [0.2, 2]          short/longer and noisier
+	baseDampening: 1000, // Cutoff [Hz]    [600, 4000]       darker/bright (string offsets apply)
+	resonance: 0.990,    // Feedback       [0.95, 0.995]     shorter/longer (keep below 1)
+	release: 0.5,        // Release        [s] [0.1, 1]      faster/slower (stopAudio overrides this)
+	bodyFreq: 550,       // Body EQ        [Hz] [300, 1000]  lower/higher mids
+	bodyGain: 6,         // Body EQ        [dB] [0, 8]       neutral/stronger
+	reverbDecay: 1.4,    // Reverb [s]     [0.5, 3]          shorter/longer
+	reverbWet: 0.18,     // Reverb mix     [0, 0.4]          dry/more room (range 0-1)
+	strumSpeed: 0.035,   // Strum interval [s] [0.01, 0.08]  faster/slower
+	scaleSpeed: 0.3,     // Scale interval [s] [0.15, 0.5]   faster/slower
 };
 
 let sound;
@@ -46,7 +47,7 @@ function createSound() {
 			resonance: config.resonance,
 			release: config.release
 		}).connect(panner);
-		synth.volume.value = -6;
+		synth.volume.value = 0; // Volume [dB]  [-12, 0]  quieter/louder (may clip)
 		return synth;
 	});
 
