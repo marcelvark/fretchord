@@ -1,5 +1,4 @@
 import * as Tone from 'tone';
-import { createAudioScheduler } from './audio-scheduler.js';
 
 const config = {
 	// (bracketed values are examples, not limits)
@@ -17,8 +16,6 @@ const config = {
 
 let sound;
 let soundReady;
-let playbackVersion = 0;
-const noteScheduler = createAudioScheduler(() => Tone.immediate());
 
 export function unlockAudio() {
 	return Tone.start().then(getSound);
@@ -66,8 +63,6 @@ function getSound() {
 }
 
 export function stopAudio() {
-	playbackVersion++;
-	noteScheduler.cancel();
 	if (!sound) return;
 	const now = Tone.immediate();
 	sound.output.gain.cancelScheduledValues(now);
@@ -81,33 +76,24 @@ export function stopAudio() {
 	}
 }
 
-async function playPitches(pitches, interval, quick = false) {
-	const version = playbackVersion;
+async function playPitches(pitches, interval) {
 	const audio = await getSound();
-	if (version !== playbackVersion) return;
-	const start = quick ? Tone.immediate() + 0.01 : Tone.now();
-	const fadeDuration = quick ? 0.005 : 0.01;
+	// Schedule the entire sequence on the audio clock, not JavaScript timers.
+	const start = Tone.now();
 	audio.output.gain.cancelScheduledValues(start);
 	audio.output.gain.setValueAtTime(0, start);
-	audio.output.gain.linearRampToValueAtTime(1, start + fadeDuration);
+	audio.output.gain.linearRampToValueAtTime(1, start + 0.01);
 	pitches.forEach((pitch, index) => {
 		if (pitch === null) return;
 		const synth = audio.strings[index % audio.strings.length];
-		const time = start + (quick ? fadeDuration : 0.02) + index * interval;
-		noteScheduler.schedule(time, scheduledTime =>
-			synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), scheduledTime)
-		);
+		synth.triggerAttack(440 * 2 ** ((pitch - 69) / 12), start + 0.02 + index * interval);
 	});
 }
 
 export function playScale(pitches) {
-	return playPitches(pitches, config.scaleSpeed);
+	playPitches(pitches, config.scaleSpeed);
 }
 
 export function playChord(pitches) {
-	return playPitches(pitches, config.strumSpeed);
-}
-
-export function playChordQuick(pitches) {
-	return playPitches(pitches, config.strumSpeed, true);
+	playPitches(pitches, config.strumSpeed);
 }

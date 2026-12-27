@@ -6,7 +6,7 @@ import { renderSvg } from './diagram.js';
 import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
-import { playChord, playChordQuick, playScale, stopAudio, unlockAudio } from './audio.js';
+import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
 import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
@@ -77,7 +77,6 @@ Alpine.data('data', () => {
 	finderCMajor: false,
 	selectedChord: null,
 	selectedChordMode: null,
-	selectedChordDetails: null,
 	comparisonSelectedChord: null,
 	chordSelectionLevel: 0,
 	selectedFrets: [null, null, null, null],
@@ -186,12 +185,6 @@ Alpine.data('data', () => {
 
 	get activeSelectedChord() {
 		return this.comparingScales ? this.comparisonSelectedChord : this.selectedChord;
-	},
-
-	get quickPlayChord() {
-		return this.selectedChordMode === 'normal' && this.selectedChordDetails?.name === this.selectedChord
-			? this.selectedChordDetails
-			: null;
 	},
 
 	get availableScales() {
@@ -392,12 +385,6 @@ Alpine.data('data', () => {
 		this.preview(chord.shape ? chordPitches(chord.shape, tunings[this.selectedTuning]) : null, playChord);
 	},
 
-	previewQuickChord() {
-		const chord = this.quickPlayChord;
-		if (!chord?.shape) return;
-		this.preview(chordPitches(chord.shape, tunings[this.selectedTuning]), playChordQuick);
-	},
-
 	get notesPerString() {
 		const notes = this.findingScales && this.activeFinderScale
 			? this.activeFinderScale.notes
@@ -518,7 +505,6 @@ Alpine.data('data', () => {
 		const isNewSelection = this.selectedChord !== chord.name || !this.hasSelectedChordInCurrentMode;
 		this.selectedChord = chord.name;
 		this.selectedChordMode = this.toolbar === 'chordfinder' ? 'chordfinder' : 'normal';
-		this.selectedChordDetails = chord;
 		this.chordSelectionLevel = 1;
 		if (isNewSelection) this.previewChord(chord);
 	},

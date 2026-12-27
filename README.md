@@ -81,12 +81,6 @@ playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
 Changing tuning keeps the selected sounding key. Use the home page's volume
 button to mute or unmute playback.
 
-For a low-latency experiment, select a chord in Explore and use its Quick play
-button on the home page. It plays on touch or mouse press; keyboard activation
-is also supported. Audio must first be unlocked by an interaction, so the first
-play may take longer. The button is disabled when sound is muted or no playable
-chord is selected.
-
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.
 
