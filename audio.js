@@ -3,6 +3,9 @@ import { playbackPlan, resonantPair } from './audio-notes.js';
 
 const config = {
 	// (bracketed values are examples, not limits)
+	// (edit volume and lookAhead if audio jitters or drops notes)
+	volume: 0,           // String volume [dB]   [-12, 0]         quieter/louder (loud may clip sound)
+	lookAhead: 0.05,     // Scheduling ahead [s] [0.05, 0.1]      faster/more reliable audio
 	attackNoise: 1.2,    // Noise burst          [0.2, 2]         short/longer and noisier
 	baseDampening: 1000, // Cutoff [Hz]          [600, 4000]      darker/bright (string offsets apply)
 	resonance: 0.990,    // Feedback             [0.95, 0.995]    shorter/longer (keep below 1)
@@ -13,7 +16,6 @@ const config = {
 	reverbWet: 0.18,     // Reverb mix           [0, 0.4]         dry/more room (range 0-1)
 	strumSpeed: 0.035,   // Strum interval [s]   [0.01, 0.08]     faster/slower
 	scaleSpeed: 0.3,     // Scale interval [s]   [0.15, 0.5]      faster/slower
-	lookAhead: 0.05,     // Scheduling ahead [s] [0.05, 0.1]      faster/more reliable audio
 	couplingLevel: 0.7,  // Resonator mix        [0, 0.7]         quieter/louder
 	couplingDecay: 0.14, // Resonator decay [s]  [0.05, 0.3]      shorter/longer
 };
@@ -54,7 +56,7 @@ function createSound() {
 			resonance: config.resonance,
 			release: config.release
 		}).connect(panner);
-		synth.volume.value = 0; // Volume [dB]  [-12, 0]  quieter/louder (may clip)
+		synth.volume.value = config.volume;
 		return synth;
 	});
 	return { output, reverb, strings, bodyFilter, coupling: null };
