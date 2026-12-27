@@ -348,13 +348,6 @@
 					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
 						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 				</wa-button>
-				<wa-button @click="toggleSympatheticResonance()"
-					:aria-pressed="settings.sympatheticResonance"
-					:title="settings.sympatheticResonance ? 'Disable sympathetic resonance' : 'Enable sympathetic resonance'"
-					size="m" variant="neutral" appearance="plain">
-					<wa-icon name="wave-square" :class="{ off: !settings.sympatheticResonance }"
-						:label="settings.sympatheticResonance ? 'Disable sympathetic resonance' : 'Enable sympathetic resonance'"></wa-icon>
-				</wa-button>
 				<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
 					<wa-icon name="guitar" label="Select tuning"></wa-icon>
 				</wa-button>
