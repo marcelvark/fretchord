@@ -54,7 +54,8 @@ export function moveChordInSet(ids, draggedId, targetId, afterTarget) {
 
 	const reordered = [...ids];
 	reordered.splice(sourceIndex, 1);
-	const adjustedTargetIndex = reordered.indexOf(targetId) + Number(afterTarget);
+	// Without an explicit side, move into the target's original position.
+	const adjustedTargetIndex = reordered.indexOf(targetId) + Number(afterTarget ?? (sourceIndex < targetIndex));
 	reordered.splice(adjustedTargetIndex, 0, draggedId);
 	return reordered;
 }

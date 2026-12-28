@@ -39,3 +39,14 @@ test('chords can be removed and reordered before or after a target', () => {
 	deepStrictEqual(moveChordInSet(ids, '4:', '0:', false), ['4:', '0:', '2:m']);
 	strictEqual(moveChordInSet(ids, '0:', '0:', false), ids);
 });
+
+test('moving a chord to a target position works in either direction', () => {
+	const ids = ['0:', '2:m', '4:', '5:'];
+
+	deepStrictEqual(moveChordInSet(ids, '0:', '2:m'), ['2:m', '0:', '4:', '5:']);
+	deepStrictEqual(moveChordInSet(ids, '2:m', '0:'), ['2:m', '0:', '4:', '5:']);
+	deepStrictEqual(moveChordInSet(ids, '0:', '4:'), ['2:m', '4:', '0:', '5:']);
+	deepStrictEqual(moveChordInSet(ids, '5:', '2:m'), ['0:', '5:', '2:m', '4:']);
+	strictEqual(moveChordInSet(ids, '0:', '0:'), ids);
+	strictEqual(moveChordInSet(ids, '0:', 'missing'), ids);
+});

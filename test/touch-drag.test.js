@@ -33,7 +33,7 @@ function dragSubject(toolbar = 'explore') {
 		clearChordDrag() { this.draggedChord = null; this.dragTarget = null; },
 		addChordsetId(id) { this.drops.push({ id, action: 'add' }); },
 		removeChordsetChord(id) { this.drops.push({ id, action: 'remove' }); },
-		dropChordOnChordset(event, id) { this.drops.push({ id, x: event.clientX, element: event.currentTarget }); }
+		dropChordOnChordset(id) { this.drops.push({ id }); }
 	};
 }
 
@@ -220,7 +220,17 @@ test('touch dragging a chordset chord onto another chord reuses reorder handling
 	subject.moveChordTouch(touchEvent(100, 50));
 	equal(subject.dragTarget, '2:m');
 	subject.endChordTouch(touchEvent(100, 50));
-	deepStrictEqual(subject.drops, [{ id: '2:m', x: 100, element: target }]);
+	deepStrictEqual(subject.drops, [{ id: '2:m' }]);
+});
+
+test('dragging over the same chord does not highlight it as a reorder target', t => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	const subject = dragSubject('chordset');
+	subject.target = { type: 'chord', element: { dataset: { chordId: '0:' } } };
+	subject.startChordPointer(pointerEvent(10, 10), { root: 'C', type: '' });
+	subject.moveChordPointer(pointerEvent(40, 50));
+	equal(subject.dragTarget, null);
+	subject.endChordPointer(pointerEvent(40, 50));
 });
 
 test('touch dragging an explorer chord onto the remove section removes it', t => {

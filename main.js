@@ -221,13 +221,11 @@ Alpine.data('data', () => {
 		return this.chordsetIds.includes(this.draggedChord?.id) ? 'remove' : 'add';
 	},
 
-	dropChordOnChordset(event, targetId) {
+	dropChordOnChordset(targetId) {
 		if (!this.draggedChord || this.toolbar !== 'chordset') return;
 
 		if (this.draggedChord.source === 'chordset') {
-			const rect = event.currentTarget.getBoundingClientRect();
-			const afterTarget = event.clientX >= rect.left + rect.width / 2;
-			this.reorderChordsetChord(this.draggedChord.id, targetId, afterTarget);
+			this.reorderChordsetChord(this.draggedChord.id, targetId);
 		} else {
 			const isNewChord = !this.chordsetIds.includes(this.draggedChord.id);
 			this.addChordsetId(this.draggedChord.id);

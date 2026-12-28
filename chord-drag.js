@@ -44,8 +44,9 @@ export const chordDragMethods = {
 		drag.x = point.clientX;
 		drag.y = point.clientY;
 		const target = this.chordDragTarget(point);
+		const targetId = target?.type === 'chord' ? target.element.dataset.chordId : null;
 		this.dragTarget = target?.type === 'drop-section' ? `drop:${target.element.dataset.dropAction}`
-			: target?.element.dataset.chordId ?? null;
+			: targetId === drag.id ? null : targetId;
 		if (drag.source === 'chordset') this.scrollChordDrag(drag);
 	},
 
@@ -85,7 +86,7 @@ export const chordDragMethods = {
 				console.error('Unable to handle chord drop action:', target.element.dataset.dropAction);
 			}
 		} else if (target?.type === 'chord') {
-			this.dropChordOnChordset({ currentTarget: target.element, clientX: point.clientX }, target.element.dataset.chordId);
+			this.dropChordOnChordset(target.element.dataset.chordId);
 		}
 	},
 
