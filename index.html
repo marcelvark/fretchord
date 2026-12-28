@@ -10,7 +10,8 @@
 	<link rel="stylesheet" href="./themes/default.css">
 	<link rel="stylesheet" href="./style.css">
 </head>
-<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme; document.documentElement.classList.toggle('layout-portrait', isPortrait); document.documentElement.classList.toggle('layout-landscape', !isPortrait)">
+<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme; document.documentElement.classList.toggle('layout-portrait', isPortrait); document.documentElement.classList.toggle('layout-landscape', !isPortrait)"
+	@keydown.escape.window="cancelChordPointer()" @blur.window="finishChordPointer()">
 
 	<section class="browser-only">
 		<h1>Fretchord.app</h1>
@@ -28,7 +29,7 @@
 		</p>
 	</section>
 
-	<section id="layout" :class="{ 'has-categories': showChordCategories }">
+	<section id="layout" :class="{ 'has-categories': showChordCategories, 'explore-dragging': !isPortrait && draggedChord?.source === 'explore' }">
 		<!-- Chord categories come from chords.js. -->
 		<nav class="explore landscape-only" x-show="toolbar === 'explore'" style="display: none">
 			<div class="group">
@@ -42,6 +43,16 @@
 						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 					</template>
 				</wa-radio-group>
+				<wa-button class="chordset-toggle" @click="openChordset()"
+					:aria-pressed="toolbar === 'chordset'"
+					:aria-label="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
+					:title="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
+					size="m" variant="neutral" appearance="plain">
+					<span class="chordset-icon">
+						<wa-icon name="list"></wa-icon>
+						<wa-badge pill aria-hidden="true" x-text="chordsetIds.length"></wa-badge>
+					</span>
+				</wa-button>
 			</div>
 			<div class="group">
 				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
@@ -253,6 +264,35 @@
 			</div>
 		</nav>
 
+		<nav class="chordset" x-show="toolbar === 'chordset' && draggedChord?.source !== 'chordset'"
+			aria-label="Chordset" style="display: none">
+			<span class="title">Chordset</span>
+			<div class="group">
+				<wa-button @click="closeChordset()" aria-label="Return to Explore" title="Return to Explore"
+					size="m" variant="neutral" appearance="plain">
+					<wa-icon name="xmark"></wa-icon>
+				</wa-button>
+			</div>
+		</nav>
+
+		<nav class="drop-toolbar" x-show="toolbar === 'chordset' && draggedChord?.source === 'chordset'"
+			aria-label="Chord drop actions" style="display: none">
+			<div class="drop-section" data-drop-action="remove"
+				:class="{ 'drop-target': dragTarget === 'drop:remove' }"
+				role="group" aria-label="Drop here to remove chord from Chordset">
+				<wa-icon :src="trashIcon" aria-hidden="true"></wa-icon>
+			</div>
+		</nav>
+
+		<nav class="drop-toolbar landscape-only" x-show="!isPortrait && draggedChord?.source === 'explore'"
+			aria-label="Chord drop actions" style="display: none">
+			<div class="drop-section" data-drop-action="add"
+				:class="{ 'drop-target': dragTarget === 'drop:add' }"
+				role="group" aria-label="Drop here to add chord to Chordset">
+				<wa-icon :src="plusIcon" aria-hidden="true"></wa-icon>
+			</div>
+		</nav>
+
 		<nav class="chord-groups landscape-only" x-show="chordToolbarOpen && !isPortrait" aria-label="Chord categories" style="display: none">
 			<div class="group">
 				<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
@@ -261,6 +301,12 @@
 						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 					</template>
 				</wa-radio-group>
+				<!-- <wa-button class="chordset-toggle" @click="openChordset()"
+					:aria-pressed="toolbar === 'chordset'"
+					aria-label="Open Chordset" title="Open Chordset"
+					size="m" variant="neutral" appearance="plain">
+					<wa-icon name="list"></wa-icon>
+				</wa-button> -->
 			</div>
 			<div class="group">
 				<wa-button @click="chordToolbarOpen = false" size="m" variant="neutral" appearance="plain">
@@ -273,7 +319,7 @@
 			:class="{ 'finder-placeholder': toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2) }"
 			x-show="toolbar !== 'home'" style="display: none">
 			<nav class="categories portrait-only" aria-label="Chord categories"
-				x-show="showChordCategories" style="display: none">
+				x-show="showChordCategories && draggedChord?.source !== 'explore'" style="display: none">
 				<div class="group">
 					<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
 						:value="selectedCategory" @change="selectedCategory = $event.target.value">
@@ -281,23 +327,58 @@
 							<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 						</template>
 					</wa-radio-group>
+					<wa-button class="chordset-toggle" @click="openChordset()"
+						:aria-pressed="toolbar === 'chordset'"
+						:aria-label="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
+						:title="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
+						size="m" variant="neutral" appearance="plain">
+						<span class="chordset-icon">
+							<wa-icon name="list"></wa-icon>
+							<wa-badge pill aria-hidden="true" x-text="chordsetIds.length"></wa-badge>
+						</span>
+					</wa-button>
+				</div>
+			</nav>
+			<nav class="drop-toolbar portrait-only" x-show="showChordCategories && draggedChord?.source === 'explore'"
+				aria-label="Chord drop actions" style="display: none">
+				<div class="drop-section" data-drop-action="add"
+					:class="{ 'drop-target': dragTarget === 'drop:add' }"
+					role="group" aria-label="Drop here to add chord to Chordset">
+					<wa-icon :src="plusIcon" aria-hidden="true"></wa-icon>
 				</div>
 			</nav>
 			<section
 				id="chords"
 				x-show="!findingScales"
 				:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
-				:aria-label="findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
+				:aria-label="toolbar === 'chordset' ? 'Chords in the chordset' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
 			>
+				<p class="chordset-empty" x-show="toolbar === 'chordset' && chordsetIds.length === 0">
+					No chords in the chordset yet. Return to Explore and drag chord diagrams onto the plus icon to add them.
+				</p>
 				<template x-for="(chord, index) in displayedChords" :key="chord.name">
 					<section
 						class="chord"
+						:data-chord-id="chordsetId(chord)"
 						:role="comparingScales ? 'button' : 'radio'"
 						:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
 						:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
+						:aria-keyshortcuts="toolbar === 'chordset' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
+						:title="toolbar === 'chordset' ? 'Drag to reorder; drop on toolbar to remove' : 'Press F or drag to add to Chordset'"
 						:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''}`"
-						@click="toggleChord(chord)"
+						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === chordsetId(chord) ? 'dragging' : ''} ${dragTarget === chordsetId(chord) ? 'drop-target' : ''}`"
+						@pointerdown="startChordPointer($event, chord)"
+						@pointermove="moveChordPointer($event)"
+						@pointerup="endChordPointer($event)"
+						@pointercancel="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
+						@lostpointercapture="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
+						@dragstart.prevent
+						@touchstart="startChordTouch($event, chord)"
+						@touchmove="moveChordTouch($event)"
+						@touchend="endChordTouch($event)"
+						@touchcancel="cancelChordTouch()"
+						@contextmenu="if (touchChordDrag) $event.preventDefault()"
+						@click="if (!suppressChordClick) toggleChord(chord)"
 						@keydown="handleChordKeydown($event, chord.name)"
 					>
 						<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
@@ -360,6 +441,12 @@
 			</div>
 		</main>
 	</section>
+
+	<template x-if="activeChordDragPreview">
+		<div class="chord-drag-preview" aria-hidden="true"
+			:style="`--touch-x: ${activeChordDragPreview.x}px; --touch-y: ${activeChordDragPreview.y}px; --touch-offset-x: ${activeChordDragPreview.offsetX}px; --touch-offset-y: ${activeChordDragPreview.offsetY}px; --preview-width: ${activeChordDragPreview.width}px; --preview-height: ${activeChordDragPreview.height}px`"
+			x-text="activeChordDragPreview.name"></div>
+	</template>
 
 	<section class="browser-only">
 		<h2>Current features</h2>

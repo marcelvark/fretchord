@@ -9,6 +9,15 @@ selecting keys, scales or tunings, comparing scales, and finding chords.
 In landscape, use the grip button in the key, scale, comparison, or chord
 finder toolbar to change chord categories, then close the category toolbar
 to return.
+Use the chordset button beside the chord categories to open Chordset; its badge
+shows the number of collected chords. Drag chord diagrams onto the plus icon in
+the drag toolbar to add them to the global ordered list; reorder them by dragging
+within Chordset, or drop one on the trash icon in its drag toolbar to remove it.
+Chordset is saved in browser storage. Keyboard users can press `F` on a chord to add it,
+`Delete` to remove one in Chordset, and `Alt`+arrow keys to reorder it.
+A translucent preview follows the dragged chord. On touchscreens, press and hold
+a diagram briefly before dragging; swipe normally to scroll the chord list. While
+reordering, drag near an edge of the chord list to scroll it.
 The Home page places its sound and tuning controls above the menu in portrait.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.

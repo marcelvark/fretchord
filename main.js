@@ -1,7 +1,9 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faVolume } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faTrash, faVolume } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
+import { addChordToSet, chordId, moveChordInSet, normalizeChordsetIds, parseChordId, removeChordFromSet } from './chordset.js';
+import { chordDragMethods } from './chord-drag.js';
 import { renderSvg } from './diagram.js';
 import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } from './scales.js';
 import { chordPitches, scalePitches } from './audio-notes.js';
@@ -11,6 +13,7 @@ import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
+import '@awesome.me/webawesome/dist/components/badge/badge.js';
 import '@awesome.me/webawesome/dist/components/button/button.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
@@ -41,15 +44,49 @@ const keysStartingFromA = scale => Object.keys(scale).sort((a, b) =>
 
 const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const allChordTypes = Object.values(chordTypes).flat();
+const chordTypesByExtension = new Map(allChordTypes.map(chordType => [chordType.extension, chordType]));
 const generatedShapes = new Map();
 const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
+const plusIcon = `data:image/svg+xml,${encodeURIComponent(icon(faPlus).html.join(''))}`;
+const trashIcon = `data:image/svg+xml,${encodeURIComponent(icon(faTrash).html.join(''))}`;
 const portraitMode = window.matchMedia('(orientation: portrait)');
+// Keep the original key so existing saved chordsets remain available.
+const CHORDSET_STORAGE_KEY = 'fretchord.favourites.v1';
 const tuningOptions = [
 	{ value: 'gCEA', label: 'Standard' },
 	{ value: 'aDF#B', label: 'D-Tuning' },
 	{ value: 'DGBE', label: 'Baritone' }
 ];
 let previewRequest = 0;
+
+function loadChordsetIds() {
+	let serialized;
+	try {
+		serialized = window.localStorage.getItem(CHORDSET_STORAGE_KEY);
+	} catch (error) {
+		console.error('Unable to load chordset from local storage:', error);
+		return [];
+	}
+	if (serialized === null) return [];
+
+	let storedIds;
+	try {
+		storedIds = JSON.parse(serialized);
+	} catch (error) {
+		console.error('Unable to parse chordset from local storage:', error);
+		return [];
+	}
+	if (!Array.isArray(storedIds)) {
+		console.error('Stored chordset must be an array.');
+		return [];
+	}
+
+	const chordsetIds = normalizeChordsetIds(storedIds);
+	if (chordsetIds.length !== storedIds.length) {
+		console.error('Stored chordset contains invalid or duplicate chord IDs.');
+	}
+	return chordsetIds;
+}
 
 Alpine.data('data', () => {
 	let chordListKey;
@@ -58,9 +95,19 @@ Alpine.data('data', () => {
 	return {
 	toolbar: 'explore',
 	chordToolbarOpen: false,
+	returnToolbar: 'explore',
+	returnChordToolbarOpen: false,
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
+	chordsetIds: [],
+	draggedChord: null,
+	dragTarget: null,
+	touchChordDrag: null,
+	pointerChordDrag: null,
+	suppressChordClick: false,
 	soundIcon,
+	plusIcon,
+	trashIcon,
 	settings: {
 		scale: 'Major',
 		key: 'C',
@@ -91,9 +138,13 @@ Alpine.data('data', () => {
 	scaleChordSuggestions,
 
 	init() {
+		this.chordsetIds = loadChordsetIds();
 		this.onOrientationChange = () => {
 			this.isPortrait = isPortraitLayout(window, portraitMode.matches);
-			if (this.isPortrait) this.chordToolbarOpen = false;
+			if (this.isPortrait) {
+				this.chordToolbarOpen = false;
+				this.returnChordToolbarOpen = false;
+			}
 		};
 		portraitMode.addEventListener('change', this.onOrientationChange);
 		displayMode.addEventListener('change', this.onOrientationChange);
@@ -102,6 +153,83 @@ Alpine.data('data', () => {
 	destroy() {
 		portraitMode.removeEventListener('change', this.onOrientationChange);
 		displayMode.removeEventListener('change', this.onOrientationChange);
+		this.cancelChordTouch();
+		this.finishChordPointer();
+	},
+
+	openChordset() {
+		this.returnToolbar = this.toolbar;
+		this.returnChordToolbarOpen = this.chordToolbarOpen;
+		this.chordToolbarOpen = false;
+		this.toolbar = 'chordset';
+	},
+
+	closeChordset() {
+		this.toolbar = this.returnToolbar;
+		this.chordToolbarOpen = !this.isPortrait && this.returnChordToolbarOpen;
+	},
+
+	chordsetId(chord) {
+		return chordId(chord);
+	},
+
+	saveChordsetIds(ids) {
+		this.chordsetIds = normalizeChordsetIds(ids);
+		try {
+			window.localStorage.setItem(CHORDSET_STORAGE_KEY, JSON.stringify(this.chordsetIds));
+		} catch (error) {
+			console.error('Unable to save chordset to local storage:', error);
+		}
+	},
+
+	addChordsetChord(chord) {
+		const updatedIds = addChordToSet(this.chordsetIds, chord);
+		if (updatedIds !== this.chordsetIds) this.saveChordsetIds(updatedIds);
+	},
+
+	addChordsetId(id) {
+		const parsedId = parseChordId(id);
+		if (!parsedId) {
+			console.error('Unable to add an invalid chord ID to chordset:', id);
+			return;
+		}
+		this.addChordsetChord({
+			root: chordRootNames[parsedId.rootPitchClass],
+			type: parsedId.type
+		});
+	},
+
+	removeChordsetChord(id) {
+		const updatedIds = removeChordFromSet(this.chordsetIds, id);
+		if (updatedIds.length !== this.chordsetIds.length) this.saveChordsetIds(updatedIds);
+	},
+
+	reorderChordsetChord(draggedId, targetId, afterTarget) {
+		const updatedIds = moveChordInSet(this.chordsetIds, draggedId, targetId, afterTarget);
+		if (updatedIds !== this.chordsetIds) this.saveChordsetIds(updatedIds);
+	},
+
+	...chordDragMethods,
+
+	get activeChordDragPreview() {
+		return this.touchChordDrag?.active ? this.touchChordDrag : this.pointerChordDrag?.active ? this.pointerChordDrag : null;
+	},
+
+	dropChordOnChordset(event, targetId) {
+		if (!this.draggedChord || this.toolbar !== 'chordset') return;
+
+		if (this.draggedChord.source === 'chordset') {
+			const rect = event.currentTarget.getBoundingClientRect();
+			const afterTarget = event.clientX >= rect.left + rect.width / 2;
+			this.reorderChordsetChord(this.draggedChord.id, targetId, afterTarget);
+		} else {
+			const isNewChord = !this.chordsetIds.includes(this.draggedChord.id);
+			this.addChordsetId(this.draggedChord.id);
+			if (isNewChord && this.draggedChord.id !== targetId) {
+				this.reorderChordsetChord(this.draggedChord.id, targetId, false);
+			}
+		}
+		this.dragTarget = null;
 	},
 
 	get tuning() {
@@ -146,10 +274,11 @@ Alpine.data('data', () => {
 	},
 
 	get showChordCategories() {
-		return this.toolbar !== 'home' && !this.findingScales;
+		return this.toolbar !== 'home' && this.toolbar !== 'chordset' && !this.findingScales;
 	},
 
 	get displayedChords() {
+		if (this.toolbar === 'chordset') return this.chordsetChords;
 		if (this.toolbar === 'chordfinder') {
 			if (this.findingScales) return [];
 			return filterChordsByCategory(this.finderChords, this.selectedCategory);
@@ -169,6 +298,29 @@ Alpine.data('data', () => {
 			chordListKey = key;
 		}
 		return chordList;
+	},
+
+	get chordsetChords() {
+		return this.chordsetIds.flatMap(id => {
+			const parsedId = parseChordId(id);
+			if (!parsedId) return [];
+
+			const root = chordRootNames[parsedId.rootPitchClass];
+			const chordType = chordTypesByExtension.get(parsedId.type);
+			if (!chordType) return [];
+
+			const name = root + chordType.extension;
+			const shapes = this.getChordShapes(root, chordType);
+			const shapeIndex = this.getChordShapeIndex(name);
+			return [{
+				name,
+				root,
+				type: chordType.extension,
+				intervals: chordType.intervals,
+				shape: shapes[shapeIndex] ?? shapes[0] ?? null,
+				chordsetId: id
+			}];
+		});
 	},
 
 	get hasSelectedChordInCurrentMode() {
@@ -593,6 +745,33 @@ Alpine.data('data', () => {
 	},
 
 	handleChordKeydown(event, chordName) {
+		if (event.key.toLowerCase() === 'f' && this.toolbar !== 'chordset' && !this.comparingScales) {
+			const chord = this.displayedChords.find(item => item.name === chordName);
+			if (chord) this.addChordsetChord(chord);
+			event.preventDefault();
+			return;
+		}
+
+		if (this.toolbar === 'chordset') {
+			const chord = this.displayedChords.find(item => item.name === chordName);
+			const id = chord ? chordId(chord) : null;
+			if (id && (event.key === 'Delete' || event.key === 'Backspace')) {
+				this.removeChordsetChord(id);
+				event.preventDefault();
+				return;
+			}
+			if (id && event.altKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+				const index = this.chordsetIds.indexOf(id);
+				const targetIndex = index + (event.key === 'ArrowRight' ? 1 : -1);
+				const targetId = this.chordsetIds[targetIndex];
+				if (targetId) {
+					this.reorderChordsetChord(id, targetId, event.key === 'ArrowRight');
+					event.preventDefault();
+				}
+				return;
+			}
+		}
+
 		const chords = this.displayedChords;
 		const currentIndex = chords.findIndex(chord => chord.name === chordName);
 		let nextIndex;
