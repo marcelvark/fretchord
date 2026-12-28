@@ -13,7 +13,8 @@ Use the chordset button beside the chord categories to open Chordset; its badge
 shows the number of collected chords. Drag chord diagrams onto the plus icon in
 the drag toolbar to add them to the global ordered list, or onto the minus icon
 to remove chords already in it. Reorder chords by dragging within Chordset, or
-drop one on the trash icon in its drag toolbar to remove it.
+drop one on the minus icon in its drag toolbar to remove it. Use the trash button
+in the Chordset toolbar to clear the whole list.
 Chordset is saved in browser storage. Keyboard users can press `F` on a chord to add it,
 `Delete` to remove one in Chordset, and `Alt`+arrow keys to reorder it.
 A translucent preview follows the dragged chord. On touchscreens, press and hold
