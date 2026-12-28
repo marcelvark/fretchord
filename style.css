@@ -64,6 +64,22 @@ html.local-app .browser-only {
 	display: none;
 }
 
+.chord-drag-preview {
+	position: fixed;
+	left: clamp(0px, calc(var(--touch-x) - var(--touch-offset-x)), max(0px, calc(100vw - var(--preview-width))));
+	top: clamp(0px, calc(var(--touch-y) - var(--touch-offset-y)), max(0px, calc(100vh - var(--preview-height))));
+	width: min(var(--preview-width), 100vw);
+	height: min(var(--preview-height), 100vh);
+	box-sizing: border-box;
+	z-index: 100;
+	pointer-events: none;
+	background: color-mix(in srgb, var(--theme-app-focus) 50%, transparent);
+	color: var(--theme-app-text);
+	font-size: clamp(12px, calc(var(--preview-width) * 0.2), 24px);
+	font-weight: 600;
+	padding: 0.2em;
+}
+
 #layout {
 	--layout-aspect-ratio:      5 / 3;
 	--layout-toolbar-font-size: min(3.1cqw, 5.8cqh);
@@ -91,6 +107,8 @@ html.local-app .browser-only {
 	--layout-hover-color: var(--theme-hover);
 
 	.portrait-only { display: none; }
+
+	&.explore-dragging > nav:not(.drop-toolbar) { display: none; }
 
 	wa-button[appearance="plain"] {
 		--wa-color-fill-quiet: var(--layout-hover-color);
@@ -160,6 +178,10 @@ html.local-app .browser-only {
 				flex: 0 1 auto; align-items: stretch; display: flex;
 				padding: var(--layout-space-xs); height: 100%; min-width: 0;
 				overflow-x: auto;
+
+				> wa-button wa-icon {
+					color: var(--theme-toolbar-options-text);
+				}
 
 				wa-radio-group {
 					flex: 0 0 auto; height: 100%; width: max-content; display: flex;
@@ -241,6 +263,45 @@ html.local-app .browser-only {
 			}
 		}
 
+		wa-button.mychords-toggle[aria-pressed="true"]::part(base) {
+			background: var(--theme-toolbar-tab);
+			color: var(--theme-toolbar-tab-text);
+		}
+
+		.mychords-icon {
+			display: inline-flex;
+			position: relative;
+
+			wa-badge {
+				position: absolute;
+				top: 0;
+				right: 0;
+				transform: translate(35%, -25%);
+				box-sizing: border-box;
+				min-width: 1.35em;
+				min-height: 1.35em;
+				padding: 0.15em;
+				border: 0;
+				background: var(--theme-app-focus-text);
+				color: var(--theme-app-text);
+				font-size: 0.55em;
+				pointer-events: none;
+			}
+		}
+
+		&.drop-toolbar .drop-section {
+			display: flex;
+			flex: 1 1 0;
+			min-width: 0;
+			align-items: center;
+			justify-content: center;
+
+			&.drop-target {
+				background: var(--theme-toolbar-tab);
+				wa-icon { color: var(--theme-toolbar-tab-text); }
+			}
+		}
+
 		&.explore {
 			overflow-x: auto;
 		}
@@ -281,7 +342,7 @@ html.local-app .browser-only {
 			row-gap: var(--layout-gap);
 			position: relative;
 
-			&.finder-placeholder::before {
+			&.empty-placeholder::before {
 				content: '';
 				position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 15%;
 				background: url('/logo.svg') center / contain no-repeat;
@@ -347,6 +408,9 @@ html.local-app .browser-only {
 				display: flex; flex-direction: column; align-items: flex-start;
 				flex: 0 0 auto; width: auto;
 				padding: var(--layout-space-xs) var(--layout-space-sm) var(--layout-space-sm);
+				cursor: grab;
+				user-select: none;
+				-webkit-touch-callout: none;
 
 				.diagram {
 					height: var(--diagram-height);
@@ -365,10 +429,10 @@ html.local-app .browser-only {
 						}
 
 						.down { fill: currentColor; }
-						.open { fill: none; }
+						.open { fill: none; r: 0.34px; stroke-width: 0.16px; }
 						.mute {
 							fill: none; stroke: var(--theme-chords-names);
-							stroke-width: 0.10px; stroke-linecap: round;
+							stroke-width: 0.13px; stroke-linecap: round;
 							transform-box: fill-box; transform-origin: center; transform: scale(1.33);
 						}
 
@@ -383,6 +447,12 @@ html.local-app .browser-only {
 							dominant-baseline: central;
 						}
 					}
+				}
+
+				&.dragging { opacity: 0.45; }
+				&.drop-target {
+					outline: 2px solid var(--theme-toolbar-tab);
+					outline-offset: -2px;
 				}
 
 				.name {
@@ -467,10 +537,9 @@ html.local-app .browser-only {
 				}
 
 				#side-dots {
-					--side-dot-radius: min(calc(var(--layout-gap) / 2), max(0px, calc(var(--layout-space-sm) - 1px)));
-
 					grid-template-columns: repeat(13, 1fr); display: grid;
-					min-height: var(--layout-space-md);
+					--side-dot-radius: 0.5cqw;
+					min-height: 1.5cqw;
 
 					.dot.draw {
 						background: radial-gradient(
@@ -579,7 +648,7 @@ html.layout-portrait {
 		&.has-categories {
 			main.explore-page {
 				grid-template-rows: auto minmax(0, 1fr) auto;
-				&.finder-placeholder::before { grid-row: 1 / 3; }
+				&.empty-placeholder::before { grid-row: 1 / 3; }
 			}
 		}
 
@@ -604,6 +673,11 @@ html.layout-portrait {
 
 		main #frets {
 			height: var(--layout-fretboard-height);
+
+			#fretboard #side-dots {
+				--side-dot-radius: 1cqw;
+				min-height: 3cqw;
+			}
 
 			.fret .note {
 				display: flex;

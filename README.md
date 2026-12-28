@@ -9,6 +9,17 @@ selecting keys, scales or tunings, comparing scales, and finding chords.
 In landscape, use the grip button in the key, scale, comparison, or chord
 finder toolbar to change chord categories, then close the category toolbar
 to return.
+Use the My chords button beside the chord categories to open My chords; its badge
+shows the number of collected chords. Drag chord diagrams onto the plus icon in
+the drag toolbar to add them to the global ordered list, or onto the minus icon
+to remove chords already in it. Reorder chords by dragging within My chords, or
+drop one on the minus icon in its drag toolbar to remove it. Use the trash button
+in the My chords toolbar to clear the whole list.
+My chords is saved in browser storage. Keyboard users can press `F` on a chord to add it,
+`Delete` to remove one in My chords, and `Alt`+arrow keys to reorder it.
+A translucent preview follows the dragged chord. On touchscreens, press and hold
+a diagram briefly before dragging; swipe normally to scroll the chord list. While
+reordering, drag near an edge of the chord list to scroll it.
 The Home page places its sound and tuning controls above the menu in portrait.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
@@ -72,6 +83,11 @@ attribute, so changing it selects a loaded theme immediately. It defaults to
 
 ### Listening to notes
 
+The scale selector includes Harm. Min. (harmonic minor) and Mel. Min. (melodic
+minor). Melodic minor uses the ascending form as a fixed note set throughout the
+app; classical descending melodic minor instead uses natural minor. The existing
+Minor scale is natural minor.
+
 Select a key or scale to hear its notes, a tuning to hear its open strings, or a
 chord diagram to hear its displayed fingering strummed. Select a tuning again
 to replay its open strings. A new selection stops
@@ -80,6 +96,20 @@ playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
 (A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
 Changing tuning keeps the selected sounding key. Use the home page's volume
 button to mute or unmute playback.
+
+Adjust the synthesized string `volume` (in dB) and Tone.js scheduling
+`lookAhead` (in seconds) in `audio.js`. Higher volume may clip; a shorter
+look-ahead can improve response but may cause glitches.
+
+String variation adds subtle per-string differences in attack, brightness,
+sustain and strum timing to chord previews, without changing their pitches.
+It is enabled by default through `settings.stringVariation` in `main.js`.
+Scale and tuning previews are unchanged.
+
+Chord previews also use a quiet, short resonator when two sounding strings have
+a close harmonic. It approximates string coupling rather than physically
+modeling two-way energy transfer. Muted strings, scales and tuning previews
+are excluded.
 
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.
@@ -134,8 +164,8 @@ scales match the selected pitches.
 
 With the development server running, open `/sandbox/chords.html` to inspect and
 cycle through standard-tuning shapes up to fret 12. The viewer shows shapes that
-fit within six rows; a number beside the first row indicates its fret, with
-open and muted strings also shown there. Fret 12 is displayed as 0.
+fit within six rows. Open and muted strings appear in the first row; for shifted
+shapes, a number beside the second row indicates its fret. Fret 12 is displayed as 0.
 Copy the JSON selection into `chordIndices` in `chords.js`; use Load to restore
 an edited selection and Reset to return to the indices in that file. Enharmonic
 spellings are selected separately. The app uses the same shapes and the same
