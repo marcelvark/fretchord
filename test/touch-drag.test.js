@@ -31,9 +31,9 @@ function dragSubject(toolbar = 'explore') {
 		chordDragTarget() { return this.target; },
 		scrollChordDrag() {},
 		clearChordDrag() { this.draggedChord = null; this.dragTarget = null; },
-		addChordsetId(id) { this.drops.push({ id, action: 'add' }); },
-		removeChordsetChord(id) { this.drops.push({ id, action: 'remove' }); },
-		dropChordOnChordset(id) { this.drops.push({ id }); }
+		addMychordsId(id) { this.drops.push({ id, action: 'add' }); },
+		removeMychordsChord(id) { this.drops.push({ id, action: 'remove' }); },
+		dropChordOnMychords(id) { this.drops.push({ id }); }
 	};
 }
 
@@ -112,7 +112,7 @@ test('dropping an explorer chord on the remove section removes it', t => {
 
 test('cancelling an active pointer drag prevents its drop and following click', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	subject.target = { type: 'drop-section', element: { dataset: { dropAction: 'remove' } } };
 	subject.startChordPointer(pointerEvent(10, 10, { pointerType: 'pen' }), { root: 'C', type: '' });
 	subject.moveChordPointer(pointerEvent(40, 50, { pointerType: 'pen' }));
@@ -124,9 +124,9 @@ test('cancelling an active pointer drag prevents its drop and following click', 
 	equal(subject.pointerChordDrag, null);
 });
 
-test('dropping a chordset chord on the remove section performs the action', t => {
+test('dropping a chord from My chords on the remove section performs the action', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	subject.target = { type: 'drop-section', element: { dataset: { dropAction: 'remove' } } };
 	subject.startChordPointer(pointerEvent(10, 10), { root: 'C', type: '' });
 	subject.moveChordPointer(pointerEvent(40, 50));
@@ -136,7 +136,7 @@ test('dropping a chordset chord on the remove section performs the action', t =>
 	equal(subject.dragTarget, null);
 });
 
-test('dragging a chordset chord near a list edge scrolls until the drag ends', t => {
+test('dragging a chord from My chords near a list edge scrolls until the drag ends', t => {
 	const globals = ['document', 'requestAnimationFrame', 'cancelAnimationFrame'];
 	const originals = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
 	t.after(() => globals.forEach((name, index) => {
@@ -153,7 +153,7 @@ test('dragging a chordset chord near a list edge scrolls until the drag ends', t
 		scrollBy(x, y) { this.scrollLeft += x; this.scrollTop += y; }
 	};
 	globalThis.document = { getElementById: () => container };
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	subject.scrollChordDrag = chordDragMethods.scrollChordDrag;
 	subject.startChordPointer(pointerEvent(40, 50), { root: 'C', type: '' });
 	subject.moveChordPointer(pointerEvent(95, 50));
@@ -210,9 +210,9 @@ test('holding and dragging to the toolbar drops the chord and suppresses a tap',
 	equal(subject.draggedChord, null);
 });
 
-test('touch dragging a chordset chord onto another chord reuses reorder handling', t => {
+test('touch dragging a chord from My chords onto another chord reuses reorder handling', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	const target = { dataset: { chordId: '2:m' } };
 	subject.target = { type: 'chord', element: target };
 	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
@@ -225,7 +225,7 @@ test('touch dragging a chordset chord onto another chord reuses reorder handling
 
 test('dragging over the same chord does not highlight it as a reorder target', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	subject.target = { type: 'chord', element: { dataset: { chordId: '0:' } } };
 	subject.startChordPointer(pointerEvent(10, 10), { root: 'C', type: '' });
 	subject.moveChordPointer(pointerEvent(40, 50));
@@ -246,9 +246,9 @@ test('touch dragging an explorer chord onto the remove section removes it', t =>
 	equal(subject.dragTarget, null);
 });
 
-test('touch dragging a chordset chord onto the remove section performs the action', t => {
+test('touch dragging a chord from My chords onto the remove section performs the action', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	subject.target = { type: 'drop-section', element: { dataset: { dropAction: 'remove' } } };
 	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
 	t.mock.timers.tick(350);
@@ -261,7 +261,7 @@ test('touch dragging a chordset chord onto the remove section performs the actio
 
 test('cancelling a touch drag clears its state without dropping', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
-	const subject = dragSubject('chordset');
+	const subject = dragSubject('mychords');
 	subject.target = { type: 'drop-section', element: { dataset: { dropAction: 'remove' } } };
 	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
 	t.mock.timers.tick(350);

@@ -263,12 +263,12 @@ html.local-app .browser-only {
 			}
 		}
 
-		wa-button.chordset-toggle[aria-pressed="true"]::part(base) {
+		wa-button.mychords-toggle[aria-pressed="true"]::part(base) {
 			background: var(--theme-toolbar-tab);
 			color: var(--theme-toolbar-tab-text);
 		}
 
-		.chordset-icon {
+		.mychords-icon {
 			display: inline-flex;
 			position: relative;
 

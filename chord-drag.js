@@ -1,4 +1,4 @@
-import { chordId } from './chordset.js';
+import { chordId } from './mychords.js';
 
 export function chordDragPreview(element, point, chord) {
 	const diagram = element.querySelector('.diagram').getBoundingClientRect();
@@ -20,7 +20,7 @@ export const chordDragMethods = {
 			startY: point.clientY,
 			...chordDragPreview(element, point, chord),
 			id: chordId(chord),
-			source: this.toolbar === 'chordset' ? 'chordset' : 'explore',
+			source: this.toolbar === 'mychords' ? 'mychords' : 'explore',
 			active: false
 		};
 	},
@@ -36,7 +36,7 @@ export const chordDragMethods = {
 		const section = element.closest('nav.drop-toolbar [data-drop-action]');
 		if (section) return { type: 'drop-section', element: section };
 		const chord = element.closest('#chords .chord');
-		if (chord && this.toolbar === 'chordset') return { type: 'chord', element: chord };
+		if (chord && this.toolbar === 'mychords') return { type: 'chord', element: chord };
 		return null;
 	},
 
@@ -47,7 +47,7 @@ export const chordDragMethods = {
 		const targetId = target?.type === 'chord' ? target.element.dataset.chordId : null;
 		this.dragTarget = target?.type === 'drop-section' ? `drop:${target.element.dataset.dropAction}`
 			: targetId === drag.id ? null : targetId;
-		if (drag.source === 'chordset') this.scrollChordDrag(drag);
+		if (drag.source === 'mychords') this.scrollChordDrag(drag);
 	},
 
 	scrollChordDrag(drag) {
@@ -78,15 +78,15 @@ export const chordDragMethods = {
 		const target = this.chordDragTarget(point);
 		if (target?.type === 'drop-section') {
 			if (target.element.dataset.dropAction === 'add' && this.draggedChord?.source === 'explore') {
-				this.addChordsetId(this.draggedChord.id);
+				this.addMychordsId(this.draggedChord.id);
 			} else if (target.element.dataset.dropAction === 'remove' && this.draggedChord &&
-				(this.draggedChord.source === 'explore' || (this.toolbar === 'chordset' && this.draggedChord.source === 'chordset'))) {
-				this.removeChordsetChord(this.draggedChord.id);
+				(this.draggedChord.source === 'explore' || (this.toolbar === 'mychords' && this.draggedChord.source === 'mychords'))) {
+				this.removeMychordsChord(this.draggedChord.id);
 			} else {
 				console.error('Unable to handle chord drop action:', target.element.dataset.dropAction);
 			}
 		} else if (target?.type === 'chord') {
-			this.dropChordOnChordset(target.element.dataset.chordId);
+			this.dropChordOnMychords(target.element.dataset.chordId);
 		}
 	},
 

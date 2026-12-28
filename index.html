@@ -43,14 +43,14 @@
 						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 					</template>
 				</wa-radio-group>
-				<wa-button class="chordset-toggle" @click="openChordset()"
-					:aria-pressed="toolbar === 'chordset'"
-					:aria-label="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
-					:title="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
+				<wa-button class="mychords-toggle" @click="openMychords()"
+					:aria-pressed="toolbar === 'mychords'"
+					:aria-label="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
+					:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
 					size="m" variant="neutral" appearance="plain">
-					<span class="chordset-icon">
+					<span class="mychords-icon">
 						<wa-icon name="list"></wa-icon>
-						<wa-badge pill aria-hidden="true" x-text="chordsetIds.length"></wa-badge>
+						<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
 					</span>
 				</wa-button>
 			</div>
@@ -264,27 +264,27 @@
 			</div>
 		</nav>
 
-		<nav class="chordset" x-show="toolbar === 'chordset' && draggedChord?.source !== 'chordset'"
-			aria-label="Chordset" style="display: none">
-			<span class="title">Chordset</span>
+		<nav class="mychords" x-show="toolbar === 'mychords' && draggedChord?.source !== 'mychords'"
+			aria-label="My chords" style="display: none">
+			<span class="title">My chords</span>
 			<div class="group">
-				<wa-button @click="saveChordsetIds([])" :disabled="chordsetIds.length === 0"
-					aria-label="Clear Chordset" title="Clear Chordset"
+				<wa-button @click="saveMychordsIds([])" :disabled="mychordsIds.length === 0"
+					aria-label="Clear My chords" title="Clear My chords"
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="trashIcon" aria-hidden="true"></wa-icon>
 				</wa-button>
-				<wa-button @click="closeChordset()" aria-label="Return to Explore" title="Return to Explore"
+				<wa-button @click="closeMychords()" aria-label="Return to Explore" title="Return to Explore"
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon name="xmark"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
 
-		<nav class="drop-toolbar" x-show="toolbar === 'chordset' && draggedChord?.source === 'chordset'"
+		<nav class="drop-toolbar" x-show="toolbar === 'mychords' && draggedChord?.source === 'mychords'"
 			aria-label="Chord drop actions" style="display: none">
 			<div class="drop-section" data-drop-action="remove"
 				:class="{ 'drop-target': dragTarget === 'drop:remove' }"
-				role="group" aria-label="Drop here to remove chord from Chordset">
+				role="group" aria-label="Drop here to remove chord from My chords">
 				<wa-icon :src="minusIcon" aria-hidden="true"></wa-icon>
 			</div>
 		</nav>
@@ -293,7 +293,7 @@
 			aria-label="Chord drop actions" style="display: none">
 			<div class="drop-section" :data-drop-action="explorerDropAction"
 				:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
-				role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to Chordset' : 'Drop here to remove chord from Chordset'">
+				role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to My chords' : 'Drop here to remove chord from My chords'">
 				<wa-icon :src="explorerDropAction === 'add' ? plusIcon : minusIcon" aria-hidden="true"></wa-icon>
 			</div>
 		</nav>
@@ -306,9 +306,9 @@
 						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 					</template>
 				</wa-radio-group>
-				<!-- <wa-button class="chordset-toggle" @click="openChordset()"
-					:aria-pressed="toolbar === 'chordset'"
-					aria-label="Open Chordset" title="Open Chordset"
+				<!-- <wa-button class="mychords-toggle" @click="openMychords()"
+					:aria-pressed="toolbar === 'mychords'"
+					aria-label="Open My chords" title="Open My chords"
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon name="list"></wa-icon>
 				</wa-button> -->
@@ -321,7 +321,7 @@
 		</nav>
 
 		<main class="explore-page"
-			:class="{ 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'chordset' && chordsetIds.length === 0) }"
+			:class="{ 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
 			x-show="toolbar !== 'home'" style="display: none">
 			<nav class="categories portrait-only" aria-label="Chord categories"
 				x-show="showChordCategories && draggedChord?.source !== 'explore'" style="display: none">
@@ -332,14 +332,14 @@
 							<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 						</template>
 					</wa-radio-group>
-					<wa-button class="chordset-toggle" @click="openChordset()"
-						:aria-pressed="toolbar === 'chordset'"
-						:aria-label="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
-						:title="`Open Chordset (${chordsetIds.length} ${chordsetIds.length === 1 ? 'chord' : 'chords'})`"
+					<wa-button class="mychords-toggle" @click="openMychords()"
+						:aria-pressed="toolbar === 'mychords'"
+						:aria-label="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
+						:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
 						size="m" variant="neutral" appearance="plain">
-						<span class="chordset-icon">
+						<span class="mychords-icon">
 							<wa-icon name="list"></wa-icon>
-							<wa-badge pill aria-hidden="true" x-text="chordsetIds.length"></wa-badge>
+							<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
 						</span>
 					</wa-button>
 				</div>
@@ -348,7 +348,7 @@
 				aria-label="Chord drop actions" style="display: none">
 				<div class="drop-section" :data-drop-action="explorerDropAction"
 					:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
-					role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to Chordset' : 'Drop here to remove chord from Chordset'">
+					role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to My chords' : 'Drop here to remove chord from My chords'">
 					<wa-icon :src="explorerDropAction === 'add' ? plusIcon : minusIcon" aria-hidden="true"></wa-icon>
 				</div>
 			</nav>
@@ -356,19 +356,19 @@
 				id="chords"
 				x-show="!findingScales"
 				:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
-				:aria-label="toolbar === 'chordset' ? 'Chords in the chordset' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
+				:aria-label="toolbar === 'mychords' ? 'My chords' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
 			>
 				<template x-for="(chord, index) in displayedChords" :key="chord.name">
 					<section
 						class="chord"
-						:data-chord-id="chordsetId(chord)"
+						:data-chord-id="mychordsId(chord)"
 						:role="comparingScales ? 'button' : 'radio'"
 						:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
 						:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
-						:aria-keyshortcuts="toolbar === 'chordset' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
-						:title="toolbar === 'chordset' ? 'Drag to reorder; drop on toolbar to remove' : chordsetIds.includes(chordsetId(chord)) ? 'Drag to remove from Chordset' : 'Press F or drag to add to Chordset'"
+						:aria-keyshortcuts="toolbar === 'mychords' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
+						:title="toolbar === 'mychords' ? 'Drag to reorder; drop on toolbar to remove' : mychordsIds.includes(mychordsId(chord)) ? 'Drag to remove from My chords' : 'Press F or drag to add to My chords'"
 						:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === chordsetId(chord) ? 'dragging' : ''} ${dragTarget === chordsetId(chord) ? 'drop-target' : ''}`"
+						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === mychordsId(chord) ? 'dragging' : ''} ${dragTarget === mychordsId(chord) ? 'drop-target' : ''}`"
 						@pointerdown="startChordPointer($event, chord)"
 						@pointermove="moveChordPointer($event)"
 						@pointerup="endChordPointer($event)"

@@ -22,7 +22,7 @@ export function parseChordId(id) {
 	return { rootPitchClass, type };
 }
 
-export function normalizeChordsetIds(ids) {
+export function normalizeMychordsIds(ids) {
 	if (!Array.isArray(ids)) return [];
 
 	const normalized = [];
@@ -36,16 +36,16 @@ export function normalizeChordsetIds(ids) {
 	return normalized;
 }
 
-export function addChordToSet(ids, chord) {
+export function addChordToMychords(ids, chord) {
 	const id = chordId(chord);
 	return ids.includes(id) ? ids : [...ids, id];
 }
 
-export function removeChordFromSet(ids, id) {
-	return ids.filter(chordsetId => chordsetId !== id);
+export function removeChordFromMychords(ids, id) {
+	return ids.filter(mychordsId => mychordsId !== id);
 }
 
-export function moveChordInSet(ids, draggedId, targetId, afterTarget) {
+export function moveChordInMychords(ids, draggedId, targetId, afterTarget) {
 	if (draggedId === targetId) return ids;
 
 	const sourceIndex = ids.indexOf(draggedId);
