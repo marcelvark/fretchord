@@ -1,11 +1,9 @@
 import { CHORD_DIAGRAM_ROWS } from './chords.js';
 
-const PREFERRED_FIRST_FRETS = [3, 5, 7];
-
 /*
 	Lays out a chord shape (one fret per string, -1 muted, 0 open) as a grid of
-	CHORD_DIAGRAM_ROWS rows. Row 0 is the header row: it shows muted and open
-	strings, and represents fret `firstFret`. Row N represents fret `firstFret + N`.
+	CHORD_DIAGRAM_ROWS rows. Row 0 shows muted and open strings. For shifted
+	diagrams, row 1 represents `firstFret`; otherwise row 1 represents fret 1.
 
 	Cell kinds: 'mute', 'open', 'dot', 'empty'.
 */
@@ -14,18 +12,13 @@ export function layoutDiagram(shape) {
 	const highest = fretted.length ? Math.max(...fretted) : 0;
 	const lowest = fretted.length ? Math.min(...fretted) : 0;
 
-	let firstFret = 0;
-	if (highest >= CHORD_DIAGRAM_ROWS) {
-		const minimum = highest - CHORD_DIAGRAM_ROWS + 1;
-		// Without a preferred fret that fits, start at the lowest fretted note.
-		firstFret = PREFERRED_FIRST_FRETS.find(fret => fret >= minimum && fret <= lowest) ?? lowest;
-	}
+	const firstFret = highest >= CHORD_DIAGRAM_ROWS ? lowest : 0;
 
 	const rows = Array.from({ length: CHORD_DIAGRAM_ROWS }, (_, row) =>
 		shape.map(fret => {
 			if (row === 0 && fret === -1) return 'mute';
 			if (row === 0 && fret === 0) return 'open';
-			return fret > 0 && fret === firstFret + row ? 'dot' : 'empty';
+			return row > 0 && fret > 0 && fret === (firstFret || 1) + row - 1 ? 'dot' : 'empty';
 		})
 	);
 
@@ -41,7 +34,7 @@ export function renderAscii(name, shape) {
 
 	const lines = rows.map((cells, row) =>
 		cells.map(cell => ASCII_CELLS[cell] ?? (row === 0 ? emptyHeader : '.')).join('') +
-		(row === 0 && firstFret > 0 ? fretLabel(firstFret) : '')
+		(row === 1 && firstFret > 0 ? fretLabel(firstFret) : '')
 	);
 
 	return [name, ...lines].join('\n');
@@ -49,7 +42,7 @@ export function renderAscii(name, shape) {
 
 // SVG units: one cell is 1x1; the fret number sits right of the string columns.
 const LABEL_GAP = 0.2;
-const DIGIT_WIDTH = 0.5;
+const DIGIT_WIDTH = 0.65;
 const DOT_RADIUS = 0.3;
 const OPEN_RADIUS = 0.25;
 const MUTE_SIZE = 0.2;
@@ -87,9 +80,10 @@ export function renderSvg(shape, tones = []) {
 	}));
 
 	if (firstFret > 0) {
-		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="0.5">${fretLabel(firstFret)}</text>`);
+		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="1.5">${fretLabel(firstFret)}</text>`);
 	}
 
-	const width = columns + (LABEL_GAP + DIGIT_WIDTH);
+	const labelDigits = firstFret > 0 ? String(fretLabel(firstFret)).length : 1;
+	const width = columns + (LABEL_GAP + DIGIT_WIDTH * labelDigits);
 	return `<svg viewBox="0 0 ${width} ${rowCount}" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
 }

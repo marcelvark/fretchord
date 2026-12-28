@@ -7,15 +7,16 @@ test('unshifted diagrams show open and muted strings on the first row', () => {
   equal(renderAscii('X', [-1, 0, 1, 2]), 'X\nxo--\n..*.\n...*\n....\n....\n....');
 });
 
-test('shifted diagrams label the first row with its fret', () => {
-  equal(renderAscii('Cm9', [5, 3, 6, 5]), 'Cm9\n.*..3\n....\n*..*\n..*.\n....\n....');
-  equal(renderAscii('Cm9', [7, 0, 6, 6]), 'Cm9\n.o..3\n....\n....\n..**\n*...\n....');
+test('shifted diagrams start at the lowest fretted note and label the second row', () => {
+  equal(renderAscii('Em9', [0, 6, 0, 5]), 'Em9\no.o.\n...*5\n.*..\n....\n....\n....');
+  equal(renderAscii('Cm9', [5, 3, 6, 5]), 'Cm9\n....\n.*..3\n....\n*..*\n..*.\n....');
+  equal(renderAscii('Cm9', [7, 0, 6, 6]), 'Cm9\n.o..\n..**6\n*...\n....\n....\n....');
 });
 
-test('without a preferred start fret the diagram starts at the lowest fretted note', () => {
-  equal(renderAscii('Abm9', [3, 6, 4, 2]), 'Abm9\n...*2\n*...\n..*.\n....\n.*..\n....');
+test('shifted diagrams retain all five fretted rows', () => {
+  equal(renderAscii('Abm9', [3, 6, 4, 2]), 'Abm9\n....\n...*2\n*...\n..*.\n....\n.*..');
   equal(layoutDiagram([4, 6, 4, 1]).firstFret, 1);
-  equal(layoutDiagram([11, 11, 6, 11]).firstFret, 6);
+  equal(layoutDiagram([10, 10, 6, 10]).firstFret, 6);
 });
 
 test('SVG diagrams draw dots, open rings and muted crosses with tone classes', () => {
@@ -32,35 +33,46 @@ test('SVG diagrams draw dots, open rings and muted crosses with tone classes', (
 test('SVG diagrams of shifted shapes show the fret number and no zero row', () => {
   const svg = renderSvg([3, 0, 6, 5]);
 
-  equal(svg.includes('fret-number'), true);
+  equal(svg.includes('<text class="fret-number" x="4.2" y="1.5">3</text>'), true);
   equal(svg.includes('class="zero"'), false);
   equal(svg.includes('class="open"'), true);
+  equal(svg.includes('cx="0.5" cy="1.5"'), true);
 });
 
 test('SVG diagrams reserve space for one fret digit whether or not it is shown', () => {
   const unshifted = renderSvg([0, 4, 3, 2]);
   const shifted = renderSvg([3, 0, 6, 5]);
 
-  equal(unshifted.includes('viewBox="0 0 4.7 6"'), true);
-  equal(shifted.includes('viewBox="0 0 4.7 6"'), true);
+  equal(unshifted.includes('viewBox="0 0 4.85 6"'), true);
+  equal(shifted.includes('viewBox="0 0 4.85 6"'), true);
+});
+
+test('SVG diagrams provide room for two-digit starting frets', () => {
+  const svg = renderSvg([0, 0, 10, 0]);
+
+  equal(svg.includes('viewBox="0 0 5.5 6"'), true);
+  equal(svg.includes('x="4.2" y="1.5">10</text>'), true);
+  equal(renderAscii('X', [0, 0, 10, 0]), 'X\noo.o\n..*.10\n....\n....\n....\n....');
 });
 
 test('fret 12 is displayed as 0 without changing its position', () => {
-  const shape = [12, 17, -1, 0];
+  const shape = [12, 16, -1, 0];
   const { firstFret, rows } = layoutDiagram(shape);
   const svg = renderSvg(shape);
 
   equal(firstFret, 12);
-  deepStrictEqual(rows[0], ['dot', 'empty', 'mute', 'open']);
-  equal(renderAscii('X', shape), 'X\n*.xo0\n....\n....\n....\n....\n.*..');
-  equal(svg.includes('class="fret-number" x="4.2" y="0.5">0</text>'), true);
+  deepStrictEqual(rows[0], ['empty', 'empty', 'mute', 'open']);
+  deepStrictEqual(rows[1], ['dot', 'empty', 'empty', 'empty']);
+  equal(renderAscii('X', shape), 'X\n..xo\n*...0\n....\n....\n....\n.*..');
+  equal(svg.includes('class="fret-number" x="4.2" y="1.5">0</text>'), true);
   equal(svg.includes('class="zero"'), false);
-  equal(svg.includes('viewBox="0 0 4.7 6"'), true);
+  equal(svg.includes('viewBox="0 0 4.85 6"'), true);
 });
 
-test('the first row can hold both a dot and an open string', () => {
+test('the first row holds open and muted strings instead of fretted notes', () => {
   const { firstFret, rows } = layoutDiagram([3, 0, 6, 5]);
 
   equal(firstFret, 3);
-  deepStrictEqual(rows[0], ['dot', 'open', 'empty', 'empty']);
+  deepStrictEqual(rows[0], ['empty', 'open', 'empty', 'empty']);
+  deepStrictEqual(rows[1], ['dot', 'empty', 'empty', 'empty']);
 });

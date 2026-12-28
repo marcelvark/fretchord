@@ -202,7 +202,7 @@ export function generateChordShapes({ tuning, root, intervals }) {
   })
       .filter(shape => {
           const fretted = shape.filter(fret => fret > 0);
-          return fretted.length === 0 || Math.max(...fretted) - Math.min(...fretted) < CHORD_DIAGRAM_ROWS;
+          return fretted.length === 0 || Math.max(...fretted) - Math.min(...fretted) < CHORD_DIAGRAM_ROWS - 1;
       })
       .slice(0, CHORD_SHAPE_LIMIT);
 }

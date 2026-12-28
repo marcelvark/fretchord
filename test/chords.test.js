@@ -86,7 +86,17 @@ test('wide shapes are removed before the shape limit is applied', () => {
 
   equal(shapes.length, 10);
   equal(shapes.some(shape => shape.join(',') === '0,7,1,3'), false);
-  deepStrictEqual(shapes[9], [-1, 5, 3, 3]);
+  deepStrictEqual(shapes[9], [0, 7, 8, 8]);
+});
+
+test('shapes spanning six frets are excluded from five-fret diagrams', () => {
+  const shapes = generateChordShapes({ root: 'C', intervals: chordIntervals['5'] });
+
+  equal(shapes.some(shape => shape.join(',') === '0,0,8,3'), false);
+  equal(shapes.every(shape => {
+    const fretted = shape.filter(fret => fret > 0);
+    return fretted.length === 0 || Math.max(...fretted) - Math.min(...fretted) < 5;
+  }), true);
 });
 
 test('shape generation respects the requested tuning', () => {
