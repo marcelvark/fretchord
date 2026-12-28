@@ -440,10 +440,10 @@ html.local-app .browser-only {
 						}
 
 						.down { fill: currentColor; }
-						.open { fill: none; }
+						.open { fill: none; r: 0.34px; stroke-width: 0.16px; }
 						.mute {
 							fill: none; stroke: var(--theme-chords-names);
-							stroke-width: 0.10px; stroke-linecap: round;
+							stroke-width: 0.13px; stroke-linecap: round;
 							transform-box: fill-box; transform-origin: center; transform: scale(1.33);
 						}
 
