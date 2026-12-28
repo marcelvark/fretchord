@@ -98,6 +98,18 @@ test('dropping an explorer chord outside the add section does not add it', t => 
 	equal(subject.dragTarget, null);
 });
 
+test('dropping an explorer chord on the remove section removes it', t => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	const subject = dragSubject();
+	subject.target = { type: 'drop-section', element: { dataset: { dropAction: 'remove' } } };
+	subject.startChordPointer(pointerEvent(10, 10), { root: 'C', type: '' });
+	subject.moveChordPointer(pointerEvent(40, 50));
+	equal(subject.dragTarget, 'drop:remove');
+	subject.endChordPointer(pointerEvent(40, 50));
+	deepStrictEqual(subject.drops, [{ id: '0:', action: 'remove' }]);
+	equal(subject.dragTarget, null);
+});
+
 test('cancelling an active pointer drag prevents its drop and following click', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
 	const subject = dragSubject('chordset');
@@ -209,6 +221,19 @@ test('touch dragging a chordset chord onto another chord reuses reorder handling
 	equal(subject.dragTarget, '2:m');
 	subject.endChordTouch(touchEvent(100, 50));
 	deepStrictEqual(subject.drops, [{ id: '2:m', x: 100, element: target }]);
+});
+
+test('touch dragging an explorer chord onto the remove section removes it', t => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	const subject = dragSubject();
+	subject.target = { type: 'drop-section', element: { dataset: { dropAction: 'remove' } } };
+	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
+	t.mock.timers.tick(350);
+	subject.moveChordTouch(touchEvent(40, 50));
+	equal(subject.dragTarget, 'drop:remove');
+	subject.endChordTouch(touchEvent(40, 50));
+	deepStrictEqual(subject.drops, [{ id: '0:', action: 'remove' }]);
+	equal(subject.dragTarget, null);
 });
 
 test('touch dragging a chordset chord onto the remove section performs the action', t => {

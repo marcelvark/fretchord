@@ -1,6 +1,6 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faPlus, faTrash, faVolume } from '@fortawesome/free-solid-svg-icons';
+import { faMinus, faPlus, faTrash, faVolume } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
 import { addChordToSet, chordId, moveChordInSet, normalizeChordsetIds, parseChordId, removeChordFromSet } from './chordset.js';
 import { chordDragMethods } from './chord-drag.js';
@@ -47,6 +47,7 @@ const allChordTypes = Object.values(chordTypes).flat();
 const chordTypesByExtension = new Map(allChordTypes.map(chordType => [chordType.extension, chordType]));
 const generatedShapes = new Map();
 const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
+const minusIcon = `data:image/svg+xml,${encodeURIComponent(icon(faMinus).html.join(''))}`;
 const plusIcon = `data:image/svg+xml,${encodeURIComponent(icon(faPlus).html.join(''))}`;
 const trashIcon = `data:image/svg+xml,${encodeURIComponent(icon(faTrash).html.join(''))}`;
 const portraitMode = window.matchMedia('(orientation: portrait)');
@@ -106,6 +107,7 @@ Alpine.data('data', () => {
 	pointerChordDrag: null,
 	suppressChordClick: false,
 	soundIcon,
+	minusIcon,
 	plusIcon,
 	trashIcon,
 	settings: {
@@ -213,6 +215,10 @@ Alpine.data('data', () => {
 
 	get activeChordDragPreview() {
 		return this.touchChordDrag?.active ? this.touchChordDrag : this.pointerChordDrag?.active ? this.pointerChordDrag : null;
+	},
+
+	get explorerDropAction() {
+		return this.chordsetIds.includes(this.draggedChord?.id) ? 'remove' : 'add';
 	},
 
 	dropChordOnChordset(event, targetId) {

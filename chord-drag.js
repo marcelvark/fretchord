@@ -78,8 +78,8 @@ export const chordDragMethods = {
 		if (target?.type === 'drop-section') {
 			if (target.element.dataset.dropAction === 'add' && this.draggedChord?.source === 'explore') {
 				this.addChordsetId(this.draggedChord.id);
-			} else if (target.element.dataset.dropAction === 'remove' && this.toolbar === 'chordset' &&
-				this.draggedChord?.source === 'chordset') {
+			} else if (target.element.dataset.dropAction === 'remove' && this.draggedChord &&
+				(this.draggedChord.source === 'explore' || (this.toolbar === 'chordset' && this.draggedChord.source === 'chordset'))) {
 				this.removeChordsetChord(this.draggedChord.id);
 			} else {
 				console.error('Unable to handle chord drop action:', target.element.dataset.dropAction);

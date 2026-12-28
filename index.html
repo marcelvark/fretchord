@@ -286,10 +286,10 @@
 
 		<nav class="drop-toolbar landscape-only" x-show="!isPortrait && draggedChord?.source === 'explore'"
 			aria-label="Chord drop actions" style="display: none">
-			<div class="drop-section" data-drop-action="add"
-				:class="{ 'drop-target': dragTarget === 'drop:add' }"
-				role="group" aria-label="Drop here to add chord to Chordset">
-				<wa-icon :src="plusIcon" aria-hidden="true"></wa-icon>
+			<div class="drop-section" :data-drop-action="explorerDropAction"
+				:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
+				role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to Chordset' : 'Drop here to remove chord from Chordset'">
+				<wa-icon :src="explorerDropAction === 'add' ? plusIcon : minusIcon" aria-hidden="true"></wa-icon>
 			</div>
 		</nav>
 
@@ -341,10 +341,10 @@
 			</nav>
 			<nav class="drop-toolbar portrait-only" x-show="showChordCategories && draggedChord?.source === 'explore'"
 				aria-label="Chord drop actions" style="display: none">
-				<div class="drop-section" data-drop-action="add"
-					:class="{ 'drop-target': dragTarget === 'drop:add' }"
-					role="group" aria-label="Drop here to add chord to Chordset">
-					<wa-icon :src="plusIcon" aria-hidden="true"></wa-icon>
+				<div class="drop-section" :data-drop-action="explorerDropAction"
+					:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
+					role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to Chordset' : 'Drop here to remove chord from Chordset'">
+					<wa-icon :src="explorerDropAction === 'add' ? plusIcon : minusIcon" aria-hidden="true"></wa-icon>
 				</div>
 			</nav>
 			<section
@@ -364,7 +364,7 @@
 						:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
 						:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
 						:aria-keyshortcuts="toolbar === 'chordset' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
-						:title="toolbar === 'chordset' ? 'Drag to reorder; drop on toolbar to remove' : 'Press F or drag to add to Chordset'"
+						:title="toolbar === 'chordset' ? 'Drag to reorder; drop on toolbar to remove' : chordsetIds.includes(chordsetId(chord)) ? 'Drag to remove from Chordset' : 'Press F or drag to add to Chordset'"
 						:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
 						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === chordsetId(chord) ? 'dragging' : ''} ${dragTarget === chordsetId(chord) ? 'drop-target' : ''}`"
 						@pointerdown="startChordPointer($event, chord)"
