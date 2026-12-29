@@ -49,7 +49,7 @@
 					:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
 					size="m" variant="neutral" appearance="plain">
 					<span class="mychords-icon">
-						<wa-icon name="list"></wa-icon>
+						<wa-icon :src="icons.list"></wa-icon>
 						<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
 					</span>
 				</wa-button>
@@ -60,7 +60,7 @@
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
 				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="ellipsis-vertical" label="Open Fretchord home"></wa-icon>
+					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -73,7 +73,7 @@
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
 				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="ellipsis-vertical" label="Open Fretchord home"></wa-icon>
+					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -96,13 +96,13 @@
 			</div>
 			<div class="group">
 				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="grip" label="Select chord category"></wa-icon>
+					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
 				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="circle-half-stroke" label="Compare scales"></wa-icon>
+					<wa-icon :src="icons.circleHalfStroke" label="Compare scales"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark"></wa-icon>
+					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -121,20 +121,17 @@
 							@keydown.space="if (!$event.repeat && scale === settings.scale) previewScale()"></wa-radio>
 					</template>
 					</wa-radio-group>
-					<wa-button aria-label="Scale information" title="Scale information (coming soon)" size="m" variant="neutral" appearance="plain">
-						<wa-icon name="circle-info"></wa-icon>
-					</wa-button>
 				</div>
 			</div>
 			<div class="group">
 				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="grip" label="Select chord category"></wa-icon>
+					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
 				<wa-button @click="openComparison('comparison-scales')" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="circle-half-stroke" label="Compare scales"></wa-icon>
+					<wa-icon :src="icons.circleHalfStroke" label="Compare scales"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark"></wa-icon>
+					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -158,10 +155,10 @@
 			</div>
 			<div class="group">
 				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="grip" label="Select chord category"></wa-icon>
+					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark" label="Close comparison selection"></wa-icon>
+					<wa-icon :src="icons.xmark" label="Close comparison selection"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -182,16 +179,16 @@
 						</template>
 					</wa-radio-group>
 					<wa-button aria-label="Scale information" title="Scale information (coming soon)" size="m" variant="neutral" appearance="plain">
-						<wa-icon name="circle-info"></wa-icon>
+						<wa-icon :src="icons.circleInfo"></wa-icon>
 					</wa-button>
 				</div>
 			</div>
 			<div class="group">
 				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="grip" label="Select chord category"></wa-icon>
+					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark" label="Close comparison selection"></wa-icon>
+					<wa-icon :src="icons.xmark" label="Close comparison selection"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -214,11 +211,11 @@
 			</div>
 			<div class="group">
 				<wa-button @click="settings.leftHanded = !settings.leftHanded" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="hand-point-right" :class="{ off: !settings.leftHanded }"
+					<wa-icon :src="icons.handPointRight" :class="{ off: !settings.leftHanded }"
 						:label="settings.leftHanded ? 'Disable left-handed view' : 'Enable left-handed view'"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark" label="Close tuning selection"></wa-icon>
+					<wa-icon :src="icons.xmark" label="Close tuning selection"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -227,7 +224,7 @@
 			<span class="title">Fretchord <span class="build-label">%BUILD_LABEL%</span></span>
 			<div class="group">
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark" label="Close Fretchord home"></wa-icon>
+					<wa-icon :src="icons.xmark" label="Close Fretchord home"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -245,21 +242,21 @@
 			</div>
 			<div class="group">
 				<wa-button class="landscape-only" x-show="!findingScales" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="grip" label="Select chord category"></wa-icon>
+					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
-				<wa-button x-show="settings.scale !== 'Major' || scaleKey !== 'C'"
+				<wa-button :disabled="settings.scale === 'Major' && scaleKey === 'C'"
 					@click="finderCMajor = !finderCMajor" :aria-pressed="finderCMajor"
 					:aria-label="finderCMajor ? 'Show selected scale reference notes' : 'Show C Major reference notes'"
 					:title="finderCMajor ? 'Show selected scale reference notes' : 'Show C Major reference notes'"
 					size="m" variant="neutral" appearance="plain">
-					<wa-icon name="keyboard" :class="{ off: !finderCMajor }"></wa-icon>
+					<wa-icon :src="icons.keyboard" :class="{ off: !finderCMajor }"></wa-icon>
 				</wa-button>
 				<wa-button x-show="findingScales" :disabled="!activeFinderScale" @click="applyFinderScale()"
 					aria-label="Set selected scale" title="Set selected scale" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="square-check"></wa-icon>
+					<wa-icon :src="icons.squareCheck"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'explore'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark"></wa-icon>
+					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -275,7 +272,7 @@
 				</wa-button>
 				<wa-button @click="closeMychords()" aria-label="Return to Explore" title="Return to Explore"
 					size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark"></wa-icon>
+					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -310,12 +307,12 @@
 					:aria-pressed="toolbar === 'mychords'"
 					aria-label="Open My chords" title="Open My chords"
 					size="m" variant="neutral" appearance="plain">
-					<wa-icon name="list"></wa-icon>
+					<wa-icon :src="icons.list"></wa-icon>
 				</wa-button> -->
 			</div>
 			<div class="group">
 				<wa-button @click="chordToolbarOpen = false" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="xmark" label="Close chord categories"></wa-icon>
+					<wa-icon :src="icons.xmark" label="Close chord categories"></wa-icon>
 				</wa-button>
 			</div>
 		</nav>
@@ -338,7 +335,7 @@
 						:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
 						size="m" variant="neutral" appearance="plain">
 						<span class="mychords-icon">
-							<wa-icon name="list"></wa-icon>
+							<wa-icon :src="icons.list"></wa-icon>
 							<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
 						</span>
 					</wa-button>
@@ -428,7 +425,7 @@
 		<main class="home-page" x-show="toolbar === 'home'" style="display: none">
 			<div class="menu">
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" name="compass"></wa-icon>
+					<wa-icon slot="start" :src="icons.compass"></wa-icon>
 					Explore scales and their chords
 				</wa-button>
 			</div>
@@ -438,7 +435,7 @@
 						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
-					<wa-icon name="guitar" label="Select tuning"></wa-icon>
+					<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
 				</wa-button>
 			</div>
 		</main>
