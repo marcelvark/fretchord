@@ -1,8 +1,8 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
-	faCircleHalfStroke, faCircleInfo, faCompass, faEllipsisVertical, faGrip, faGuitar,
-	faHandPointRight, faKeyboard, faList, faMinus, faPlus, faSquareCheck, faTrash,
+	faCircleHalfStroke, faCircleInfo, faCircleQuestion, faCompass, faEllipsisVertical, faGrip, faGuitar,
+	faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faSquareCheck, faTrash,
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
@@ -14,11 +14,13 @@ import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
 import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
+import { helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs } from './help-dialogs.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/badge/badge.js';
 import '@awesome.me/webawesome/dist/components/button/button.js';
+import '@awesome.me/webawesome/dist/components/dialog/dialog.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
@@ -50,24 +52,26 @@ const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'B
 const allChordTypes = Object.values(chordTypes).flat();
 const chordTypesByExtension = new Map(allChordTypes.map(chordType => [chordType.extension, chordType]));
 const generatedShapes = new Map();
-const iconSrc = definition => `data:image/svg+xml,${encodeURIComponent(icon(definition).html.join(''))}`;
+const iconSrc = definition => `data:image/svg+xml,${encodeURIComponent(icon(definition, { attributes: { xmlns: 'http://www.w3.org/2000/svg' } }).html.join(''))}`;
 const icons = {
 	list: iconSrc(faList),
+	magnifyingGlass: iconSrc(faMagnifyingGlass),
 	ellipsisVertical: iconSrc(faEllipsisVertical),
 	grip: iconSrc(faGrip),
 	circleHalfStroke: iconSrc(faCircleHalfStroke),
 	xmark: iconSrc(faXmark),
 	circleInfo: iconSrc(faCircleInfo),
+	circleQuestion: iconSrc(faCircleQuestion),
 	handPointRight: iconSrc(faHandPointRight),
 	keyboard: iconSrc(faKeyboard),
 	squareCheck: iconSrc(faSquareCheck),
 	compass: iconSrc(faCompass),
-	guitar: iconSrc(faGuitar)
+	guitar: iconSrc(faGuitar),
+	sound: iconSrc(faVolume),
+	minus: iconSrc(faMinus),
+	plus: iconSrc(faPlus),
+	trash: iconSrc(faTrash)
 };
-const soundIcon = iconSrc(faVolume);
-const minusIcon = iconSrc(faMinus);
-const plusIcon = iconSrc(faPlus);
-const trashIcon = iconSrc(faTrash);
 const portraitMode = window.matchMedia('(orientation: portrait)');
 // Keep the original key so existing saved chords remain available.
 const MYCHORDS_STORAGE_KEY = 'fretchord.favourites.v1';
@@ -116,6 +120,8 @@ Alpine.data('data', () => {
 	chordToolbarOpen: false,
 	returnToolbar: 'explore',
 	returnChordToolbarOpen: false,
+	finderReturnToolbar: 'explore',
+	comparisonReturnToolbar: 'explore',
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	mychordsIds: [],
@@ -125,10 +131,6 @@ Alpine.data('data', () => {
 	pointerChordDrag: null,
 	suppressChordClick: false,
 	icons,
-	soundIcon,
-	minusIcon,
-	plusIcon,
-	trashIcon,
 	settings: {
 		scale: 'Major',
 		key: 'C',
@@ -160,6 +162,12 @@ Alpine.data('data', () => {
 
 	init() {
 		this.mychordsIds = loadMychordsIds();
+		this.$watch('toolbar', (toolbar, previousToolbar) => {
+			if (helpDialogForToolbar(toolbar) !== helpDialogForToolbar(previousToolbar)) {
+				this.showHelpDialog(toolbar);
+			}
+		});
+		this.$nextTick(() => this.showHelpDialog(this.toolbar));
 		this.onOrientationChange = () => {
 			this.isPortrait = isPortraitLayout(window, portraitMode.matches);
 			if (this.isPortrait) {
@@ -178,6 +186,39 @@ Alpine.data('data', () => {
 		this.finishChordPointer();
 	},
 
+	showHelpDialog(toolbar) {
+		const dialog = helpDialogForToolbar(toolbar);
+		if (!dialog) return;
+		try {
+			if (loadDismissedHelpDialogs(window.localStorage).has(dialog)) return;
+		} catch (error) {
+			console.error('Unable to load how-to dialog dismissals:', error);
+		}
+		this.$refs[dialog].open = true;
+	},
+
+	dismissHelpDialog(dialog) {
+		try {
+			const dismissed = loadDismissedHelpDialogs(window.localStorage);
+			dismissed.add(dialog);
+			saveDismissedHelpDialogs(window.localStorage, dismissed);
+		} catch (error) {
+			console.error('Unable to save how-to dialog dismissal:', error);
+			window.alert('Unable to save the how-to dialog dismissal.');
+		}
+	},
+
+	resetHelpDialogs() {
+		try {
+			resetDismissedHelpDialogs(window.localStorage);
+		} catch (error) {
+			console.error('Unable to reset how-to dialogs:', error);
+			window.alert('Unable to reset how-to dialogs.');
+			return;
+		}
+		this.$refs.howToDialog.open = true;
+	},
+
 	openMychords() {
 		this.returnToolbar = this.toolbar;
 		this.returnChordToolbarOpen = this.chordToolbarOpen;
@@ -188,6 +229,15 @@ Alpine.data('data', () => {
 	closeMychords() {
 		this.toolbar = this.returnToolbar;
 		this.chordToolbarOpen = !this.isPortrait && this.returnChordToolbarOpen;
+	},
+
+	openKeySelection() {
+		this.toolbar = 'keys';
+	},
+
+	openFinder() {
+		this.finderReturnToolbar = this.toolbar;
+		this.toolbar = 'chordfinder';
 	},
 
 	mychordsId(chord) {
@@ -452,6 +502,7 @@ Alpine.data('data', () => {
 			this.comparison = { key: this.settings.key, scale: this.settings.scale };
 			this.comparisonInitialized = true;
 		}
+		this.comparisonReturnToolbar = this.toolbar;
 		this.toolbar = toolbar;
 	},
 
@@ -724,7 +775,7 @@ Alpine.data('data', () => {
 				this.selectedChordMode = null;
 				this.chordSelectionLevel = 0;
 			}
-			this.toolbar = 'chordfinder';
+			this.openFinder();
 		}
 
 		if (this.findingScales) {

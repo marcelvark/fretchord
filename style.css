@@ -22,6 +22,13 @@
 	font-family: var(--wa-font-family-body);
 }
 
+.help-dialog {
+	color: var(--theme-dialog-text);
+
+	&::part(dialog) { background: var(--theme-dialog); }
+	wa-icon { font-size: 1em; vertical-align: -0.125em; }
+}
+
 html {
 	background: var(--theme-app);
 }
@@ -345,7 +352,7 @@ html.local-app .browser-only {
 			&.empty-placeholder::before {
 				content: '';
 				position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 15%;
-				background: url('/logo.svg') center / contain no-repeat;
+				background: var(--placeholder-icon) center / contain no-repeat;
 				opacity: 0.25;
 				pointer-events: none;
 			}
@@ -391,13 +398,41 @@ html.local-app .browser-only {
 			}
 		}
 
+		.chord-area {
+			display: flex; flex-direction: column;
+			min-width: 0; min-height: 0;
+		}
+
+		.chord-legend {
+			color: var(--theme-app-text); font-size: clamp(11px, 2cqw, 16px);
+			writing-mode: vertical-rl;
+			transform: rotate(180deg);
+			flex: 0 0 auto; height: 100%; white-space: normal;
+			line-height: 2rem;
+			padding: var(--layout-space-sm) 0;
+
+			.note0 { color: var(--theme-frets-notes-note0); }
+			.note1 { color: var(--theme-frets-notes-note1); }
+			.note2 { color: var(--theme-frets-notes-note2); }
+			.note3 { color: var(--theme-frets-notes-note3); }
+			.open-string { font-size: 1.1em; line-height: 1; }
+			.muted-string { font-size: 1.3em; line-height: 1; }
+		}
+
 		#chords {
 			box-sizing: border-box;
 			container-type: size;
-			display: flex; flex-flow: row nowrap; align-items: flex-start;
+			display: flex; flex-direction: row; align-items: flex-start;
+			flex: 1;
 			width: 100%;
 			min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
 			padding: 0 var(--layout-space-sm);
+
+			.chord-list {
+				display: flex; flex-flow: row nowrap; align-items: flex-start;
+				flex: 1 0 auto; min-width: 0; width: max-content;
+				align-self: stretch;
+			}
 
 			.chord {
 				--chord-name-scale: 0.16;
@@ -520,9 +555,12 @@ html.local-app .browser-only {
 		}
 
 		#frets {
+			display: flex; flex-direction: column; min-height: 0;
+
 			#fretboard {
 				grid-template-rows: repeat(4, minmax(0, 1fr)) auto; display: grid;
-				padding: var(--layout-space-sm) var(--layout-space-md) 0; height: 100%;
+				flex: 1; min-height: 0;
+				padding: var(--layout-space-sm) var(--layout-space-md) 0;
 
 				&.selected { background: var(--theme-app-focus); }
 
@@ -676,7 +714,7 @@ html.layout-portrait {
 		}
 
 		main #frets {
-			height: var(--layout-fretboard-height);
+			#fretboard { flex: none; height: var(--layout-fretboard-height); }
 
 			#fretboard #side-dots {
 				--side-dot-radius: 1cqw;
@@ -693,10 +731,23 @@ html.layout-portrait {
 		main #chords {
 			--chords-per-row: 5;
 
-			flex-wrap: wrap;
-			align-content: flex-start;
+			flex-direction: column;
 			overflow-x: hidden;
 			overflow-y: auto;
+
+			.chord-list {
+				flex: none; flex-wrap: wrap; align-content: flex-start;
+				width: 100%;
+			}
+
+			.chord-legend {
+				writing-mode: horizontal-tb;
+				transform: none;
+				margin-top: auto;
+				height: auto; max-height: none; overflow: visible;
+				line-height: normal; white-space: normal;
+				padding: 0 var(--layout-space-md);
+			}
 
 			.chord {
 				/* --chord-name-scale: 0.16; */

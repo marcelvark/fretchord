@@ -55,7 +55,7 @@
 				</wa-button>
 			</div>
 			<div class="group">
-				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="openKeySelection()" size="m" variant="neutral" appearance="plain">
 					<span x-text="scaleKey"></span>&nbsp;
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
@@ -68,7 +68,7 @@
 		<nav class="explore portrait-only" x-show="toolbar === 'explore'" style="display: none">
 			<span class="title">Fretchord</span>
 			<div class="group">
-				<wa-button @click="toolbar = 'keys'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="openKeySelection()" size="m" variant="neutral" appearance="plain">
 					<span x-text="scaleKey"></span>&nbsp;
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
@@ -99,7 +99,7 @@
 					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
 				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.circleHalfStroke" label="Compare scales"></wa-icon>
+					<wa-icon :src="icons.circleHalfStroke" label="Scale comparison"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark"></wa-icon>
@@ -157,7 +157,7 @@
 				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="toolbar = comparisonReturnToolbar" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark" label="Close comparison selection"></wa-icon>
 				</wa-button>
 			</div>
@@ -187,7 +187,7 @@
 				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="toolbar = comparisonReturnToolbar" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark" label="Close comparison selection"></wa-icon>
 				</wa-button>
 			</div>
@@ -255,7 +255,7 @@
 					aria-label="Set selected scale" title="Set selected scale" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.squareCheck"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'explore'" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="toolbar = finderReturnToolbar" aria-label="Close chord finder" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
@@ -268,9 +268,10 @@
 				<wa-button @click="saveMychordsIds([])" :disabled="mychordsIds.length === 0"
 					aria-label="Clear My chords" title="Clear My chords"
 					size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="trashIcon" aria-hidden="true"></wa-icon>
+					<wa-icon :src="icons.trash" aria-hidden="true"></wa-icon>
 				</wa-button>
-				<wa-button @click="closeMychords()" aria-label="Return to Explore" title="Return to Explore"
+				<wa-button @click="closeMychords()" :aria-label="returnToolbar === 'home' ? 'Return to Home' : 'Return to Explore'"
+					:title="returnToolbar === 'home' ? 'Return to Home' : 'Return to Explore'"
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
@@ -282,7 +283,7 @@
 			<div class="drop-section" data-drop-action="remove"
 				:class="{ 'drop-target': dragTarget === 'drop:remove' }"
 				role="group" aria-label="Drop here to remove chord from My chords">
-				<wa-icon :src="minusIcon" aria-hidden="true"></wa-icon>
+				<wa-icon :src="icons.minus" aria-hidden="true"></wa-icon>
 			</div>
 		</nav>
 
@@ -291,7 +292,7 @@
 			<div class="drop-section" :data-drop-action="explorerDropAction"
 				:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
 				role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to My chords' : 'Drop here to remove chord from My chords'">
-				<wa-icon :src="explorerDropAction === 'add' ? plusIcon : minusIcon" aria-hidden="true"></wa-icon>
+				<wa-icon :src="explorerDropAction === 'add' ? icons.plus : icons.minus" aria-hidden="true"></wa-icon>
 			</div>
 		</nav>
 
@@ -319,6 +320,7 @@
 
 		<main class="explore-page"
 			:class="{ 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
+			:style="`--placeholder-icon: url('${toolbar === 'mychords' ? icons.list : icons.magnifyingGlass}')`"
 			x-show="toolbar !== 'home'" style="display: none">
 			<nav class="categories portrait-only" aria-label="Chord categories"
 				x-show="showChordCategories && draggedChord?.source !== 'explore'" style="display: none">
@@ -346,45 +348,60 @@
 				<div class="drop-section" :data-drop-action="explorerDropAction"
 					:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
 					role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to My chords' : 'Drop here to remove chord from My chords'">
-					<wa-icon :src="explorerDropAction === 'add' ? plusIcon : minusIcon" aria-hidden="true"></wa-icon>
+					<wa-icon :src="explorerDropAction === 'add' ? icons.plus : icons.minus" aria-hidden="true"></wa-icon>
 				</div>
 			</nav>
-			<section
-				id="chords"
-				x-show="!findingScales"
-				:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
-				:aria-label="toolbar === 'mychords' ? 'My chords' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'"
-			>
-				<template x-for="(chord, index) in displayedChords" :key="chord.name">
-					<section
-						class="chord"
-						:data-chord-id="mychordsId(chord)"
-						:role="comparingScales ? 'button' : 'radio'"
-						:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
-						:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
-						:aria-keyshortcuts="toolbar === 'mychords' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
-						:title="toolbar === 'mychords' ? 'Drag to reorder; drop on toolbar to remove' : mychordsIds.includes(mychordsId(chord)) ? 'Drag to remove from My chords' : 'Press F or drag to add to My chords'"
-						:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-						:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === mychordsId(chord) ? 'dragging' : ''} ${dragTarget === mychordsId(chord) ? 'drop-target' : ''}`"
-						@pointerdown="startChordPointer($event, chord)"
-						@pointermove="moveChordPointer($event)"
-						@pointerup="endChordPointer($event)"
-						@pointercancel="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
-						@lostpointercapture="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
-						@dragstart.prevent
-						@touchstart="startChordTouch($event, chord)"
-						@touchmove="moveChordTouch($event)"
-						@touchend="endChordTouch($event)"
-						@touchcancel="cancelChordTouch()"
-						@contextmenu="if (touchChordDrag) $event.preventDefault()"
-						@click="if (!suppressChordClick) toggleChord(chord)"
-						@keydown="handleChordKeydown($event, chord.name)"
-					>
-						<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
-						<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
-					</section>
-				</template>
-			</section>
+			<div class="chord-area" x-show="!findingScales">
+				<section id="chords">
+					<div class="chord-list"
+						:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
+						:aria-label="toolbar === 'mychords' ? 'My chords' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'">
+						<template x-for="(chord, index) in displayedChords" :key="chord.name">
+							<section
+								class="chord"
+								:data-chord-id="mychordsId(chord)"
+								:role="comparingScales ? 'button' : 'radio'"
+								:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
+								:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
+								:aria-keyshortcuts="toolbar === 'mychords' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
+								:title="toolbar === 'mychords' ? 'Drag to reorder; drop on toolbar to remove' : mychordsIds.includes(mychordsId(chord)) ? 'Drag to remove from My chords' : 'Press F or drag to add to My chords'"
+								:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
+								:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === mychordsId(chord) ? 'dragging' : ''} ${dragTarget === mychordsId(chord) ? 'drop-target' : ''}`"
+								@pointerdown="startChordPointer($event, chord)"
+								@pointermove="moveChordPointer($event)"
+								@pointerup="endChordPointer($event)"
+								@pointercancel="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
+								@lostpointercapture="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
+								@dragstart.prevent
+								@touchstart="startChordTouch($event, chord)"
+								@touchmove="moveChordTouch($event)"
+								@touchend="endChordTouch($event)"
+								@touchcancel="cancelChordTouch()"
+								@contextmenu="if (touchChordDrag) $event.preventDefault()"
+								@click="if (!suppressChordClick) toggleChord(chord)"
+								@keydown="handleChordKeydown($event, chord.name)"
+							>
+								<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
+								<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
+							</section>
+						</template>
+					</div>
+					<div class="chord-legend" x-show="toolbar === 'explore'" style="display: none">
+						<span class="note0" role="img" aria-label="red">⬤</span>
+						<span class="note1" role="img" aria-label="yellow">⬤</span>
+						<span class="note2" role="img" aria-label="green">⬤</span>
+						<span class="note3" role="img" aria-label="blue">⬤</span>
+						<span> = 1234</span>
+					</div>
+					<div class="chord-legend" x-show="comparingScales" style="display: none">
+						<span class="note0" role="img" aria-label="red">⬤</span>
+						<span class="note2" role="img" aria-label="green">⬤</span>
+						<span> = scales </span>
+						<span class="note1" role="img" aria-label="yellow">⬤</span>
+						<span> = both</span>
+					</div>
+				</section>
+			</div>
 			<section id="finder-scales" x-show="findingScales" aria-label="Matching scales" style="display: none">
 				<template x-for="scale in finderScales" :key="`${scale.key}:${scale.scale}`">
 					<button type="button" class="scale-result"
@@ -428,10 +445,26 @@
 					<wa-icon slot="start" :src="icons.compass"></wa-icon>
 					Explore scales and their chords
 				</wa-button>
+				<wa-button @click="openMychords()" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" :src="icons.list"></wa-icon>
+					View and arrange My chords
+				</wa-button>
+				<wa-button @click="openFinder()" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" :src="icons.magnifyingGlass"></wa-icon>
+					Find chords and scales
+				</wa-button>
+				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" :src="icons.circleHalfStroke"></wa-icon>
+					Compare two different scales
+				</wa-button>
+				<wa-button @click="resetHelpDialogs()" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" :src="icons.circleQuestion"></wa-icon>
+					Show how-to dialogs
+				</wa-button>
 			</div>
 			<div class="group">
 				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="soundIcon" :class="{ 'off': soundMuted }"
+					<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
 						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 				</wa-button>
 				<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
@@ -440,6 +473,65 @@
 			</div>
 		</main>
 	</section>
+
+	<wa-dialog x-ref="explorerDialog" class="help-dialog" label="Explore scales">
+		<div>
+			<p>
+				<strong>Click chord diagrams</strong> once to display its notes on the fretboard.
+				Clicking it again will display its notes all over the fretboard,
+				or unselect the chord.
+			</p>
+			<p>
+				<strong>Press and hold</strong> a chord diagram, 
+				then drag it onto the appearing <wa-icon :src="icons.plus" label="plus"></wa-icon> icon,
+				to add it to My chords (<wa-icon :src="icons.list" label="list"></wa-icon>).
+				Once added, dragging onto the <wa-icon :src="icons.minus" label="minus"></wa-icon> will remove it again.
+			</p>
+		</div>
+		<wa-button slot="footer" data-dialog="close" @click="dismissHelpDialog('explorerDialog')">Got it</wa-button>
+	</wa-dialog>
+
+	<wa-dialog x-ref="myChordsDialog" class="help-dialog" label="My chords">
+		<div tabindex="-1" autofocus>
+			<p>Placeholder text.</p>
+		</div>
+		<wa-button slot="footer" data-dialog="close" @click="dismissHelpDialog('myChordsDialog')">Got it</wa-button>
+	</wa-dialog>
+
+	<wa-dialog x-ref="keyScaleDialog" class="help-dialog" label="Select key and scale">
+		<div tabindex="-1" autofocus>
+			<p>Placeholder text.</p>
+		</div>
+		<wa-button slot="footer" data-dialog="close" @click="dismissHelpDialog('keyScaleDialog')">Got it</wa-button>
+	</wa-dialog>
+
+	<wa-dialog x-ref="comparisonDialog" class="help-dialog" label="Compare scales">
+		<div tabindex="-1" autofocus>
+			<p>Placeholder text.</p>
+		</div>
+		<wa-button slot="footer" data-dialog="close" @click="dismissHelpDialog('comparisonDialog')">Got it</wa-button>
+	</wa-dialog>
+
+	<wa-dialog x-ref="finderDialog" class="help-dialog" label="Find chords and scales">
+		<div tabindex="-1" autofocus>
+			<p>Placeholder text.</p>
+		</div>
+		<wa-button slot="footer" data-dialog="close" @click="dismissHelpDialog('finderDialog')">Got it</wa-button>
+	</wa-dialog>
+
+	<wa-dialog x-ref="tuningDialog" class="help-dialog" label="Ukulele settings">
+		<div tabindex="-1" autofocus>
+			<p>Placeholder text.</p>
+		</div>
+		<wa-button slot="footer" data-dialog="close" @click="dismissHelpDialog('tuningDialog')">Got it</wa-button>
+	</wa-dialog>
+
+	<wa-dialog x-ref="howToDialog" class="help-dialog" label="How-to dialogs" without-header>
+		<div tabindex="-1" autofocus>
+			How-to dialogs will be shown (again) on all pages. You can either dismiss (Got it), or close them.
+		</div>
+		<wa-button slot="footer" data-dialog="close">Got it</wa-button>
+	</wa-dialog>
 
 	<template x-if="activeChordDragPreview">
 		<div class="chord-drag-preview" aria-hidden="true"

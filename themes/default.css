@@ -19,6 +19,9 @@
 	--theme-app-focus:              var(--color-light);
 	--theme-app-focus-text:         var(--color-darker);
 
+	--theme-dialog:                 var(--color-lighter);
+	--theme-dialog-text:            var(--color-darker);
+
 	--theme-toolbar:                var(--color-dark);
 	--theme-toolbar-tab:            var(--color-light);
 	--theme-toolbar-tab-text:       var(--color-darker);
