@@ -304,12 +304,16 @@
 						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
 					</template>
 				</wa-radio-group>
-				<!-- <wa-button class="mychords-toggle" @click="openMychords()"
+				<wa-button class="mychords-toggle" @click="openMychords()"
 					:aria-pressed="toolbar === 'mychords'"
-					aria-label="Open My chords" title="Open My chords"
+					:aria-label="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
+					:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
 					size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.list"></wa-icon>
-				</wa-button> -->
+					<span class="mychords-icon">
+						<wa-icon :src="icons.list"></wa-icon>
+						<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
+					</span>
+				</wa-button>
 			</div>
 			<div class="group">
 				<wa-button @click="chordToolbarOpen = false" size="m" variant="neutral" appearance="plain">
@@ -386,7 +390,7 @@
 							</section>
 						</template>
 					</div>
-					<div class="chord-legend" x-show="toolbar === 'explore'" style="display: none">
+					<div class="chord-legend" x-show="!comparingScales && displayedChords.length > 0" style="display: none">
 						<span class="note0" role="img" aria-label="red">⬤</span>
 						<span class="note1" role="img" aria-label="yellow">⬤</span>
 						<span class="note2" role="img" aria-label="green">⬤</span>
