@@ -1,6 +1,10 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faMinus, faPlus, faTrash, faVolume } from '@fortawesome/free-solid-svg-icons';
+import {
+	faCircleHalfStroke, faCircleInfo, faCompass, faEllipsisVertical, faGrip, faGuitar,
+	faHandPointRight, faKeyboard, faList, faMinus, faPlus, faSquareCheck, faTrash,
+	faVolume, faXmark
+} from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
 import { addChordToMychords, chordId, moveChordInMychords, normalizeMychordsIds, parseChordId, removeChordFromMychords } from './mychords.js';
 import { chordDragMethods } from './chord-drag.js';
@@ -46,10 +50,24 @@ const chordRootNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'B
 const allChordTypes = Object.values(chordTypes).flat();
 const chordTypesByExtension = new Map(allChordTypes.map(chordType => [chordType.extension, chordType]));
 const generatedShapes = new Map();
-const soundIcon = `data:image/svg+xml,${encodeURIComponent(icon(faVolume).html.join(''))}`;
-const minusIcon = `data:image/svg+xml,${encodeURIComponent(icon(faMinus).html.join(''))}`;
-const plusIcon = `data:image/svg+xml,${encodeURIComponent(icon(faPlus).html.join(''))}`;
-const trashIcon = `data:image/svg+xml,${encodeURIComponent(icon(faTrash).html.join(''))}`;
+const iconSrc = definition => `data:image/svg+xml,${encodeURIComponent(icon(definition).html.join(''))}`;
+const icons = {
+	list: iconSrc(faList),
+	ellipsisVertical: iconSrc(faEllipsisVertical),
+	grip: iconSrc(faGrip),
+	circleHalfStroke: iconSrc(faCircleHalfStroke),
+	xmark: iconSrc(faXmark),
+	circleInfo: iconSrc(faCircleInfo),
+	handPointRight: iconSrc(faHandPointRight),
+	keyboard: iconSrc(faKeyboard),
+	squareCheck: iconSrc(faSquareCheck),
+	compass: iconSrc(faCompass),
+	guitar: iconSrc(faGuitar)
+};
+const soundIcon = iconSrc(faVolume);
+const minusIcon = iconSrc(faMinus);
+const plusIcon = iconSrc(faPlus);
+const trashIcon = iconSrc(faTrash);
 const portraitMode = window.matchMedia('(orientation: portrait)');
 // Keep the original key so existing saved chords remain available.
 const MYCHORDS_STORAGE_KEY = 'fretchord.favourites.v1';
@@ -106,6 +124,7 @@ Alpine.data('data', () => {
 	touchChordDrag: null,
 	pointerChordDrag: null,
 	suppressChordClick: false,
+	icons,
 	soundIcon,
 	minusIcon,
 	plusIcon,

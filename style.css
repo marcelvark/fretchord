@@ -625,8 +625,12 @@ html.local-app .browser-only {
 wa-button[disabled] { opacity: 1; }
 
 wa-button[disabled]::part(base),
-:is(button:disabled, wa-button[disabled] wa-icon) {
+button:disabled {
 	color: var(--theme-toolbar-icons-off) !important;
+}
+
+wa-button[disabled] wa-icon {
+	color: var(--theme-toolbar-icons-disabled) !important;
 }
 
 html.layout-portrait {

@@ -54,7 +54,8 @@ content, and the fretboard.
 
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can
-cache the app for later offline use.
+cache the app for later offline use. Toolbar icons are bundled from Font Awesome
+and supplied to Web Awesome as data URLs, rather than fetched from its icon CDN.
 
 The Home toolbar displays the production build date and time in CET (UTC+1,
 without daylight saving time). It is
