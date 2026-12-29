@@ -404,10 +404,12 @@ html.local-app .browser-only {
 		}
 
 		.chord-legend {
-			color: var(--theme-app-text); font-size: clamp(11px, 2cqw, 16px);
+			color: var(--theme-app-text); font-size: 7.4cqh;
 			writing-mode: vertical-rl;
+			/* Some phones draw ⬤ upright in vertical text, adding space around it. */
+			text-orientation: sideways;
 			transform: rotate(180deg);
-			flex: 0 0 auto; height: 100%; white-space: normal;
+			flex: 0 0 auto; height: 100%; white-space: nowrap;
 			line-height: 2rem;
 			padding: var(--layout-space-sm) 0;
 
@@ -745,7 +747,7 @@ html.layout-portrait {
 				transform: none;
 				margin-top: auto;
 				height: auto; max-height: none; overflow: visible;
-				line-height: normal; white-space: normal;
+				font-size: 2.5cqw; line-height: normal; white-space: nowrap;
 				padding: 0 var(--layout-space-md);
 			}
 
