@@ -404,7 +404,9 @@ html.local-app .browser-only {
 		}
 
 		.chord-legend {
-			color: var(--theme-app-text); font-size: 7.4cqh;
+			color: var(--theme-app-text); 
+			/* font-size: 7.4cqh; */
+			font-size: 0.7rem;
 			writing-mode: vertical-rl;
 			/* Some phones draw ⬤ upright in vertical text, adding space around it. */
 			text-orientation: sideways;
@@ -747,14 +749,13 @@ html.layout-portrait {
 				transform: none;
 				margin-top: auto;
 				height: auto; max-height: none; overflow: visible;
-				font-size: 2.5cqw; line-height: normal; white-space: nowrap;
+				line-height: normal; white-space: nowrap;
+				/* font-size: 2.5cqw;  */
+				font-size: 0.7rem;
 				padding: 0 var(--layout-space-md);
 			}
 
 			.chord {
-				/* --chord-name-scale: 0.16; */
-				/* --chord-name-line-height: 1.6; */
-				/* --diagram-height: calc(var(--layout-toolbar-font-size) * 4); */
 				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
 				/* Match the SVG viewBox, including space for the fret number. */
 				--diagram-height: calc(var(--diagram-width) * 6 / 4.7);
