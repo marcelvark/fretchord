@@ -1,7 +1,7 @@
 import { deepEqual, equal, throws } from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs
+  dismissAllHelpDialogs, helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs
 } from '../help-dialogs.js';
 
 function createStorage() {
@@ -32,6 +32,15 @@ test('dismissals persist independently and reset without touching other storage'
   resetDismissedHelpDialogs(storage);
   deepEqual([...loadDismissedHelpDialogs(storage)], []);
   equal(storage.getItem('other'), 'keep');
+});
+
+test('dismissing all covers the dialog of every page', () => {
+  const storage = createStorage();
+  dismissAllHelpDialogs(storage);
+  const dismissed = loadDismissedHelpDialogs(storage);
+  for (const toolbar of ['explore', 'mychords', 'keys', 'comparison-keys', 'chordfinder', 'tunings']) {
+    equal(dismissed.has(helpDialogForToolbar(toolbar)), true);
+  }
 });
 
 test('malformed data and storage failures are reported', () => {

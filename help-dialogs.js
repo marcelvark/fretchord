@@ -29,6 +29,10 @@ export function saveDismissedHelpDialogs(storage, dismissed) {
 	storage.setItem(STORAGE_KEY, JSON.stringify([...dismissed]));
 }
 
+export function dismissAllHelpDialogs(storage) {
+	saveDismissedHelpDialogs(storage, new Set(Object.values(toolbarDialogs)));
+}
+
 export function resetDismissedHelpDialogs(storage) {
 	storage.removeItem(STORAGE_KEY);
 }

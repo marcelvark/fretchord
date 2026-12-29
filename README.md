@@ -23,8 +23,8 @@ reordering, drag near an edge of the chord list to scroll it.
 How-to dialogs appear when opening the Explorer, My chords, key and scale
 selection, scale comparison, chord and scale finding, and tuning selection.
 Close or Escape dismisses a dialog until its page is next opened; Got it
-remembers the dismissal in browser storage. Use Show how-to dialogs on the
-Home page to make all of them appear again.
+remembers the dismissal in browser storage. Use Configure How-to dialogs on the
+Home page to make all of them appear again (OK) or hide them all (Dismiss all).
 The Home page places its sound and tuning controls above the menu in portrait.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.

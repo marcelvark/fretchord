@@ -14,7 +14,7 @@ import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
 import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
-import { helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs } from './help-dialogs.js';
+import { dismissAllHelpDialogs, helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs } from './help-dialogs.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
@@ -214,9 +214,16 @@ Alpine.data('data', () => {
 		} catch (error) {
 			console.error('Unable to reset how-to dialogs:', error);
 			window.alert('Unable to reset how-to dialogs.');
-			return;
 		}
-		this.$refs.howToDialog.open = true;
+	},
+
+	dismissAllHelpDialogs() {
+		try {
+			dismissAllHelpDialogs(window.localStorage);
+		} catch (error) {
+			console.error('Unable to dismiss how-to dialogs:', error);
+			window.alert('Unable to dismiss how-to dialogs.');
+		}
 	},
 
 	openMychords() {

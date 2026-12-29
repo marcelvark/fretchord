@@ -457,9 +457,9 @@
 					<wa-icon slot="start" :src="icons.circleHalfStroke"></wa-icon>
 					Compare two different scales
 				</wa-button>
-				<wa-button @click="resetHelpDialogs()" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="$refs.howToDialog.open = true" size="m" variant="neutral" appearance="plain">
 					<wa-icon slot="start" :src="icons.circleQuestion"></wa-icon>
-					Show how-to dialogs
+					Configure How-to dialogs
 				</wa-button>
 			</div>
 			<div class="group">
@@ -528,9 +528,14 @@
 
 	<wa-dialog x-ref="howToDialog" class="help-dialog" label="How-to dialogs" without-header>
 		<div tabindex="-1" autofocus>
-			How-to dialogs will be shown (again) on all pages. You can either dismiss (Got it), or close them.
+			<p>
+				Show How-to dialogs on all pages? 
+				You can either dismiss (Got it), or close them.
+				Or dismiss all dialogs right here.
+			</p>
 		</div>
-		<wa-button slot="footer" data-dialog="close">Got it</wa-button>
+		<wa-button slot="footer" data-dialog="close" @click="dismissAllHelpDialogs()">Dismiss all</wa-button>
+		<wa-button slot="footer" data-dialog="close" @click="resetHelpDialogs()">OK</wa-button>
 	</wa-dialog>
 
 	<template x-if="activeChordDragPreview">
