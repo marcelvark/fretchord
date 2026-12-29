@@ -405,8 +405,7 @@ html.local-app .browser-only {
 
 		.chord-legend {
 			color: var(--theme-app-text); 
-			/* font-size: 7.4cqh; */
-			font-size: 0.8rem;
+			font-size: 7.4cqh;
 			writing-mode: vertical-rl;
 			/* Some phones draw ⬤ upright in vertical text, adding space around it. */
 			text-orientation: sideways;
@@ -750,8 +749,7 @@ html.layout-portrait {
 				margin-top: auto;
 				height: auto; max-height: none; overflow: visible;
 				line-height: normal; white-space: nowrap;
-				/* font-size: 2.5cqw;  */
-				font-size: 0.8rem;
+				font-size: 3.4cqw;
 				padding: 0 var(--layout-space-md);
 			}
 
