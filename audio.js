@@ -27,15 +27,19 @@ const stringSettings = [
 	{ dampOffset: 400, pan: 0.15 }
 ];
 
-let sound;
-let soundReady;
+let nextRoom;
+let playing = null;
+let stops = 0;
+// Tone cannot cancel a queued pluck, so a stopped set of strings stays muted
+// until its last attack has passed, and only then gets reused.
+const voices = [];
 
 export function unlockAudio() {
-	return Tone.start().then(getSound);
+	return Tone.start().then(getRoom);
 }
 
-function createSound() {
-	Tone.getContext().lookAhead = config.lookAhead;
+// A reverb cannot be cleared, so every preview gets its own and discards it when stopped.
+function createRoom() {
 	const output = new Tone.Gain(1).toDestination();
 	const bodyFilter = new Tone.Filter({
 		type: 'peaking', frequency: config.bodyFreq, Q: 2.5, gain: config.bodyGain
@@ -47,9 +51,20 @@ function createSound() {
 		decay: config.reverbDecay, wet: config.reverbWet
 	}).connect(output);
 	bodyFilter.chain(bodyEQ, reverb);
+	const nodes = [bodyFilter, bodyEQ, reverb, output];
+	return reverb.ready.then(
+		() => ({ input: bodyFilter, output, nodes }),
+		error => {
+			nodes.forEach(node => node.dispose());
+			throw error;
+		}
+	);
+}
 
+function createVoice() {
+	const bus = new Tone.Gain(0);
 	const strings = stringSettings.map(({ dampOffset, pan }) => {
-		const panner = new Tone.Panner(pan).connect(bodyFilter);
+		const panner = new Tone.Panner(pan).connect(bus);
 		const synth = new Tone.PluckSynth({
 			attackNoise: config.attackNoise,
 			dampening: config.baseDampening + dampOffset,
@@ -59,15 +74,15 @@ function createSound() {
 		synth.volume.value = config.volume;
 		return synth;
 	});
-	return { output, reverb, strings, bodyFilter, coupling: null };
+	return { bus, strings, coupling: null, busyUntil: 0 };
 }
 
-function createCoupling(sound) {
-	const output = new Tone.Gain(0).connect(sound.bodyFilter);
+function createCoupling(voice) {
+	const output = new Tone.Gain(0).connect(voice.bus);
 	const filter = new Tone.BiquadFilter({
 		type: 'bandpass', frequency: 440, Q: 20
 	}).connect(output);
-	const sends = sound.strings.map(synth => {
+	const sends = voice.strings.map(synth => {
 		const send = new Tone.Gain(0).connect(filter);
 		synth.connect(send);
 		return send;
@@ -75,43 +90,78 @@ function createCoupling(sound) {
 	return { output, filter, sends };
 }
 
-function getSound() {
-	if (!sound) {
-		sound = createSound();
-		soundReady = sound.reverb.ready;
+function getRoom() {
+	if (!nextRoom) {
+		Tone.getContext().lookAhead = config.lookAhead;
+		nextRoom = createRoom().catch(error => {
+			nextRoom = null;
+			throw error;
+		});
 	}
-	return soundReady.then(() => sound);
+	return nextRoom;
 }
 
-export function stopAudio() {
-	if (!sound) return;
-	const now = Tone.immediate();
-	if (sound.coupling) {
-		sound.coupling.output.gain.cancelAndHoldAtTime(now);
-		sound.coupling.output.gain.linearRampToValueAtTime(0, now + 0.01);
-	}
-	sound.output.gain.cancelScheduledValues(now);
-	sound.output.gain.setValueAtTime(1, now);
-	sound.output.gain.linearRampToValueAtTime(0, now + 0.01);
-	for (const synth of sound.strings) {
+function releaseStrings(voice, time) {
+	for (const synth of voice.strings) {
 		const release = synth.release;
 		synth.release = 0.01;
-		synth.triggerRelease(now);
+		synth.triggerRelease(time);
 		synth.release = release;
 	}
 }
 
+export function stopAudio() {
+	stops++;
+	if (!playing) return;
+	const { room, voice } = playing;
+	playing = null;
+	const now = Tone.immediate();
+	for (const { gain } of [room.output, voice.bus]) {
+		gain.cancelAndHoldAtTime(now);
+		gain.linearRampToValueAtTime(0, now + 0.01);
+	}
+	releaseStrings(voice, now);
+	// Keep these strings out of the next preview until the fade has finished.
+	voice.busyUntil = Math.max(voice.busyUntil, now + 0.02);
+	setTimeout(() => room.nodes.forEach(node => node.dispose()), 50);
+}
+
+function takeVoice() {
+	const now = Tone.immediate();
+	let voice = voices.find(voice => voice.busyUntil < now);
+	if (!voice) {
+		voice = createVoice();
+		voices.push(voice);
+	}
+	// Silence any ringing left over from muted attacks before unmuting.
+	releaseStrings(voice, now);
+	return voice;
+}
+
 async function playPitches(pitches, interval, varied = false, coupling = false) {
-	const audio = await getSound();
+	stopAudio();
+	const request = stops;
+	const room = await getRoom();
+	if (request !== stops) return;
+	nextRoom = null;
+	getRoom().catch(error => console.error('Unable to prepare reverb:', error));
 	const pair = coupling ? resonantPair(pitches) : null;
-	if (pair && !audio.coupling) audio.coupling = createCoupling(audio);
+	const voice = takeVoice();
+	voice.bus.disconnect();
+	voice.bus.connect(room.input);
+	playing = { room, voice };
+	if (pair && !voice.coupling) voice.coupling = createCoupling(voice);
 	// Schedule the entire sequence on the audio clock, not JavaScript timers.
 	const start = Tone.now();
-	if (audio.coupling) {
-		const now = Tone.immediate();
-		const { output, filter, sends } = audio.coupling;
-		output.gain.cancelAndHoldAtTime(now);
-		output.gain.linearRampToValueAtTime(0, now + 0.01);
+	const now = Tone.immediate();
+	voice.bus.gain.cancelScheduledValues(now);
+	voice.bus.gain.setValueAtTime(0, now);
+	voice.bus.gain.setValueAtTime(0, start);
+	voice.bus.gain.linearRampToValueAtTime(1, start + 0.01);
+	if (voice.coupling) {
+		const { output, filter, sends } = voice.coupling;
+		output.gain.cancelScheduledValues(now);
+		output.gain.setValueAtTime(0, now);
 		sends.forEach((send, index) => {
 			send.gain.cancelScheduledValues(now);
 			send.gain.setValueAtTime(pair?.sourceIndex === index ? 1 : 0, now);
@@ -126,11 +176,9 @@ async function playPitches(pitches, interval, varied = false, coupling = false) 
 			output.gain.linearRampToValueAtTime(config.couplingLevel, start + 0.01);
 		}
 	}
-	audio.output.gain.cancelScheduledValues(start);
-	audio.output.gain.setValueAtTime(0, start);
-	audio.output.gain.linearRampToValueAtTime(1, start + 0.01);
 	playbackPlan(pitches, interval, varied).forEach(note => {
-		const synth = audio.strings[note.stringIndex];
+		const synth = voice.strings[note.stringIndex];
+		voice.busyUntil = Math.max(voice.busyUntil, start + note.time + 0.1);
 		const dampening = (config.baseDampening + stringSettings[note.stringIndex].dampOffset) * note.brightness;
 		synth.attackNoise = config.attackNoise * note.attack;
 		if (synth.dampening !== dampening) synth.dampening = dampening;
