@@ -45,12 +45,12 @@
 				</wa-radio-group>
 				<wa-button class="mychords-toggle" @click="openMychords()"
 					:aria-pressed="toolbar === 'mychords'"
-					:aria-label="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
-					:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
+					:aria-label="mychordsButtonLabel"
+					:title="mychordsButtonLabel"
 					size="m" variant="neutral" appearance="plain">
 					<span class="mychords-icon">
 						<wa-icon :src="icons.list"></wa-icon>
-						<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
+						<wa-badge pill aria-hidden="true" x-text="mychordsCount"></wa-badge>
 					</span>
 				</wa-button>
 			</div>
@@ -265,7 +265,7 @@
 			aria-label="My chords" style="display: none">
 			<span class="title">My chords</span>
 			<div class="group">
-				<wa-button @click="saveMychordsIds([])" :disabled="mychordsIds.length === 0"
+				<wa-button @click="saveMychordsIds([])" :disabled="mychordsIds.length === 0 && mychordsError !== 'damaged'"
 					aria-label="Clear My chords" title="Clear My chords"
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.trash" aria-hidden="true"></wa-icon>
@@ -306,12 +306,12 @@
 				</wa-radio-group>
 				<wa-button class="mychords-toggle" @click="openMychords()"
 					:aria-pressed="toolbar === 'mychords'"
-					:aria-label="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
-					:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
+					:aria-label="mychordsButtonLabel"
+					:title="mychordsButtonLabel"
 					size="m" variant="neutral" appearance="plain">
 					<span class="mychords-icon">
 						<wa-icon :src="icons.list"></wa-icon>
-						<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
+						<wa-badge pill aria-hidden="true" x-text="mychordsCount"></wa-badge>
 					</span>
 				</wa-button>
 			</div>
@@ -337,12 +337,12 @@
 					</wa-radio-group>
 					<wa-button class="mychords-toggle" @click="openMychords()"
 						:aria-pressed="toolbar === 'mychords'"
-						:aria-label="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
-						:title="`Open My chords (${mychordsIds.length} ${mychordsIds.length === 1 ? 'chord' : 'chords'})`"
+						:aria-label="mychordsButtonLabel"
+						:title="mychordsButtonLabel"
 						size="m" variant="neutral" appearance="plain">
 						<span class="mychords-icon">
 							<wa-icon :src="icons.list"></wa-icon>
-							<wa-badge pill aria-hidden="true" x-text="mychordsIds.length"></wa-badge>
+							<wa-badge pill aria-hidden="true" x-text="mychordsCount"></wa-badge>
 						</span>
 					</wa-button>
 				</div>
@@ -357,6 +357,8 @@
 			</nav>
 			<div class="chord-area" x-show="!findingScales">
 				<section id="chords">
+					<p class="storage-error" role="alert" x-show="toolbar === 'mychords' && mychordsError"
+						x-text="mychordsErrorMessage" style="display: none"></p>
 					<div class="chord-list"
 						:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
 						:aria-label="toolbar === 'mychords' ? 'My chords' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'">

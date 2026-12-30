@@ -431,6 +431,13 @@ html.local-app .browser-only {
 			min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
 			padding: 0 var(--layout-space-sm);
 
+			.storage-error {
+				align-self: center;
+				margin: auto;
+				white-space: normal;
+				text-align: center;
+			}
+
 			.chord-list {
 				display: flex; flex-flow: row nowrap; align-items: flex-start;
 				flex: 1 0 auto; min-width: 0; width: max-content;

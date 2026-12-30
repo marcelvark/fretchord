@@ -15,7 +15,10 @@ the drag toolbar to add them to the global ordered list, or onto the minus icon
 to remove chords already in it. Reorder chords by dragging within My chords, or
 drop one on the minus icon in its drag toolbar to remove it. Use the trash button
 in the My chords toolbar to clear the whole list.
-My chords is saved in browser storage. Keyboard users can press `F` on a chord to add it,
+My chords is saved in browser storage. If a change cannot be saved, the app says
+so and leaves the list as it was. If the list cannot be read, the badge shows `!`
+and the saved data is left untouched; damaged data can be reset with the trash
+button. Keyboard users can press `F` on a chord to add it,
 `Delete` to remove one in My chords, and `Alt`+arrow keys to reorder it.
 A translucent preview follows the dragged chord. On touchscreens, press and hold
 a diagram briefly before dragging; swipe normally to scroll the chord list. While

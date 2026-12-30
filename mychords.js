@@ -2,6 +2,29 @@ import { chordTypes, pitchClass } from './chords.js';
 
 const chordExtensions = new Set(Object.values(chordTypes).flat().map(({ extension }) => extension));
 
+// Keep the original key so existing saved chords remain available.
+export const MYCHORDS_STORAGE_KEY = 'fretchord.favourites.v1';
+
+// Throws rather than returning an empty list, so unread chords are never overwritten.
+// A SyntaxError means the stored value is damaged.
+export function loadMychords(storage) {
+	const serialized = storage.getItem(MYCHORDS_STORAGE_KEY);
+	if (serialized === null) return [];
+
+	const storedIds = JSON.parse(serialized);
+	if (!Array.isArray(storedIds)) throw new SyntaxError('Stored My chords must be an array.');
+
+	const ids = normalizeMychordsIds(storedIds);
+	if (ids.length !== storedIds.length) {
+		console.error('Stored My chords contain invalid or duplicate chord IDs.');
+	}
+	return ids;
+}
+
+export function saveMychords(storage, ids) {
+	storage.setItem(MYCHORDS_STORAGE_KEY, JSON.stringify(ids));
+}
+
 export function chordId(chord) {
 	return `${pitchClass(chord.root)}:${chord.type}`;
 }

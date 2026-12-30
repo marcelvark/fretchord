@@ -6,7 +6,7 @@ import {
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
-import { addChordToMychords, chordId, moveChordInMychords, normalizeMychordsIds, parseChordId, removeChordFromMychords } from './mychords.js';
+import { addChordToMychords, chordId, loadMychords, moveChordInMychords, normalizeMychordsIds, parseChordId, removeChordFromMychords, saveMychords } from './mychords.js';
 import { chordDragMethods } from './chord-drag.js';
 import { renderSvg } from './diagram.js';
 import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } from './scales.js';
@@ -73,43 +73,16 @@ const icons = {
 	trash: iconSrc(faTrash)
 };
 const portraitMode = window.matchMedia('(orientation: portrait)');
-// Keep the original key so existing saved chords remain available.
-const MYCHORDS_STORAGE_KEY = 'fretchord.favourites.v1';
+const mychordsErrors = {
+	unreadable: 'My chords could not be read from browser storage. Your saved chords have not been changed.',
+	damaged: 'The saved My chords are damaged. Use the trash button in My chords to reset them.'
+};
 const tuningOptions = [
 	{ value: 'gCEA', label: 'Standard' },
 	{ value: 'aDF#B', label: 'D-Tuning' },
 	{ value: 'DGBE', label: 'Baritone' }
 ];
 let previewRequest = 0;
-
-function loadMychordsIds() {
-	let serialized;
-	try {
-		serialized = window.localStorage.getItem(MYCHORDS_STORAGE_KEY);
-	} catch (error) {
-		console.error('Unable to load My chords from local storage:', error);
-		return [];
-	}
-	if (serialized === null) return [];
-
-	let storedIds;
-	try {
-		storedIds = JSON.parse(serialized);
-	} catch (error) {
-		console.error('Unable to parse My chords from local storage:', error);
-		return [];
-	}
-	if (!Array.isArray(storedIds)) {
-		console.error('Stored My chords must be an array.');
-		return [];
-	}
-
-	const mychordsIds = normalizeMychordsIds(storedIds);
-	if (mychordsIds.length !== storedIds.length) {
-		console.error('Stored My chords contain invalid or duplicate chord IDs.');
-	}
-	return mychordsIds;
-}
 
 Alpine.data('data', () => {
 	let chordListKey;
@@ -125,6 +98,7 @@ Alpine.data('data', () => {
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	mychordsIds: [],
+	mychordsError: null,
 	draggedChord: null,
 	dragTarget: null,
 	touchChordDrag: null,
@@ -161,7 +135,7 @@ Alpine.data('data', () => {
 	scaleChordSuggestions,
 
 	init() {
-		this.mychordsIds = loadMychordsIds();
+		this.readMychords();
 		this.$watch('toolbar', (toolbar, previousToolbar) => {
 			if (helpDialogForToolbar(toolbar) !== helpDialogForToolbar(previousToolbar)) {
 				this.showHelpDialog(toolbar);
@@ -231,6 +205,7 @@ Alpine.data('data', () => {
 		this.returnChordToolbarOpen = this.chordToolbarOpen;
 		this.chordToolbarOpen = false;
 		this.toolbar = 'mychords';
+		if (this.mychordsError) this.readMychords();
 	},
 
 	closeMychords() {
@@ -251,16 +226,57 @@ Alpine.data('data', () => {
 		return chordId(chord);
 	},
 
-	saveMychordsIds(ids) {
-		this.mychordsIds = normalizeMychordsIds(ids);
+	get mychordsErrorMessage() {
+		return mychordsErrors[this.mychordsError] ?? '';
+	},
+
+	get mychordsCount() {
+		return this.mychordsError ? '!' : this.mychordsIds.length;
+	},
+
+	get mychordsButtonLabel() {
+		const count = this.mychordsIds.length;
+		return `Open My chords (${this.mychordsError ? 'unavailable' : `${count} ${count === 1 ? 'chord' : 'chords'}`})`;
+	},
+
+	readMychords() {
 		try {
-			window.localStorage.setItem(MYCHORDS_STORAGE_KEY, JSON.stringify(this.mychordsIds));
+			this.mychordsIds = loadMychords(window.localStorage);
+			this.mychordsError = null;
+		} catch (error) {
+			console.error('Unable to load My chords from local storage:', error);
+			this.mychordsError = error instanceof SyntaxError ? 'damaged' : 'unreadable';
+		}
+		return !this.mychordsError;
+	},
+
+	// Deferred so that the dialog does not interrupt a drop that is still being handled.
+	alertMychords(message) {
+		setTimeout(() => window.alert(message));
+	},
+
+	// Changes must start from the stored list, so retry a failed read first.
+	canChangeMychords() {
+		if (!this.mychordsError || this.readMychords()) return true;
+		this.alertMychords(this.mychordsErrorMessage);
+		return false;
+	},
+
+	saveMychordsIds(ids) {
+		const normalizedIds = normalizeMychordsIds(ids);
+		try {
+			saveMychords(window.localStorage, normalizedIds);
 		} catch (error) {
 			console.error('Unable to save My chords to local storage:', error);
+			this.alertMychords('Unable to save My chords. Your change has not been kept.');
+			return;
 		}
+		this.mychordsIds = normalizedIds;
+		this.mychordsError = null;
 	},
 
 	addMychordsChord(chord) {
+		if (!this.canChangeMychords()) return;
 		const updatedIds = addChordToMychords(this.mychordsIds, chord);
 		if (updatedIds !== this.mychordsIds) this.saveMychordsIds(updatedIds);
 	},
@@ -278,11 +294,13 @@ Alpine.data('data', () => {
 	},
 
 	removeMychordsChord(id) {
+		if (!this.canChangeMychords()) return;
 		const updatedIds = removeChordFromMychords(this.mychordsIds, id);
 		if (updatedIds.length !== this.mychordsIds.length) this.saveMychordsIds(updatedIds);
 	},
 
 	reorderMychordsChord(draggedId, targetId, afterTarget) {
+		if (!this.canChangeMychords()) return;
 		const updatedIds = moveChordInMychords(this.mychordsIds, draggedId, targetId, afterTarget);
 		if (updatedIds !== this.mychordsIds) this.saveMychordsIds(updatedIds);
 	},
@@ -299,6 +317,12 @@ Alpine.data('data', () => {
 
 	dropChordOnMychords(targetId) {
 		if (!this.draggedChord || this.toolbar !== 'mychords') return;
+
+		// Load before deciding whether the chord is new.
+		if (!this.canChangeMychords()) {
+			this.dragTarget = null;
+			return;
+		}
 
 		if (this.draggedChord.source === 'mychords') {
 			this.reorderMychordsChord(this.draggedChord.id, targetId);

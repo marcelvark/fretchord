@@ -1,13 +1,24 @@
-import { deepStrictEqual, equal, notStrictEqual, strictEqual } from 'node:assert/strict';
+import { deepStrictEqual, equal, notStrictEqual, strictEqual, throws } from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	addChordToMychords,
 	chordId,
+	loadMychords,
 	moveChordInMychords,
 	normalizeMychordsIds,
 	parseChordId,
 	removeChordFromMychords
 } from '../mychords.js';
+
+test('a failed or damaged storage read is not reported as an empty list', () => {
+	const storageWith = getItem => ({ getItem });
+	const failure = new Error('blocked');
+
+	deepStrictEqual(loadMychords(storageWith(() => null)), []);
+	throws(() => loadMychords(storageWith(() => { throw failure; })), failure);
+	throws(() => loadMychords(storageWith(() => '{')), SyntaxError);
+	throws(() => loadMychords(storageWith(() => '{}')), SyntaxError);
+});
 
 test('My chords IDs are enharmonic and encode chord quality', () => {
 	equal(chordId({ root: 'C#', type: 'm' }), chordId({ root: 'Db', type: 'm' }));
