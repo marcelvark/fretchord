@@ -872,12 +872,13 @@ Alpine.data('data', () => {
 				return;
 			}
 			if (id && event.altKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+				// Also at the ends, where the browser would otherwise navigate back or forward.
+				event.preventDefault();
 				const index = this.mychordsIds.indexOf(id);
 				const targetIndex = index + (event.key === 'ArrowRight' ? 1 : -1);
 				const targetId = this.mychordsIds[targetIndex];
 				if (targetId) {
 					this.reorderMychordsChord(id, targetId, event.key === 'ArrowRight');
-					event.preventDefault();
 				}
 				return;
 			}
