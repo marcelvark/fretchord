@@ -39,12 +39,14 @@ test('SVG diagrams of shifted shapes show the fret number and no zero row', () =
   equal(svg.includes('cx="0.5" cy="1.5"'), true);
 });
 
-test('SVG diagrams reserve space for one fret digit whether or not it is shown', () => {
+test('SVG diagrams use the same viewBox for unshifted and shifted shapes', () => {
   const unshifted = renderSvg([0, 4, 3, 2]);
   const shifted = renderSvg([3, 0, 6, 5]);
+  const twoDigit = renderSvg([0, 0, 10, 0]);
 
-  equal(unshifted.includes('viewBox="0 0 4.85 6"'), true);
-  equal(shifted.includes('viewBox="0 0 4.85 6"'), true);
+  for (const svg of [unshifted, shifted, twoDigit]) {
+    equal(svg.includes('viewBox="0 0 5.5 6"'), true);
+  }
 });
 
 test('SVG diagrams provide room for two-digit starting frets', () => {
@@ -66,7 +68,7 @@ test('fret 12 is displayed as 0 without changing its position', () => {
   equal(renderAscii('X', shape), 'X\n..xo\n*...0\n....\n....\n....\n.*..');
   equal(svg.includes('class="fret-number" x="4.2" y="1.5">0</text>'), true);
   equal(svg.includes('class="zero"'), false);
-  equal(svg.includes('viewBox="0 0 4.85 6"'), true);
+  equal(svg.includes('viewBox="0 0 5.5 6"'), true);
 });
 
 test('the first row holds open and muted strings instead of fretted notes', () => {

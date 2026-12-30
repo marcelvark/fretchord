@@ -2,8 +2,11 @@
 Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
-column. The app uses a centered, wide layout in landscape and fills the
-viewport height in portrait, with vertically scrolling rows of chords.
+column. The app uses a centered, wide layout in landscape and vertically
+scrolling rows of chords in portrait.
+Landscape aims for a 5:3 aspect ratio and is capped at 9:4 relative to the
+viewport height, leaving space at the sides on wider screens.
+Portrait stays between 9:20 and 3:4, leaving margins outside that range.
 In portrait, chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
 In landscape, use the grip button in the key, scale, comparison, or chord
@@ -51,15 +54,23 @@ Set `data-browser-layout` on the `html` element in `index.html` to `auto`,
 The default `auto` follows the viewport; the override does not rotate the
 screen and is ignored in PWA and local app layouts. The effective layout is
 also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
+The explicit browser portrait layout limits width to 3:5 of viewport height.
 
 Font families are defined in `:root` in `style.css`. Responsive toolbar,
-icon, and fretboard font sizes are defined on `#layout`. The portrait layout
-rule also provides toolbar font-size and height settings, overrides the
-fretboard font size, and sets its height separately. Set `--chords-per-row`
-in the portrait rule to size diagrams by width; chord names keep their
-landscape proportions, with optional overrides. Set `--layout-gap` in the
-default and portrait rules to adjust spacing between toolbar rows, the main
-content, and the fretboard.
+icon, and fretboard font sizes are defined on `#layout`. Toolbar font sizes
+scale with the layout width in both orientations; `--layout-toolbar-padding`
+sets horizontal spacing relative to that font size, and
+`--layout-toolbar-options-padding-block` controls the options' vertical inset.
+Fretboard font sizes also
+scale with layout width. In portrait, `--layout-fretboard-height` sets its
+height relative to app width (`40cqw`); landscape uses flexible height. The
+portrait layout also overrides toolbar and fretboard font sizes. Set `--chords-per-row`
+in the portrait rule to size diagrams by width. Diagrams reserve room for
+two-digit fret labels and use a fixed aspect ratio; `--chord-name-scale`
+sets name size relative to diagram width in each orientation. Names do not
+wrap, so check that they fit when changing fonts or chord types. Set
+`--layout-gap` in the default and portrait rules to adjust spacing between
+toolbar rows, the main content, and the fretboard.
 
 `npm run build` creates the production app and offline precache; `npm run preview`
 serves that build locally. The first visit must be online so the service worker can

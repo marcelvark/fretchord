@@ -89,10 +89,12 @@ html.local-app .browser-only {
 
 #layout {
 	--layout-aspect-ratio:      5 / 3;
-	--layout-toolbar-font-size: min(3.1cqw, 5.8cqh);
+	--layout-toolbar-font-size: 2.8cqw;
 	--layout-toolbar-icon-font-size: calc(var(--layout-toolbar-font-size) * 1.4);
-	--layout-toolbar-height:    2.5em;
-	--layout-fret-font-size:    min(3.1cqw, 6.0cqh);
+	--layout-toolbar-height:    2.0em;
+	--layout-toolbar-padding:   0.645em;
+	--layout-toolbar-options-padding-block: 0.15em;
+	--layout-fret-font-size:    3.0cqw;
 	--layout-reference-note-scale: 0.8;
 	--layout-gap:               1vw;
 
@@ -149,26 +151,27 @@ html.local-app .browser-only {
 		.title {
 			color: var(--theme-toolbar-labels);
 			font-weight: 600;
-			padding: 0 var(--layout-space-md);
+			padding: 0 var(--layout-toolbar-padding);
 			/* aligns text vertically */
 			align-items: center; display: flex;
 		}
 
 		.title {
 			font-size: 125%;
+			padding-inline: calc(var(--layout-toolbar-padding) / 1.25);
 		}
 
 		.build-label {
 			font-size: 50%;
 			font-weight: 500;
 			vertical-align: bottom;
-			margin-left: calc(2 * var(--layout-space-sm));
+			margin-left: calc(var(--layout-toolbar-padding) / 0.625);
 			white-space: nowrap;
 		}
 
 		.group {
 			flex: 0 0 auto; align-items: stretch; display: flex;
-			padding: 0 var(--layout-space-md);
+			padding: 0 var(--layout-toolbar-padding);
 
 			/* right-align the last group in each toolbar */
 			&:last-child {
@@ -178,12 +181,13 @@ html.local-app .browser-only {
 
 		.select-group { 
 			flex: 0 1 auto; align-items: stretch; display: flex; min-width: 0;
-			padding: 0 var(--layout-space-md); 
+			padding: 0 var(--layout-toolbar-padding);
 
 			.options {
 				background: var(--theme-toolbar-options);
 				flex: 0 1 auto; align-items: stretch; display: flex;
-				padding: var(--layout-space-xs); height: 100%; min-width: 0;
+				padding: var(--layout-toolbar-options-padding-block) calc(var(--layout-toolbar-padding) / 4);
+				height: 100%; min-width: 0;
 				overflow-x: auto;
 
 				> wa-button wa-icon {
@@ -209,7 +213,7 @@ html.local-app .browser-only {
 						display: flex; flex: 0 0 auto;
 						align-items: center; height: 100%; min-height: 100%;
 						font-size: var(--layout-toolbar-font-size); font-weight: 500;
-						padding: 0 var(--layout-space-md);
+						padding: 0 var(--layout-toolbar-padding);
 
 						&::part(label) { color: var(--theme-toolbar-options-text); }
 						&:state(checked) {
@@ -245,7 +249,7 @@ html.local-app .browser-only {
 				display: flex; flex: 0 0 auto;
 				align-items: center; height: 100%; min-height: 100%;
 				font-size: var(--layout-toolbar-font-size); font-weight: 500;
-				padding: 0 var(--layout-space-md);
+				padding: 0 var(--layout-toolbar-padding);
 
 				&::part(label) { color: var(--theme-toolbar-icons); }
 				&:state(checked) { background: var(--theme-toolbar-tab); }
@@ -266,7 +270,7 @@ html.local-app .browser-only {
 			&::part(base) {
 				color: var(--theme-toolbar-icons);
 				font-size: var(--layout-toolbar-font-size); font-weight: 500;
-				height: 100%; padding: 0 var(--layout-space-md);
+				height: 100%; padding: 0 var(--layout-toolbar-padding);
 			}
 		}
 
@@ -447,9 +451,12 @@ html.local-app .browser-only {
 			}
 
 			.chord {
-				--chord-name-scale: 0.16;
+				/* Matches the four-string SVG viewBox in diagram.js. */
+				--diagram-aspect-ratio: calc(5.5 / 6);
+				--chord-name-scale: 0.175;
 				--chord-name-line-height: 1.6;
-				--diagram-height: max(0px, calc((100cqh - 0.75rem) / (1 + var(--chord-name-scale) * var(--chord-name-line-height))));
+				--diagram-height: max(0px, calc((100cqh - 0.75rem) / (1 + var(--diagram-aspect-ratio) * var(--chord-name-scale) * var(--chord-name-line-height))));
+				--diagram-width: calc(var(--diagram-height) * var(--diagram-aspect-ratio));
 
 				box-sizing: border-box;
 				display: flex; flex-direction: column; align-items: flex-start;
@@ -501,9 +508,10 @@ html.local-app .browser-only {
 				.name {
 					align-self: flex-start;
 					color: var(--theme-chords-names);
-					font-size: calc(var(--diagram-height) * var(--chord-name-scale));
+					font-size: calc(var(--diagram-width) * var(--chord-name-scale));
 					font-weight: 500;
 					line-height: var(--chord-name-line-height);
+					white-space: nowrap;
 
 					.type { padding-left: 1px; font-family: var(--font-family-condensed); }
 				}
@@ -613,6 +621,9 @@ html.local-app .browser-only {
 						border-radius: 50%;
 						direction: ltr;
 						flex: 1;
+						display: flex;
+						align-items: center;
+						justify-content: center;
 					}
 
 					.note.in-scale {
@@ -685,16 +696,32 @@ wa-button[disabled] wa-icon {
 	color: var(--theme-toolbar-icons-disabled) !important;
 }
 
+html.layout-landscape #layout {
+	--layout-max-aspect-ratio: calc(9 / 4);
+	--layout-gap: min(1vw, calc(1dvh * var(--layout-max-aspect-ratio)));
+	max-width: calc(100dvh * var(--layout-max-aspect-ratio));
+	margin-inline: auto;
+}
+
+html.layout-portrait body > .help-dialog {
+	grid-area: 1 / 1;
+}
+
 html.layout-portrait {
 	#layout {
-		--layout-toolbar-font-size: clamp(14px, 5cqw, 20px);
-		--layout-toolbar-height: 2.5em;
-		--layout-gap: 2vw;
+		--layout-max-aspect-ratio: calc(3 / 4);
+		--layout-toolbar-font-size: 4.5cqw;
+		--layout-toolbar-height: 2.4em;
+		--layout-toolbar-padding: 0.4em;
+		--layout-toolbar-options-padding-block: 0.1em;
+		--layout-gap: min(2vw, calc(2dvh * var(--layout-max-aspect-ratio)));
 		--layout-fret-font-size: 4.5cqw;
-		--layout-fretboard-height: 45cqw;
+		--layout-fretboard-height: 40cqw;
 
-		aspect-ratio: auto;
-		height: 100dvh;
+		grid-area: 1 / 1;
+		aspect-ratio: 9 / 20;
+		max-width: calc(100dvh * var(--layout-max-aspect-ratio));
+		margin-inline: auto;
 
 		.landscape-only { display: none; }
 		nav.portrait-only { display: flex; }
@@ -734,12 +761,6 @@ html.layout-portrait {
 				--side-dot-radius: 1cqw;
 				min-height: 3cqw;
 			}
-
-			.fret .note {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			}
 		}
 
 		main #chords {
@@ -765,18 +786,18 @@ html.layout-portrait {
 			}
 
 			.chord {
+				--chord-name-scale: 0.2;
 				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
-				/* Match the SVG viewBox, including space for the fret number. */
-				--diagram-height: calc(var(--diagram-width) * 6 / 4.7);
 
 				flex-basis: calc(100cqw / var(--chords-per-row));
 				min-width: 0;
 
-				.diagram { width: var(--diagram-width); }
+				.diagram {
+					width: var(--diagram-width); height: auto;
+					svg { width: 100%; height: auto; }
+				}
 				.name {
 					max-width: 100%;
-					white-space: normal;
-					overflow-wrap: anywhere;
 				}
 			}
 		}
@@ -784,6 +805,6 @@ html.layout-portrait {
 }
 
 html:not(.pwa):not(.local-app)[data-browser-layout="portrait"] #layout {
-	max-width: 60dvh;
+	max-width: calc(100dvh * 3 / 5);
 	margin-inline: auto;
 }

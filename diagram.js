@@ -83,7 +83,6 @@ export function renderSvg(shape, tones = []) {
 		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="1.5">${fretLabel(firstFret)}</text>`);
 	}
 
-	const labelDigits = firstFret > 0 ? String(fretLabel(firstFret)).length : 1;
-	const width = columns + (LABEL_GAP + DIGIT_WIDTH * labelDigits);
+	const width = columns + LABEL_GAP + DIGIT_WIDTH * 2;
 	return `<svg viewBox="0 0 ${width} ${rowCount}" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
 }
