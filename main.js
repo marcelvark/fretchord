@@ -6,7 +6,7 @@ import {
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
-import { addChordToMychords, chordId, loadMychords, moveChordInMychords, normalizeMychordsIds, parseChordId, removeChordFromMychords, saveMychords } from './mychords.js';
+import { addChordToMychords, chordId, loadMychords, moveChordInMychords, MYCHORDS_STORAGE_KEY, normalizeMychordsIds, parseChordId, removeChordFromMychords, saveMychords } from './mychords.js';
 import { chordDragMethods } from './chord-drag.js';
 import { renderSvg } from './diagram.js';
 import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } from './scales.js';
@@ -151,11 +151,17 @@ Alpine.data('data', () => {
 		};
 		portraitMode.addEventListener('change', this.onOrientationChange);
 		displayMode.addEventListener('change', this.onOrientationChange);
+		this.onStorageChange = ({ key }) => {
+			// A null key means that all storage was cleared.
+			if (key === MYCHORDS_STORAGE_KEY || key === null) this.readMychords();
+		};
+		window.addEventListener('storage', this.onStorageChange);
 	},
 
 	destroy() {
 		portraitMode.removeEventListener('change', this.onOrientationChange);
 		displayMode.removeEventListener('change', this.onOrientationChange);
+		window.removeEventListener('storage', this.onStorageChange);
 		this.cancelChordTouch();
 		this.finishChordPointer();
 	},
@@ -255,9 +261,9 @@ Alpine.data('data', () => {
 		setTimeout(() => window.alert(message));
 	},
 
-	// Changes must start from the stored list, so retry a failed read first.
+	// Changes must start from the stored list, which another tab may have updated.
 	canChangeMychords() {
-		if (!this.mychordsError || this.readMychords()) return true;
+		if (this.readMychords()) return true;
 		this.alertMychords(this.mychordsErrorMessage);
 		return false;
 	},
