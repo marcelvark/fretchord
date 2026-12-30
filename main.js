@@ -408,12 +408,10 @@ Alpine.data('data', () => {
 			return this.comparisonSelectedChord !== null &&
 				this.displayedChords.some(chord => chord.name === this.comparisonSelectedChord);
 		}
-		return this.selectedChord !== null && (
-			this.toolbar === 'chordfinder'
-				? this.selectedChordMode === 'chordfinder' &&
-					this.displayedChords.some(chord => chord.name === this.selectedChord)
-				: this.selectedChordMode !== 'chordfinder'
-		);
+		// A selection hidden by the category tab is kept, but has no effect until it is shown again.
+		return this.selectedChord !== null &&
+			(this.selectedChordMode === 'chordfinder') === (this.toolbar === 'chordfinder') &&
+			this.displayedChords.some(chord => chord.name === this.selectedChord);
 	},
 
 	get activeSelectedChord() {
@@ -519,6 +517,7 @@ Alpine.data('data', () => {
 		this.settings.scale = this.comparison.scale;
 		this.comparison = original;
 		this.comparisonSelectedChord = null;
+		this.clearSelectedChordIfUnavailable();
 	},
 
 	toggleSound() {
@@ -564,7 +563,8 @@ Alpine.data('data', () => {
 
 	clearSelectedChordIfUnavailable() {
 		if (this.selectedChord !== null &&
-			!this.primaryChords.some(chord => chord.name === this.selectedChord)) {
+			!this.chordsForScale(this.scaleNotes, this.settings.scale, 'All')
+				.some(chord => chord.name === this.selectedChord)) {
 			this.selectedChord = null;
 			this.selectedChordMode = null;
 			this.chordSelectionLevel = 0;
@@ -977,10 +977,10 @@ Alpine.data('data', () => {
 		return this.chordsForScale(this.scaleNotes, this.settings.scale);
 	},
 
-	chordsForScale(notes, scale) {
-		const categories = this.selectedCategory === 'All'
+	chordsForScale(notes, scale, category = this.selectedCategory) {
+		const categories = category === 'All'
 			? Object.values(this.chordTypes)
-			: [this.chordTypes[this.selectedCategory]];
+			: [this.chordTypes[category]];
 		const scalePitchClasses = new Set(notes.map(note => this.noteIndex(note)));
 		const scaleSuggestions = this.scaleChordSuggestions[scale];
 

@@ -120,6 +120,10 @@ are excluded.
 
 When a chord is selected, other scale notes appear as smaller circles while
 colored chord notes remain full-size.
+In a category tab without the selected chord, the fretboard shows the scale
+full-size. The selection returns with its tab, unless another chord is selected.
+Changing or swapping the key or scale clears it only if the new scale lacks the
+chord.
 
 ### Left-handed view
 
