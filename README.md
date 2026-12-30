@@ -56,15 +56,14 @@ screen and is ignored in PWA and local app layouts. The effective layout is
 also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
 The explicit browser portrait layout limits width to 3:5 of viewport height.
 
-Font families are defined in `:root` in `style.css`. Responsive toolbar,
-icon, and fretboard font sizes are defined on `#layout`. Toolbar font sizes
-scale with the layout width in both orientations; `--layout-toolbar-padding`
+Font families are defined in `:root` in `style.css`. `--layout-font-size` on
+`#layout` sets the toolbar and fretboard font size relative to layout width;
+toolbar icons scale from it. `--layout-toolbar-padding`
 sets horizontal spacing relative to that font size, and
 `--layout-toolbar-options-padding-block` controls the options' vertical inset.
-Fretboard font sizes also
-scale with layout width. In portrait, `--layout-fretboard-height` sets its
-height relative to app width (`40cqw`); landscape uses flexible height. The
-portrait layout also overrides toolbar and fretboard font sizes. Set `--chords-per-row`
+In portrait, `--layout-fretboard-height` sets its
+height relative to app width (`45cqw`); landscape uses flexible height. The
+portrait layout also overrides `--layout-font-size`. Set `--chords-per-row`
 in the portrait rule to size diagrams by width. Diagrams reserve room for
 two-digit fret labels and use a fixed aspect ratio; `--chord-name-scale`
 sets name size relative to diagram width in each orientation. Names do not
