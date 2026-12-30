@@ -384,7 +384,7 @@
 								@touchend="endChordTouch($event)"
 								@touchcancel="cancelChordTouch()"
 								@contextmenu="if (touchChordDrag) $event.preventDefault()"
-								@click="if (!suppressChordClick) toggleChord(chord)"
+								@click="clickChord(chord)"
 								@keydown="handleChordKeydown($event, chord.name)"
 							>
 								<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>

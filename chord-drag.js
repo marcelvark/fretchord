@@ -123,6 +123,10 @@ export const chordDragMethods = {
 		this.moveActiveChordDrag(drag, event);
 	},
 
+	clickChord(chord) {
+		if (!this.suppressChordClick) this.toggleChord(chord);
+	},
+
 	suppressNextChordClick() {
 		this.suppressChordClick = true;
 		// The click that ends a drag follows the release before this timer runs.

@@ -28,6 +28,8 @@ function dragSubject(toolbar = 'explore') {
 		dragTarget: null,
 		target: null,
 		drops: [],
+		selected: [],
+		toggleChord(chord) { this.selected.push(chord.name); },
 		chordDragTarget() { return this.target; },
 		scrollChordDrag() {},
 		clearChordDrag() { this.draggedChord = null; this.dragTarget = null; },
@@ -71,10 +73,12 @@ test('mouse movement activates the shared drag and drops without selecting the c
 	subject.endChordPointer(pointerEvent(30, 40));
 	deepStrictEqual(subject.drops, [{ id: '0:', action: 'add' }]);
 	equal(subject.pointerChordDrag, null);
-	equal(subject.suppressChordClick, true);
+	subject.clickChord({ name: 'C' });
+	deepStrictEqual(subject.selected, []);
 	equal(start.currentTarget.hasPointerCapture(), false);
 	t.mock.timers.tick(0);
-	equal(subject.suppressChordClick, false);
+	subject.clickChord({ name: 'C' });
+	deepStrictEqual(subject.selected, ['C']);
 });
 
 test('pointer clicks, touch pointers and secondary buttons do not start a drag', () => {
@@ -85,6 +89,8 @@ test('pointer clicks, touch pointers and secondary buttons do not start a drag',
 	subject.startChordPointer(pointerEvent(10, 10), { root: 'C', type: '' });
 	subject.endChordPointer(pointerEvent(10, 10));
 	equal(subject.suppressChordClick, false);
+	subject.clickChord({ name: 'C' });
+	deepStrictEqual(subject.selected, ['C']);
 	deepStrictEqual(subject.drops, []);
 });
 
@@ -120,7 +126,8 @@ test('cancelling an active pointer drag prevents its drop and following click', 
 	equal(subject.draggedChord, null);
 	subject.endChordPointer(pointerEvent(40, 50, { pointerType: 'pen' }));
 	deepStrictEqual(subject.drops, []);
-	equal(subject.suppressChordClick, true);
+	subject.clickChord({ name: 'C' });
+	deepStrictEqual(subject.selected, []);
 	equal(subject.pointerChordDrag, null);
 });
 
@@ -216,9 +223,11 @@ test('releasing a held chord without moving suppresses the following click', t =
 	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
 	t.mock.timers.tick(350);
 	subject.endChordTouch(touchEvent(10, 10));
-	equal(subject.suppressChordClick, true);
+	subject.clickChord({ name: 'C' });
+	deepStrictEqual(subject.selected, []);
 	t.mock.timers.tick(0);
-	equal(subject.suppressChordClick, false);
+	subject.clickChord({ name: 'C' });
+	deepStrictEqual(subject.selected, ['C']);
 });
 
 test('touch dragging a chord from My chords onto another chord reuses reorder handling', t => {
