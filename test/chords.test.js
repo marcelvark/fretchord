@@ -92,6 +92,9 @@ test('wide shapes are removed before the shape limit is applied', () => {
 test('shapes spanning six frets are excluded from five-fret diagrams', () => {
   const shapes = generateChordShapes({ root: 'C', intervals: chordIntervals['5'] });
 
+  // The checks for wide shapes would also pass if no shapes were generated.
+  equal(shapes.length, 10);
+  deepStrictEqual(shapes[0], [0, 0, 3, 3]);
   equal(shapes.some(shape => shape.join(',') === '0,0,8,3'), false);
   equal(shapes.every(shape => {
     const fretted = shape.filter(fret => fret > 0);
