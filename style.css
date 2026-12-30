@@ -80,8 +80,8 @@ html.local-app .browser-only {
 	box-sizing: border-box;
 	z-index: 100;
 	pointer-events: none;
-	background: color-mix(in srgb, var(--theme-app-focus) 50%, transparent);
-	color: var(--theme-app-text);
+	background: var(--theme-dialog);
+	color: var(--theme-dialog-text);
 	font-size: clamp(12px, calc(var(--preview-width) * 0.2), 24px);
 	font-weight: 600;
 	padding: 0.2em;
@@ -495,10 +495,6 @@ html.local-app .browser-only {
 				}
 
 				&.dragging { opacity: 0.45; }
-				&.drop-target {
-					outline: 2px solid var(--theme-toolbar-tab);
-					outline-offset: -2px;
-				}
 
 				.name {
 					align-self: flex-start;
@@ -518,6 +514,12 @@ html.local-app .browser-only {
 					.fret-number {
 						fill: var(--theme-app-focus-text) !important;
 					}
+				}
+
+				&.drop-target {
+					background: var(--theme-dialog-text) !important;
+					> :not(.name) { opacity: 0; }
+					> .name { color: var(--theme-dialog); }
 				}
 
 				&.comparison-primary { --comparison-chord-color: var(--theme-frets-notes-note0); }
