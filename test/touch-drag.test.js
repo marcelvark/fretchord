@@ -210,6 +210,17 @@ test('holding and dragging to the toolbar drops the chord and suppresses a tap',
 	equal(subject.draggedChord, null);
 });
 
+test('releasing a held chord without moving suppresses the following click', t => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	const subject = dragSubject();
+	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
+	t.mock.timers.tick(350);
+	subject.endChordTouch(touchEvent(10, 10));
+	equal(subject.suppressChordClick, true);
+	t.mock.timers.tick(0);
+	equal(subject.suppressChordClick, false);
+});
+
 test('touch dragging a chord from My chords onto another chord reuses reorder handling', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
 	const subject = dragSubject('mychords');

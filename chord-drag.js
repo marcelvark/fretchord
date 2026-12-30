@@ -123,13 +123,17 @@ export const chordDragMethods = {
 		this.moveActiveChordDrag(drag, event);
 	},
 
+	suppressNextChordClick() {
+		this.suppressChordClick = true;
+		// The click that ends a drag follows the release before this timer runs.
+		setTimeout(() => { this.suppressChordClick = false; }, 0);
+	},
+
 	endChordPointer(event) {
 		const drag = this.pointerChordDrag;
 		if (!drag || drag.pointerId !== event.pointerId) return;
 		if (drag.active || drag.cancelled) {
-			this.suppressChordClick = true;
-			// A pointer-generated click follows pointerup before the next task.
-			setTimeout(() => { this.suppressChordClick = false; }, 0);
+			this.suppressNextChordClick();
 			if (drag.active) this.dropActiveChordDrag(event);
 		}
 		this.finishChordPointer();
@@ -203,6 +207,7 @@ export const chordDragMethods = {
 
 		if (drag.active) {
 			event.preventDefault();
+			this.suppressNextChordClick();
 			this.dropActiveChordDrag(touch);
 		}
 		this.cancelChordTouch();
