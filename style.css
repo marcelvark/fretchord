@@ -302,10 +302,12 @@ html.local-app .browser-only {
 			min-width: 0;
 			align-items: center;
 			justify-content: center;
+			background: var(--theme-app-focus);
+			wa-icon { color: var(--theme-app-focus-text); }
 
 			&.drop-target {
-				background: var(--theme-toolbar-tab);
-				wa-icon { color: var(--theme-toolbar-tab-text); }
+				background: var(--theme-dialog-text);
+				wa-icon { color: var(--theme-dialog); }
 			}
 		}
 
