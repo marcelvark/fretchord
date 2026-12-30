@@ -4,7 +4,7 @@ import { playbackPlan, resonantPair } from './audio-notes.js';
 const config = {
 	// (bracketed values are examples, not limits)
 	// (edit volume and lookAhead if audio jitters or drops notes)
-	volume: 0,           // String volume [dB]   [-12, 0]         quieter/louder (loud may clip sound)
+	volume: -2,          // String volume [dB]   [-12, 0]         quieter/louder (loud may clip sound)
 	lookAhead: 0.05,     // Scheduling ahead [s] [0.05, 0.1]      faster/more reliable audio
 	attackNoise: 1.2,    // Noise burst          [0.2, 2]         short/longer and noisier
 	baseDampening: 1000, // Cutoff [Hz]          [600, 4000]      darker/bright (string offsets apply)
