@@ -64,7 +64,7 @@ sets horizontal spacing relative to that font size, and
 In portrait, `--layout-fretboard-height` is capped at `12rem` and otherwise
 scales with app width (`50cqw`); landscape uses flexible height. The portrait
 layout also caps `--layout-font-size` at `1.2rem`. The portrait chord count
-grows from 6 to 9 per row as the chord area widens. Adjust the `clamp()`
+grows from 5 to 8 per row as the chord area widens. Adjust the `clamp()`
 limits, offset, or `7.5rem` step in the portrait `--chords-per-row` formula;
 older browsers fall back to the fixed value on `#layout`. Diagrams use a fixed aspect
 ratio and show frets through 12 with single-digit starting labels;

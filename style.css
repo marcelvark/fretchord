@@ -711,7 +711,7 @@ html.layout-portrait {
 		--layout-toolbar-padding: 0.4em;
 		--layout-toolbar-options-padding-block: 0.1em;
 		--layout-fretboard-height: min(50cqw, 12rem);
-		--chords-per-row: 6;
+		--chords-per-row: 5;
 
 		grid-area: 1 / 1;
 		aspect-ratio: 9 / 20;
@@ -781,7 +781,7 @@ html.layout-portrait {
 				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
 
 				@supports (width: calc(1px / 1px * 1px)) and (width: round(down, 2px, 1px)) {
-					--chords-per-row: clamp(6, round(down, 3 + 100cqw / 7.5rem, 1), 9);
+					--chords-per-row: clamp(5, round(down, 2 + 100cqw / 7.5rem, 1), 8);
 				}
 
 				flex-basis: calc(100cqw / var(--chords-per-row));
