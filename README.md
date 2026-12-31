@@ -61,10 +61,12 @@ Font families are defined in `:root` in `style.css`. `--layout-font-size` on
 text uses 90% of that size, and toolbar icons scale from it. `--layout-toolbar-padding`
 sets horizontal spacing relative to that font size, and
 `--layout-toolbar-options-padding-block` controls the options' vertical inset.
-In portrait, `--layout-fretboard-height` sets its
-height relative to app width (`45cqw`); landscape uses flexible height. The
-portrait layout also overrides `--layout-font-size`. Set `--chords-per-row`
-in the portrait rule to size diagrams by width. Diagrams use a fixed aspect
+In portrait, `--layout-fretboard-height` is capped at `12rem` and otherwise
+scales with app width (`50cqw`); landscape uses flexible height. The portrait
+layout also caps `--layout-font-size` at `1.2rem`. The portrait chord count
+grows from 6 to 9 per row as the chord area widens. Adjust the `clamp()`
+limits, offset, or `7.5rem` step in the portrait `--chords-per-row` formula;
+older browsers fall back to the fixed value on `#layout`. Diagrams use a fixed aspect
 ratio and show frets through 12 with single-digit starting labels;
 `--chord-name-scale` sets name size relative to diagram width in each orientation. Names do not
 wrap, so check that they fit when changing fonts or chord types. Set

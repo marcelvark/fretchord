@@ -706,12 +706,12 @@ html.layout-portrait body > .help-dialog {
 html.layout-portrait {
 	#layout {
 		--layout-max-aspect-ratio: calc(3 / 4);
-		--layout-font-size: 4.8cqw;
+		--layout-font-size: min(4.8cqw, 1.2rem);
 		--layout-toolbar-height: 2.4em;
 		--layout-toolbar-padding: 0.4em;
 		--layout-toolbar-options-padding-block: 0.1em;
-		--layout-fretboard-height: 50cqw;
-		--chords-per-row: 4;
+		--layout-fretboard-height: min(50cqw, 12rem);
+		--chords-per-row: 6;
 
 		grid-area: 1 / 1;
 		aspect-ratio: 9 / 20;
@@ -753,7 +753,7 @@ html.layout-portrait {
 			#fretboard { flex: none; height: var(--layout-fretboard-height); }
 
 			#fretboard #side-dots {
-				--side-dot-radius: 1cqw;
+				--side-dot-radius: min(1cqw, 0.3rem);
 			}
 		}
 
@@ -779,6 +779,10 @@ html.layout-portrait {
 			.chord {
 				--chord-name-scale: 0.2;
 				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
+
+				@supports (width: calc(1px / 1px * 1px)) and (width: round(down, 2px, 1px)) {
+					--chords-per-row: clamp(6, round(down, 3 + 100cqw / 7.5rem, 1), 9);
+				}
 
 				flex-basis: calc(100cqw / var(--chords-per-row));
 				min-width: 0;
