@@ -410,7 +410,7 @@ html.local-app .browser-only {
 
 		.chord-legend {
 			color: var(--theme-app-text); 
-			font-size: 13px;
+			font-size: 15px;
 			writing-mode: vertical-rl;
 			/* Some phones draw ⬤ upright in vertical text, adding space around it. */
 			text-orientation: sideways;
@@ -451,7 +451,7 @@ html.local-app .browser-only {
 
 			.chord {
 				/* Matches the four-string SVG viewBox in diagram.js. */
-				--diagram-aspect-ratio: calc(5.5 / 6);
+				--diagram-aspect-ratio: calc(4.8 / 6);
 				--chord-name-scale: 0.175;
 				--chord-name-line-height: 1.6;
 				--diagram-height: max(0px, calc((100cqh - var(--layout-space-xs) - var(--layout-space-sm)) / (1 + var(--diagram-aspect-ratio) * var(--chord-name-scale) * var(--chord-name-line-height))));
@@ -501,8 +501,6 @@ html.local-app .browser-only {
 						}
 					}
 				}
-
-				&.dragging { opacity: 0.45; }
 
 				.name {
 					align-self: flex-start;
@@ -612,7 +610,7 @@ html.local-app .browser-only {
 
 				.fret {
 					/* border: 1px solid transparent; */
-					font-size: var(--layout-font-size); font-weight: 500;
+					font-size: calc(var(--layout-font-size) * 0.9); font-weight: 500;
 					display: flex;
 
 					.note {
@@ -712,7 +710,7 @@ html.layout-portrait {
 		--layout-toolbar-height: 2.4em;
 		--layout-toolbar-padding: 0.4em;
 		--layout-toolbar-options-padding-block: 0.1em;
-		--layout-fretboard-height: 45cqw;
+		--layout-fretboard-height: 50cqw;
 		--chords-per-row: 4;
 
 		grid-area: 1 / 1;

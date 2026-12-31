@@ -57,16 +57,16 @@ also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
 The explicit browser portrait layout limits width to 3:5 of viewport height.
 
 Font families are defined in `:root` in `style.css`. `--layout-font-size` on
-`#layout` sets the toolbar and fretboard font size relative to layout width;
-toolbar icons scale from it. `--layout-toolbar-padding`
+`#layout` sets the toolbar font size relative to layout width; fretboard
+text uses 90% of that size, and toolbar icons scale from it. `--layout-toolbar-padding`
 sets horizontal spacing relative to that font size, and
 `--layout-toolbar-options-padding-block` controls the options' vertical inset.
 In portrait, `--layout-fretboard-height` sets its
 height relative to app width (`45cqw`); landscape uses flexible height. The
 portrait layout also overrides `--layout-font-size`. Set `--chords-per-row`
-in the portrait rule to size diagrams by width. Diagrams reserve room for
-two-digit fret labels and use a fixed aspect ratio; `--chord-name-scale`
-sets name size relative to diagram width in each orientation. Names do not
+in the portrait rule to size diagrams by width. Diagrams use a fixed aspect
+ratio and show frets through 12 with single-digit starting labels;
+`--chord-name-scale` sets name size relative to diagram width in each orientation. Names do not
 wrap, so check that they fit when changing fonts or chord types. Set
 `--layout-gap` in the default and portrait rules to adjust spacing between
 toolbar rows, the main content, and the fretboard.

@@ -1,4 +1,4 @@
-import { CHORD_DIAGRAM_ROWS } from './chords.js';
+import { CHORD_DIAGRAM_ROWS, CHORD_MAX_FRET } from './chords.js';
 
 /*
 	Lays out a chord shape (one fret per string, -1 muted, 0 open) as a grid of
@@ -8,11 +8,17 @@ import { CHORD_DIAGRAM_ROWS } from './chords.js';
 	Cell kinds: 'mute', 'open', 'dot', 'empty'.
 */
 export function layoutDiagram(shape) {
+	if (shape.some(fret => !Number.isInteger(fret) || fret < -1 || fret > CHORD_MAX_FRET)) {
+		throw new RangeError(`Chord frets must be integers between -1 and ${CHORD_MAX_FRET}`);
+	}
+
 	const fretted = shape.filter(fret => fret > 0);
 	const highest = fretted.length ? Math.max(...fretted) : 0;
 	const lowest = fretted.length ? Math.min(...fretted) : 0;
+	const frettedRows = CHORD_DIAGRAM_ROWS - 1;
+	const lastFirstFret = CHORD_MAX_FRET - frettedRows + 1;
 
-	const firstFret = highest >= CHORD_DIAGRAM_ROWS ? lowest : 0;
+	const firstFret = highest >= CHORD_DIAGRAM_ROWS ? Math.min(lowest, lastFirstFret) : 0;
 
 	const rows = Array.from({ length: CHORD_DIAGRAM_ROWS }, (_, row) =>
 		shape.map(fret => {
@@ -26,7 +32,6 @@ export function layoutDiagram(shape) {
 }
 
 const ASCII_CELLS = { mute: 'x', open: 'o', dot: '*' };
-const fretLabel = fret => fret === 12 ? 0 : fret;
 
 export function renderAscii(name, shape) {
 	const { firstFret, rows } = layoutDiagram(shape);
@@ -34,15 +39,15 @@ export function renderAscii(name, shape) {
 
 	const lines = rows.map((cells, row) =>
 		cells.map(cell => ASCII_CELLS[cell] ?? (row === 0 ? emptyHeader : '.')).join('') +
-		(row === 1 && firstFret > 0 ? fretLabel(firstFret) : '')
+		(row === 1 && firstFret > 0 ? firstFret : '')
 	);
 
 	return [name, ...lines].join('\n');
 }
 
 // SVG units: one cell is 1x1; the fret number sits right of the string columns.
-const LABEL_GAP = 0.2;
-const DIGIT_WIDTH = 0.65;
+const LABEL_GAP = 0.1;
+const LABEL_WIDTH = 0.7;
 const DOT_RADIUS = 0.3;
 const OPEN_RADIUS = 0.25;
 const MUTE_SIZE = 0.2;
@@ -80,9 +85,9 @@ export function renderSvg(shape, tones = []) {
 	}));
 
 	if (firstFret > 0) {
-		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="1.5">${fretLabel(firstFret)}</text>`);
+		parts.push(`<text class="fret-number" x="${columns + LABEL_GAP}" y="1.5">${firstFret}</text>`);
 	}
 
-	const width = columns + LABEL_GAP + DIGIT_WIDTH * 2;
+	const width = columns + LABEL_GAP + LABEL_WIDTH;
 	return `<svg viewBox="0 0 ${width} ${rowCount}" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
 }

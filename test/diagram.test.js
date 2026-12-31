@@ -1,4 +1,4 @@
-import { deepStrictEqual, equal } from 'node:assert/strict';
+import { deepStrictEqual, equal, throws } from 'node:assert/strict';
 import { test } from 'node:test';
 import { layoutDiagram, renderAscii, renderSvg } from '../diagram.js';
 
@@ -33,7 +33,7 @@ test('SVG diagrams draw dots, open rings and muted crosses with tone classes', (
 test('SVG diagrams of shifted shapes show the fret number and no zero row', () => {
   const svg = renderSvg([3, 0, 6, 5]);
 
-  equal(svg.includes('<text class="fret-number" x="4.2" y="1.5">3</text>'), true);
+  equal(svg.includes('<text class="fret-number" x="4.1" y="1.5">3</text>'), true);
   equal(svg.includes('class="zero"'), false);
   equal(svg.includes('class="open"'), true);
   equal(svg.includes('cx="0.5" cy="1.5"'), true);
@@ -42,33 +42,40 @@ test('SVG diagrams of shifted shapes show the fret number and no zero row', () =
 test('SVG diagrams use the same viewBox for unshifted and shifted shapes', () => {
   const unshifted = renderSvg([0, 4, 3, 2]);
   const shifted = renderSvg([3, 0, 6, 5]);
-  const twoDigit = renderSvg([0, 0, 10, 0]);
+  const highFrets = renderSvg([0, 0, 10, 0]);
 
-  for (const svg of [unshifted, shifted, twoDigit]) {
-    equal(svg.includes('viewBox="0 0 5.5 6"'), true);
+  for (const svg of [unshifted, shifted, highFrets]) {
+    equal(svg.includes('viewBox="0 0 4.8 6"'), true);
   }
 });
 
-test('SVG diagrams provide room for two-digit starting frets', () => {
-  const svg = renderSvg([0, 0, 10, 0]);
-
-  equal(svg.includes('viewBox="0 0 5.5 6"'), true);
-  equal(svg.includes('x="4.2" y="1.5">10</text>'), true);
-  equal(renderAscii('X', [0, 0, 10, 0]), 'X\noo.o\n..*.10\n....\n....\n....\n....');
-});
-
-test('fret 12 is displayed as 0 without changing its position', () => {
-  const shape = [12, 16, -1, 0];
+test('high-position diagrams start at fret 8 and retain frets 10 through 12', () => {
+  const shape = [10, 11, 12, 0];
   const { firstFret, rows } = layoutDiagram(shape);
   const svg = renderSvg(shape);
 
-  equal(firstFret, 12);
-  deepStrictEqual(rows[0], ['empty', 'empty', 'mute', 'open']);
-  deepStrictEqual(rows[1], ['dot', 'empty', 'empty', 'empty']);
-  equal(renderAscii('X', shape), 'X\n..xo\n*...0\n....\n....\n....\n.*..');
-  equal(svg.includes('class="fret-number" x="4.2" y="1.5">0</text>'), true);
+  equal(firstFret, 8);
+  deepStrictEqual(rows[0], ['empty', 'empty', 'empty', 'open']);
+  deepStrictEqual(rows[3], ['dot', 'empty', 'empty', 'empty']);
+  deepStrictEqual(rows[4], ['empty', 'dot', 'empty', 'empty']);
+  deepStrictEqual(rows[5], ['empty', 'empty', 'dot', 'empty']);
+  equal(renderAscii('X', shape), 'X\n...o\n....8\n....\n*...\n.*..\n..*.');
+  equal(svg.includes('class="fret-number" x="4.1" y="1.5">8</text>'), true);
+  equal(svg.includes('cx="2.5" cy="5.5"'), true);
   equal(svg.includes('class="zero"'), false);
-  equal(svg.includes('viewBox="0 0 5.5 6"'), true);
+});
+
+test('high starting positions are limited without shifting lower positions', () => {
+  equal(layoutDiagram([7, 0, 0, 0]).firstFret, 7);
+  for (const fret of [8, 9, 10, 11, 12]) {
+    equal(layoutDiagram([fret, 0, 0, 0]).firstFret, 8);
+  }
+});
+
+test('diagram frets must be valid positions on the fretboard', () => {
+  for (const fret of [-2, 1.5, 13]) {
+    throws(() => layoutDiagram([0, 0, fret, 0]), RangeError);
+  }
 });
 
 test('the first row holds open and muted strings instead of fretted notes', () => {
