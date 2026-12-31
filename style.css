@@ -111,7 +111,7 @@ html.local-app .browser-only {
 
 		&::before {
 			content: '';
-			position: absolute; inset: 15%;
+			position: absolute; inset: 35%;
 			background: var(--rotate-icon) center / contain no-repeat;
 			opacity: 0.25;
 		}
@@ -371,6 +371,10 @@ html.local-app .browser-only {
 			}
 		}
 
+		&.toolbar {
+			.group:last-child { margin-left: 0; }
+		}
+
 		&.explore {
 			overflow-x: auto;
 		}
@@ -405,6 +409,7 @@ html.local-app .browser-only {
 	main {
 		display: grid;
 		min-width: 0; min-height: 0;
+		padding-bottom: var(--layout-gap);
 
 		&.explore-page {
 			grid-template-columns: minmax(0, 1fr);
@@ -420,14 +425,6 @@ html.local-app .browser-only {
 				background: var(--placeholder-icon) center / contain no-repeat;
 				opacity: 0.25;
 				pointer-events: none;
-			}
-
-			.quick-controls {
-				height: var(--layout-toolbar-height);
-				padding-bottom: var(--layout-toolbar-padding);
-				overflow-x: auto; overflow-y: hidden;
-
-				wa-button { font-size: inherit; height: 100%; }
 			}
 		}
 
@@ -482,7 +479,7 @@ html.local-app .browser-only {
 			font-size: 15px;
 			flex: 0 0 auto; white-space: nowrap;
 			margin-top: auto;
-			padding: var(--layout-space-md);
+			padding: var(--layout-space-sm);
 
 			.note0 { color: var(--theme-frets-notes-note0); }
 			.note1 { color: var(--theme-frets-notes-note1); }

@@ -362,20 +362,22 @@
 					</div>
 				</section>
 			</section>
-			<nav class="quick-controls" aria-label="Quick controls">
-				<wa-button @click="fretboardVisible = !fretboardVisible"
-					:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
-					size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.hand" :class="{ off: !fretboardVisible }"
-						:label="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"></wa-icon>
-				</wa-button>
-				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
-						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
-				</wa-button>
-				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
-				</wa-button>
+			<nav class="toolbar" aria-label="Quick controls">
+				<div class="group">
+					<wa-button @click="fretboardVisible = !fretboardVisible"
+						:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
+						size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.hand" :class="{ off: !fretboardVisible }"
+							:label="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"></wa-icon>
+					</wa-button>
+					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
+							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
+					</wa-button>
+					<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
+					</wa-button>
+				</div>
 			</nav>
 		</main>
 		
