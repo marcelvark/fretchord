@@ -135,14 +135,13 @@ html.local-app .browser-only {
 }
 
 #layout {
-	--layout-font-size:         min(4.8cqw, 1.2rem);
+	--layout-font-size:         min(4.8cqw, 1.3rem);
 	--layout-toolbar-icon-font-size: calc(var(--layout-font-size) * 1.4);
 	--layout-toolbar-height:    2.4em;
 	--layout-toolbar-padding:   0.4em;
 	--layout-toolbar-options-padding-block: 0.1em;
 	--layout-fretboard-height:  min(50cqw, 12rem);
 	--layout-reference-note-scale: 0.8;
-	--layout-gap:               5px;
 	--chords-per-row:           6;
 
 	--layout-space-md:          2cqw;
@@ -155,7 +154,7 @@ html.local-app .browser-only {
 	grid-template-columns: minmax(0, 1fr); 
 	grid-template-rows: auto minmax(0, 1fr); 
 	display: grid;
-	row-gap: var(--layout-gap);
+	row-gap: var(--layout-space-md);
 	container-type: inline-size;
 	width: 100%;
 	/* Keeps a portrait column on wide desktop windows. */
@@ -409,12 +408,12 @@ html.local-app .browser-only {
 	main {
 		display: grid;
 		min-width: 0; min-height: 0;
-		padding-bottom: var(--layout-gap);
+		padding-bottom: var(--layout-space-md);
 
 		&.explore-page {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: minmax(0, 1fr) auto auto;
-			row-gap: var(--layout-gap);
+			row-gap: var(--layout-space-md);
 			position: relative;
 
 			&.fretboard-hidden { grid-template-rows: minmax(0, 1fr) auto; }
@@ -431,7 +430,7 @@ html.local-app .browser-only {
 		&.home-page {
 			background: var(--theme-toolbar);
 
-			grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			align-content: start; justify-items: start;
 			color: var(--theme-app-text);
 			font-size: var(--layout-font-size);
@@ -443,7 +442,6 @@ html.local-app .browser-only {
 			}
 
 			.menu {
-				grid-column: 1; grid-row: 2;
 				display: flex; flex-direction: column; align-items: flex-start;
 				min-width: 0; padding-left: var(--layout-space-md);
 
@@ -453,18 +451,6 @@ html.local-app .browser-only {
 						height: auto; min-height: calc(var(--layout-font-size) * 2.5);
 						white-space: normal;
 					}
-				}
-			}
-
-			.group {
-				grid-column: 1; grid-row: 1;
-				display: flex; flex-direction: row; align-items: center; justify-self: end;
-				padding: 0 var(--layout-space-md);
-				wa-button::part(base) { padding: 0 var(--layout-space-md); }
-				wa-icon {
-					color: var(--theme-toolbar-icons);
-					font-size: var(--layout-toolbar-icon-font-size);
-					&.off { color: var(--theme-toolbar-icons-off); }
 				}
 			}
 		}
@@ -496,7 +482,7 @@ html.local-app .browser-only {
 			flex: 1;
 			width: 100%;
 			min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; white-space: nowrap;
-			padding: 0 var(--layout-space-sm);
+			padding: 0 var(--layout-space-md);
 
 			.storage-error {
 				align-self: center;
@@ -645,7 +631,7 @@ html.local-app .browser-only {
 			#fretboard {
 				grid-template-rows: repeat(4, minmax(0, 1fr)) auto; display: grid;
 				flex: none; height: var(--layout-fretboard-height);
-				padding: var(--layout-space-sm) var(--layout-space-md) 0;
+				padding: var(--layout-space-md) var(--layout-space-md) 0;
 
 				&.selected { background: var(--theme-app-focus); }
 
