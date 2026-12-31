@@ -31,11 +31,6 @@ button. Keyboard users can press `F` on a chord to add it,
 A translucent preview follows the dragged chord. On touchscreens, press and hold
 a diagram briefly before dragging; swipe normally to scroll the chord list. While
 reordering, drag near an edge of the chord list to scroll it.
-How-to dialogs appear when opening the Explorer, My chords, key and scale
-selection, scale comparison, chord and scale finding, and tuning selection.
-Close or Escape dismisses a dialog until its page is next opened; Got it
-remembers the dismissal in browser storage. Use Configure How-to dialogs on the
-Home page to make all of them appear again (OK) or hide them all (Dismiss all).
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
 
@@ -87,7 +82,7 @@ the app is installed; an installed app opened in a browser tab has no class.
 
 The default palette and app theme variables are in `themes/default.css`;
 Web Awesome overrides remain in `style.css`. Hover colors are controlled by
-`--theme-hover` and `--theme-hover-zero`; dialog colors use `--theme-dialog`
+`--theme-hover` and `--theme-hover-zero`; the drag preview uses `--theme-dialog`
 and `--theme-dialog-text`.
 
 To add a theme, load its stylesheet after the default stylesheet in

@@ -22,13 +22,6 @@
 	font-family: var(--wa-font-family-body);
 }
 
-.help-dialog {
-	color: var(--theme-dialog-text);
-
-	&::part(dialog) { background: var(--theme-dialog); }
-	wa-icon { font-size: 1em; vertical-align: -0.125em; }
-}
-
 html {
 	background: var(--theme-app);
 }
@@ -99,10 +92,7 @@ html.local-app .browser-only {
 
 /* Phones and tablets held sideways; desktop windows have a fine pointer. */
 @media (orientation: landscape) and (pointer: coarse) and (hover: none) {
-	/* Unlike z-index, this also hides what is in the top layer. */
 	body > :not(.rotate-screen) { visibility: hidden !important; }
-	/* Web Awesome's dialog overrides an inherited visibility. */
-	body > wa-dialog { display: none !important; }
 
 	.rotate-screen {
 		display: block;
@@ -743,8 +733,4 @@ button:disabled {
 
 wa-button[disabled] wa-icon {
 	color: var(--theme-toolbar-icons-disabled) !important;
-}
-
-body > .help-dialog {
-	grid-area: 1 / 1;
 }

@@ -1,7 +1,7 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
-	faCircleHalfStroke, faCircleInfo, faCircleQuestion, faCompass, faEllipsisVertical, faGuitar,
+	faCircleHalfStroke, faCircleInfo, faCompass, faEllipsisVertical, faGuitar,
 	faHand, faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faRotate, faSquareCheck, faTrash,
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
@@ -14,13 +14,11 @@ import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
 import { watchPwaDisplayMode } from './pwa.js';
-import { dismissAllHelpDialogs, helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs } from './help-dialogs.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/badge/badge.js';
 import '@awesome.me/webawesome/dist/components/button/button.js';
-import '@awesome.me/webawesome/dist/components/dialog/dialog.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
@@ -61,7 +59,6 @@ const icons = {
 	circleHalfStroke: iconSrc(faCircleHalfStroke),
 	xmark: iconSrc(faXmark),
 	circleInfo: iconSrc(faCircleInfo),
-	circleQuestion: iconSrc(faCircleQuestion),
 	hand: iconSrc(faHand),
 	handPointRight: iconSrc(faHandPointRight),
 	keyboard: iconSrc(faKeyboard),
@@ -135,12 +132,6 @@ Alpine.data('data', () => {
 
 	init() {
 		this.readMychords();
-		this.$watch('toolbar', (toolbar, previousToolbar) => {
-			if (helpDialogForToolbar(toolbar) !== helpDialogForToolbar(previousToolbar)) {
-				this.showHelpDialog(toolbar);
-			}
-		});
-		this.$nextTick(() => this.showHelpDialog(this.toolbar));
 		this.onStorageChange = ({ key }) => {
 			// A null key means that all storage was cleared.
 			if (key === MYCHORDS_STORAGE_KEY || key === null) this.readMychords();
@@ -152,46 +143,6 @@ Alpine.data('data', () => {
 		window.removeEventListener('storage', this.onStorageChange);
 		this.cancelChordTouch();
 		this.finishChordPointer();
-	},
-
-	showHelpDialog(toolbar) {
-		const dialog = helpDialogForToolbar(toolbar);
-		if (!dialog) return;
-		try {
-			if (loadDismissedHelpDialogs(window.localStorage).has(dialog)) return;
-		} catch (error) {
-			console.error('Unable to load how-to dialog dismissals:', error);
-		}
-		this.$refs[dialog].open = true;
-	},
-
-	dismissHelpDialog(dialog) {
-		try {
-			const dismissed = loadDismissedHelpDialogs(window.localStorage);
-			dismissed.add(dialog);
-			saveDismissedHelpDialogs(window.localStorage, dismissed);
-		} catch (error) {
-			console.error('Unable to save how-to dialog dismissal:', error);
-			window.alert('Unable to save the how-to dialog dismissal.');
-		}
-	},
-
-	resetHelpDialogs() {
-		try {
-			resetDismissedHelpDialogs(window.localStorage);
-		} catch (error) {
-			console.error('Unable to reset how-to dialogs:', error);
-			window.alert('Unable to reset how-to dialogs.');
-		}
-	},
-
-	dismissAllHelpDialogs() {
-		try {
-			dismissAllHelpDialogs(window.localStorage);
-		} catch (error) {
-			console.error('Unable to dismiss how-to dialogs:', error);
-			window.alert('Unable to dismiss how-to dialogs.');
-		}
 	},
 
 	openMychords() {
