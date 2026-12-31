@@ -89,9 +89,9 @@ html.local-app .browser-only {
 
 #layout {
 	--layout-aspect-ratio:      5 / 3;
-	--layout-font-size:         2.8cqw;
+	--layout-font-size:         min(2.8cqw, 1.2rem);
 	--layout-toolbar-icon-font-size: calc(var(--layout-font-size) * 1.4);
-	--layout-toolbar-height:    2.0em;
+	--layout-toolbar-height:    2.4em;
 	--layout-toolbar-padding:   0.645em;
 	--layout-toolbar-options-padding-block: 0.15em;
 	--layout-reference-note-scale: 0.8;
@@ -697,6 +697,19 @@ html.layout-landscape #layout {
 	--layout-max-aspect-ratio: calc(9 / 4);
 	max-width: calc(100dvh * var(--layout-max-aspect-ratio));
 	margin-inline: auto;
+
+	#chords {
+		.chord-list {
+			display: grid;
+			grid-auto-flow: column;
+			grid-template-rows: repeat(2, minmax(0, 1fr));
+			grid-auto-columns: max-content;
+		}
+
+		.chord {
+			--diagram-height: max(0px, calc((50cqh - var(--layout-space-xs) - var(--layout-space-sm)) / (1 + var(--diagram-aspect-ratio) * var(--chord-name-scale) * var(--chord-name-line-height))));
+		}
+	}
 }
 
 html.layout-portrait body > .help-dialog {
@@ -705,7 +718,6 @@ html.layout-portrait body > .help-dialog {
 
 html.layout-portrait {
 	#layout {
-		--layout-max-aspect-ratio: calc(3 / 4);
 		--layout-font-size: min(4.8cqw, 1.2rem);
 		--layout-toolbar-height: 2.4em;
 		--layout-toolbar-padding: 0.4em;
@@ -714,9 +726,8 @@ html.layout-portrait {
 		--chords-per-row: 5;
 
 		grid-area: 1 / 1;
-		aspect-ratio: 9 / 20;
-		max-width: calc(100dvh * var(--layout-max-aspect-ratio));
-		margin-inline: auto;
+		aspect-ratio: auto;
+		height: 100dvh;
 
 		.landscape-only { display: none; }
 		nav.portrait-only { display: flex; }
@@ -797,9 +808,4 @@ html.layout-portrait {
 			}
 		}
 	}
-}
-
-html:not(.pwa):not(.local-app)[data-browser-layout="portrait"] #layout {
-	max-width: calc(100dvh * 3 / 5);
-	margin-inline: auto;
 }

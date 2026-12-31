@@ -2,11 +2,11 @@
 Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
-column. The app uses a centered, wide layout in landscape and vertically
-scrolling rows of chords in portrait.
+column. Landscape displays chords in two horizontally scrolling rows,
+filled top to bottom; portrait displays vertically scrolling rows.
 Landscape aims for a 5:3 aspect ratio and is capped at 9:4 relative to the
 viewport height, leaving space at the sides on wider screens.
-Portrait stays between 9:20 and 3:4, leaving margins outside that range.
+Portrait fills the available width and viewport height.
 In portrait, chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
 In landscape, use the grip button in the key, scale, comparison, or chord
@@ -51,10 +51,9 @@ display-mode detection.
 
 Set `data-browser-layout` on the `html` element in `index.html` to `auto`,
 `portrait`, or `landscape` to choose the embedded browser page's layout.
-The default `auto` follows the viewport; the override does not rotate the
-screen and is ignored in PWA and local app layouts. The effective layout is
+`auto` follows the viewport; the override does not rotate the screen and is
+ignored in PWA and local app layouts. The effective layout is
 also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
-The explicit browser portrait layout limits width to 3:5 of viewport height.
 
 Font families are defined in `:root` in `style.css`. `--layout-font-size` on
 `#layout` sets the toolbar font size relative to layout width; fretboard
