@@ -13,8 +13,10 @@ selecting keys, scales or tunings, comparing scales, and finding chords.
 In landscape, use the grip button in the key, scale, comparison, or chord
 finder toolbar to change chord categories, then close the category toolbar
 to return.
-The hand button on Home hides or shows the fretboard. Show it to select notes
-in the chord and scale finder.
+The hand button hides or shows the fretboard. Show it to select notes
+in the chord and scale finder. The Home page's fretboard, sound and tuning
+controls are also available beside the chords and fretboard in landscape,
+or below them in portrait. Closing tuning returns to the previous view.
 Use the My chords button beside the chord categories to open My chords; its badge
 shows the number of collected chords. Drag chord diagrams onto the plus icon in
 the drag toolbar to add them to the global ordered list, or onto the minus icon
@@ -119,7 +121,7 @@ to replay its open strings. A new selection stops
 the previous sound. Scale previews end on the root an octave higher. Chord
 playback uses the selected tuning: Standard (G4–C4–E4–A4), D-Tuning
 (A4–D4–F#4–B4), or Baritone (D3–G3–B3–E4).
-Changing tuning keeps the selected sounding key. Use the home page's volume
+Changing tuning keeps the selected sounding key. Use the volume
 button to mute or unmute playback.
 
 Adjust the synthesized string `volume` (in dB) and Tone.js scheduling

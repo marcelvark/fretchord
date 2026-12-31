@@ -214,7 +214,7 @@
 					<wa-icon :src="icons.handPointRight" :class="{ off: !settings.leftHanded }"
 						:label="settings.leftHanded ? 'Disable left-handed view' : 'Enable left-handed view'"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="closeTuning()" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark" label="Close tuning selection"></wa-icon>
 				</wa-button>
 			</div>
@@ -443,6 +443,21 @@
 					</div>
 				</section>
 			</section>
+			<nav class="quick-controls" aria-label="Quick controls">
+				<wa-button @click="fretboardVisible = !fretboardVisible"
+					:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
+					size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.hand" :class="{ off: !fretboardVisible }"
+						:label="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"></wa-icon>
+				</wa-button>
+				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
+						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
+				</wa-button>
+				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
+				</wa-button>
+			</nav>
 		</main>
 		
 		<main class="home-page" x-show="toolbar === 'home'" style="display: none">
@@ -479,7 +494,7 @@
 					<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
 						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'tunings'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
 				</wa-button>
 			</div>

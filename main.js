@@ -96,6 +96,8 @@ Alpine.data('data', () => {
 	returnChordToolbarOpen: false,
 	finderReturnToolbar: 'explore',
 	comparisonReturnToolbar: 'explore',
+	tuningReturnToolbar: 'home',
+	tuningReturnChordToolbarOpen: false,
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	fretboardVisible: true,
@@ -149,6 +151,7 @@ Alpine.data('data', () => {
 			if (this.isPortrait) {
 				this.chordToolbarOpen = false;
 				this.returnChordToolbarOpen = false;
+				this.tuningReturnChordToolbarOpen = false;
 			}
 		};
 		portraitMode.addEventListener('change', this.onOrientationChange);
@@ -228,6 +231,19 @@ Alpine.data('data', () => {
 	openFinder() {
 		this.finderReturnToolbar = this.toolbar;
 		this.toolbar = 'chordfinder';
+	},
+
+	openTuning() {
+		if (this.toolbar === 'tunings') return;
+		this.tuningReturnToolbar = this.toolbar;
+		this.tuningReturnChordToolbarOpen = this.chordToolbarOpen;
+		this.chordToolbarOpen = false;
+		this.toolbar = 'tunings';
+	},
+
+	closeTuning() {
+		this.toolbar = this.tuningReturnToolbar;
+		this.chordToolbarOpen = !this.isPortrait && this.tuningReturnChordToolbarOpen;
 	},
 
 	mychordsId(chord) {
