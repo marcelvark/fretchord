@@ -45,9 +45,33 @@ html:not(.pwa):not(.local-app) {
 html:not(.pwa):not(.local-app) body {
 	background: var(--color-lighter);
 	display: block;
-	max-width: min(50rem, calc(100vw - 1rem));
+	max-width: min(60rem, calc(100vw - 1rem));
 	margin: 1rem auto;
 	padding: 0.5rem min(2rem, 3vw);
+}
+
+html:not(.pwa):not(.local-app) #layout {
+	max-width: 24rem;
+	height: min(100dvh, 52rem);
+}
+
+@media (orientation: landscape) and (min-width: 45rem) {
+	html:not(.pwa):not(.local-app) body {
+		display: grid;
+		grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		column-gap: 2rem;
+		place-items: start stretch;
+
+		> #layout {
+			grid-area: 1 / 1 / 3 / 2;
+			position: sticky;
+			top: 1rem;
+			height: min(calc(100dvh - 2rem), 52rem);
+		}
+		> .intro { grid-area: 1 / 2; }
+		> .features { grid-area: 2 / 2; }
+	}
 }
 
 .browser-only {
@@ -71,6 +95,29 @@ html.local-app .browser-only {
 	display: none;
 }
 
+.rotate-screen { display: none; }
+
+/* Phones and tablets held sideways; desktop windows have a fine pointer. */
+@media (orientation: landscape) and (pointer: coarse) and (hover: none) {
+	/* Unlike z-index, this also hides what is in the top layer. */
+	body > :not(.rotate-screen) { visibility: hidden !important; }
+	/* Web Awesome's dialog overrides an inherited visibility. */
+	body > wa-dialog { display: none !important; }
+
+	.rotate-screen {
+		display: block;
+		position: fixed; inset: 0;
+		background: var(--theme-app);
+
+		&::before {
+			content: '';
+			position: absolute; inset: 15%;
+			background: var(--rotate-icon) center / contain no-repeat;
+			opacity: 0.25;
+		}
+	}
+}
+
 .chord-drag-preview {
 	position: fixed;
 	left: clamp(0px, calc(var(--touch-x) - var(--touch-offset-x)), max(0px, calc(100vw - var(--preview-width))));
@@ -88,14 +135,15 @@ html.local-app .browser-only {
 }
 
 #layout {
-	--layout-aspect-ratio:      5 / 3;
-	--layout-font-size:         min(2.8cqw, 1.2rem);
+	--layout-font-size:         min(4.8cqw, 1.2rem);
 	--layout-toolbar-icon-font-size: calc(var(--layout-font-size) * 1.4);
 	--layout-toolbar-height:    2.4em;
-	--layout-toolbar-padding:   0.645em;
-	--layout-toolbar-options-padding-block: 0.15em;
+	--layout-toolbar-padding:   0.4em;
+	--layout-toolbar-options-padding-block: 0.1em;
+	--layout-fretboard-height:  min(50cqw, 12rem);
 	--layout-reference-note-scale: 0.8;
 	--layout-gap:               5px;
+	--chords-per-row:           6;
 
 	--layout-space-md:          2cqw;
 	--layout-space-sm:          calc(var(--layout-space-md) / 2);
@@ -103,20 +151,29 @@ html.local-app .browser-only {
 
 	background: var(--theme-app);
 
+	grid-area: 1 / 1;
 	grid-template-columns: minmax(0, 1fr); 
 	grid-template-rows: auto minmax(0, 1fr); 
 	display: grid;
 	row-gap: var(--layout-gap);
 	container-type: inline-size;
 	width: 100%;
-	aspect-ratio: var(--layout-aspect-ratio);
-	max-height: 100dvh;
+	/* Keeps a portrait column on wide desktop windows. */
+	max-width: calc(100dvh * 3 / 4);
+	height: 100dvh;
+	margin-inline: auto;
 
 	--layout-hover-color: var(--theme-hover);
 
-	.portrait-only { display: none; }
+	> nav { grid-row: 1; }
+	> main { grid-row: 2; }
 
-	&.explore-dragging > nav:not(.drop-toolbar) { display: none; }
+	&.has-categories main.explore-page {
+		grid-template-rows: auto minmax(0, 1fr) auto auto;
+
+		&.fretboard-hidden { grid-template-rows: auto minmax(0, 1fr) auto; }
+		&.empty-placeholder::before { grid-row: 1 / 3; }
+	}
 
 	wa-button[appearance="plain"] {
 		--wa-color-fill-quiet: var(--layout-hover-color);
@@ -318,10 +375,10 @@ html.local-app .browser-only {
 			overflow-x: auto;
 		}
 
-		&.chord-groups .group:first-child {
-			flex: 0 1 auto;
-			min-width: 0;
+		&.categories {
 			overflow-x: auto;
+
+			.group:last-child { margin-left: 0; }
 		}
 
 		&.comparison {
@@ -350,12 +407,12 @@ html.local-app .browser-only {
 		min-width: 0; min-height: 0;
 
 		&.explore-page {
-			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-rows: minmax(0, 1fr) auto;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto auto;
 			row-gap: var(--layout-gap);
 			position: relative;
 
-			&.fretboard-hidden { grid-template-rows: minmax(0, 1fr); }
+			&.fretboard-hidden { grid-template-rows: minmax(0, 1fr) auto; }
 
 			&.empty-placeholder::before {
 				content: '';
@@ -366,18 +423,18 @@ html.local-app .browser-only {
 			}
 
 			.quick-controls {
-				grid-column: 2; grid-row: 1 / -1;
-				flex-direction: column; align-self: stretch;
-				height: auto; overflow-y: auto;
+				height: var(--layout-toolbar-height);
+				padding-bottom: var(--layout-toolbar-padding);
+				overflow-x: auto; overflow-y: hidden;
 
-				wa-button { font-size: inherit; height: var(--layout-toolbar-height); }
+				wa-button { font-size: inherit; height: 100%; }
 			}
 		}
 
 		&.home-page {
 			background: var(--theme-toolbar);
 
-			grid-template-columns: 1fr auto; grid-template-rows: auto; display: grid;
+			grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; display: grid;
 			align-content: start; justify-items: start;
 			color: var(--theme-app-text);
 			font-size: var(--layout-font-size);
@@ -389,6 +446,7 @@ html.local-app .browser-only {
 			}
 
 			.menu {
+				grid-column: 1; grid-row: 2;
 				display: flex; flex-direction: column; align-items: flex-start;
 				min-width: 0; padding-left: var(--layout-space-md);
 
@@ -402,8 +460,8 @@ html.local-app .browser-only {
 			}
 
 			.group {
-				grid-column: 2;
-				display: flex; flex-direction: column; align-items: center; justify-self: end;
+				grid-column: 1; grid-row: 1;
+				display: flex; flex-direction: row; align-items: center; justify-self: end;
 				padding: 0 var(--layout-space-md);
 				wa-button::part(base) { padding: 0 var(--layout-space-md); }
 				wa-icon {
@@ -422,13 +480,9 @@ html.local-app .browser-only {
 		.chord-legend {
 			color: var(--theme-app-text); 
 			font-size: 15px;
-			writing-mode: vertical-rl;
-			/* Some phones draw ⬤ upright in vertical text, adding space around it. */
-			text-orientation: sideways;
-			transform: rotate(180deg);
-			flex: 0 0 auto; height: 100%; white-space: nowrap;
-			line-height: 2rem;
-			padding: var(--layout-space-sm) 0;
+			flex: 0 0 auto; white-space: nowrap;
+			margin-top: auto;
+			padding: var(--layout-space-md);
 
 			.note0 { color: var(--theme-frets-notes-note0); }
 			.note1 { color: var(--theme-frets-notes-note1); }
@@ -441,10 +495,10 @@ html.local-app .browser-only {
 		#chords {
 			box-sizing: border-box;
 			container-type: size;
-			display: flex; flex-direction: row; align-items: flex-start;
+			display: flex; flex-direction: column; align-items: flex-start;
 			flex: 1;
 			width: 100%;
-			min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+			min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; white-space: nowrap;
 			padding: 0 var(--layout-space-sm);
 
 			.storage-error {
@@ -455,8 +509,8 @@ html.local-app .browser-only {
 			}
 
 			.chord-list {
-				display: flex; flex-flow: row nowrap; align-items: flex-start;
-				flex: 1 0 auto; min-width: 0; width: max-content;
+				display: flex; flex-flow: row wrap; align-items: flex-start; align-content: flex-start;
+				flex: none; min-width: 0; width: 100%;
 				align-self: stretch;
 			}
 
@@ -465,22 +519,25 @@ html.local-app .browser-only {
 				--diagram-aspect-ratio: calc(4.8 / 6);
 				--chord-name-scale: 0.23;
 				--chord-name-line-height: 1.6;
-				--diagram-height: max(0px, calc((100cqh - var(--layout-space-xs) - var(--layout-space-sm)) / (1 + var(--diagram-aspect-ratio) * var(--chord-name-scale) * var(--chord-name-line-height))));
-				--diagram-width: calc(var(--diagram-height) * var(--diagram-aspect-ratio));
+				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
+
+				@supports (width: calc(1px / 1px * 1px)) and (width: round(down, 2px, 1px)) {
+					--chords-per-row: clamp(5, round(down, 2 + 100cqw / 7.5rem, 1), 8);
+				}
 
 				box-sizing: border-box;
 				display: flex; flex-direction: column; align-items: flex-start;
-				flex: 0 0 auto; width: auto;
+				flex: 0 0 calc(100cqw / var(--chords-per-row)); width: auto; min-width: 0;
 				padding: var(--layout-space-xs) var(--layout-space-sm) var(--layout-space-sm);
 				cursor: grab;
 				user-select: none;
 				-webkit-touch-callout: none;
 
 				.diagram {
-					height: var(--diagram-height);
+					width: var(--diagram-width);
 
 					svg {
-						display: block; height: 100%; width: auto;
+						display: block; width: 100%; height: auto;
 
 						.bg   { fill: var(--theme-chords); }
 						.zero { fill: var(--theme-chords-zero); }
@@ -519,6 +576,7 @@ html.local-app .browser-only {
 					font-size: calc(var(--diagram-width) * var(--chord-name-scale));
 					font-weight: 500;
 					line-height: var(--chord-name-line-height);
+					max-width: 100%;
 					white-space: nowrap;
 
 					.type { padding-left: 1px; font-family: var(--font-family-condensed); }
@@ -589,7 +647,7 @@ html.local-app .browser-only {
 
 			#fretboard {
 				grid-template-rows: repeat(4, minmax(0, 1fr)) auto; display: grid;
-				flex: 1; min-height: 0;
+				flex: none; height: var(--layout-fretboard-height);
 				padding: var(--layout-space-sm) var(--layout-space-md) 0;
 
 				&.selected { background: var(--theme-app-focus); }
@@ -606,7 +664,7 @@ html.local-app .browser-only {
 
 				#side-dots {
 					grid-template-columns: repeat(13, 1fr); display: grid;
-					--side-dot-radius: 0.5cqw;
+					--side-dot-radius: min(1cqw, 0.3rem);
 					min-height: calc(3 * var(--side-dot-radius));
 
 					.dot.draw {
@@ -704,141 +762,6 @@ wa-button[disabled] wa-icon {
 	color: var(--theme-toolbar-icons-disabled) !important;
 }
 
-html.layout-landscape #layout {
-	--layout-max-aspect-ratio: calc(9 / 4);
-	max-width: calc(100dvh * var(--layout-max-aspect-ratio));
-	margin-inline: auto;
-
-	.quick-controls { padding-right: var(--layout-toolbar-padding); }
-
-	#chords {
-		--chord-rows: 2;
-
-		.chord-list {
-			display: grid;
-			grid-auto-flow: column;
-			grid-template-rows: repeat(var(--chord-rows), minmax(0, 1fr));
-			grid-auto-columns: max-content;
-		}
-
-		.chord {
-			--diagram-height: max(0px, calc((100cqh / var(--chord-rows) - var(--layout-space-xs) - var(--layout-space-sm)) / (1 + var(--diagram-aspect-ratio) * var(--chord-name-scale) * var(--chord-name-line-height))));
-		}
-	}
-
-	.fretboard-hidden #chords { --chord-rows: 3; }
-}
-
-html.layout-portrait body > .help-dialog {
+body > .help-dialog {
 	grid-area: 1 / 1;
-}
-
-html.layout-portrait {
-	#layout {
-		--layout-font-size: min(4.8cqw, 1.2rem);
-		--layout-toolbar-height: 2.4em;
-		--layout-toolbar-padding: 0.4em;
-		--layout-toolbar-options-padding-block: 0.1em;
-		--layout-fretboard-height: min(50cqw, 12rem);
-		--chords-per-row: 6;
-
-		grid-area: 1 / 1;
-		aspect-ratio: auto;
-		height: 100dvh;
-
-		.landscape-only { display: none; }
-		nav.portrait-only { display: flex; }
-		> nav { grid-row: 1; }
-		> main { grid-row: 2; }
-
-		main.explore-page {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: minmax(0, 1fr) auto auto;
-			&.fretboard-hidden { grid-template-rows: minmax(0, 1fr) auto; }
-
-			.quick-controls {
-				grid-column: 1; grid-row: auto;
-				flex-direction: row;
-				height: var(--layout-toolbar-height);
-				padding-bottom: var(--layout-toolbar-padding);
-				overflow-x: auto; overflow-y: hidden;
-				wa-button { height: 100%; }
-			}
-		}
-
-		&.has-categories {
-			main.explore-page {
-				grid-template-rows: auto minmax(0, 1fr) auto auto;
-				&.fretboard-hidden { grid-template-rows: auto minmax(0, 1fr) auto; }
-				&.empty-placeholder::before { grid-row: 1 / 3; }
-			}
-		}
-
-		nav.categories {
-			overflow-x: auto;
-
-			.group:last-child { margin-left: 0; }
-		}
-
-		main.home-page {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: auto auto;
-
-			.group {
-				grid-column: 1;
-				grid-row: 1;
-				flex-direction: row;
-			}
-
-			.menu { grid-column: 1; grid-row: 2; }
-		}
-
-		main #frets {
-			#fretboard { flex: none; height: var(--layout-fretboard-height); }
-
-			#fretboard #side-dots {
-				--side-dot-radius: min(1cqw, 0.3rem);
-			}
-		}
-
-		main #chords {
-			flex-direction: column;
-			overflow-x: hidden;
-			overflow-y: auto;
-
-			.chord-list {
-				flex: none; flex-wrap: wrap; align-content: flex-start;
-				width: 100%;
-			}
-
-			.chord-legend {
-				writing-mode: horizontal-tb;
-				transform: none;
-				margin-top: auto;
-				height: auto; max-height: none; overflow: visible;
-				line-height: normal; white-space: nowrap;
-				padding: var(--layout-space-md);
-			}
-
-			.chord {
-				--chord-name-scale: 0.23;
-				--diagram-width: calc(100cqw / var(--chords-per-row) - 2 * var(--layout-space-sm));
-
-				@supports (width: calc(1px / 1px * 1px)) and (width: round(down, 2px, 1px)) {
-					--chords-per-row: clamp(5, round(down, 2 + 100cqw / 7.5rem, 1), 8);
-				}
-
-				flex-basis: calc(100cqw / var(--chords-per-row));
-				min-width: 0;
-
-				.diagram {
-					width: var(--diagram-width); height: auto;
-					svg { width: 100%; height: auto; }
-				}
-				.name {
-					max-width: 100%;
-				}
-			}
-		}
-	}
 }

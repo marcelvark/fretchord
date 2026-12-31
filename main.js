@@ -1,8 +1,8 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
-	faCircleHalfStroke, faCircleInfo, faCircleQuestion, faCompass, faEllipsisVertical, faGrip, faGuitar,
-	faHand, faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faSquareCheck, faTrash,
+	faCircleHalfStroke, faCircleInfo, faCircleQuestion, faCompass, faEllipsisVertical, faGuitar,
+	faHand, faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faRotate, faSquareCheck, faTrash,
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
@@ -13,7 +13,7 @@ import scales, { findMatchingScales, scaleChordSuggestions, scalesShareNotes } f
 import { chordPitches, scalePitches } from './audio-notes.js';
 import { tunings, tuningNotes } from './tunings.js';
 import { playChord, playScale, stopAudio, unlockAudio } from './audio.js';
-import { isPortraitLayout, watchPwaDisplayMode } from './pwa.js';
+import { watchPwaDisplayMode } from './pwa.js';
 import { dismissAllHelpDialogs, helpDialogForToolbar, loadDismissedHelpDialogs, resetDismissedHelpDialogs, saveDismissedHelpDialogs } from './help-dialogs.js';
 import '@fontsource-variable/encode-sans/wght.css';
 import '@fontsource/encode-sans-condensed/latin-500.css';
@@ -26,7 +26,7 @@ import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 
 const SHOW_WELCOME_ON_LOCALHOST = false;
-const displayMode = watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
+watchPwaDisplayMode(window, SHOW_WELCOME_ON_LOCALHOST);
 
 const noteIndices = {
 	C: 0, 'B#': 0,
@@ -57,7 +57,7 @@ const icons = {
 	list: iconSrc(faList),
 	magnifyingGlass: iconSrc(faMagnifyingGlass),
 	ellipsisVertical: iconSrc(faEllipsisVertical),
-	grip: iconSrc(faGrip),
+	rotate: iconSrc(faRotate),
 	circleHalfStroke: iconSrc(faCircleHalfStroke),
 	xmark: iconSrc(faXmark),
 	circleInfo: iconSrc(faCircleInfo),
@@ -73,7 +73,6 @@ const icons = {
 	plus: iconSrc(faPlus),
 	trash: iconSrc(faTrash)
 };
-const portraitMode = window.matchMedia('(orientation: portrait)');
 const mychordsErrors = {
 	unreadable: 'My chords could not be read from browser storage. Your saved chords have not been changed.',
 	damaged: 'The saved My chords are damaged. Use the trash button in My chords to reset them.'
@@ -91,14 +90,10 @@ Alpine.data('data', () => {
 
 	return {
 	toolbar: 'explore',
-	chordToolbarOpen: false,
 	returnToolbar: 'explore',
-	returnChordToolbarOpen: false,
 	finderReturnToolbar: 'explore',
 	comparisonReturnToolbar: 'explore',
 	tuningReturnToolbar: 'home',
-	tuningReturnChordToolbarOpen: false,
-	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
 	fretboardVisible: true,
 	mychordsIds: [],
@@ -146,16 +141,6 @@ Alpine.data('data', () => {
 			}
 		});
 		this.$nextTick(() => this.showHelpDialog(this.toolbar));
-		this.onOrientationChange = () => {
-			this.isPortrait = isPortraitLayout(window, portraitMode.matches);
-			if (this.isPortrait) {
-				this.chordToolbarOpen = false;
-				this.returnChordToolbarOpen = false;
-				this.tuningReturnChordToolbarOpen = false;
-			}
-		};
-		portraitMode.addEventListener('change', this.onOrientationChange);
-		displayMode.addEventListener('change', this.onOrientationChange);
 		this.onStorageChange = ({ key }) => {
 			// A null key means that all storage was cleared.
 			if (key === MYCHORDS_STORAGE_KEY || key === null) this.readMychords();
@@ -164,8 +149,6 @@ Alpine.data('data', () => {
 	},
 
 	destroy() {
-		portraitMode.removeEventListener('change', this.onOrientationChange);
-		displayMode.removeEventListener('change', this.onOrientationChange);
 		window.removeEventListener('storage', this.onStorageChange);
 		this.cancelChordTouch();
 		this.finishChordPointer();
@@ -213,15 +196,12 @@ Alpine.data('data', () => {
 
 	openMychords() {
 		this.returnToolbar = this.toolbar;
-		this.returnChordToolbarOpen = this.chordToolbarOpen;
-		this.chordToolbarOpen = false;
 		this.toolbar = 'mychords';
 		if (this.mychordsError) this.readMychords();
 	},
 
 	closeMychords() {
 		this.toolbar = this.returnToolbar;
-		this.chordToolbarOpen = !this.isPortrait && this.returnChordToolbarOpen;
 	},
 
 	openKeySelection() {
@@ -236,14 +216,11 @@ Alpine.data('data', () => {
 	openTuning() {
 		if (this.toolbar === 'tunings') return;
 		this.tuningReturnToolbar = this.toolbar;
-		this.tuningReturnChordToolbarOpen = this.chordToolbarOpen;
-		this.chordToolbarOpen = false;
 		this.toolbar = 'tunings';
 	},
 
 	closeTuning() {
 		this.toolbar = this.tuningReturnToolbar;
-		this.chordToolbarOpen = !this.isPortrait && this.tuningReturnChordToolbarOpen;
 	},
 
 	mychordsId(chord) {

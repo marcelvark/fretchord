@@ -1,22 +1,22 @@
 # Fretchord
 Ukulele chords and frets
 
-Browser visitors see installation instructions and the app in a centered
-column. Landscape displays chords in two horizontally scrolling rows, or
-three when the fretboard is hidden, filled top to bottom; portrait displays
-vertically scrolling rows.
-Landscape aims for a 5:3 aspect ratio and is capped at 9:4 relative to the
-viewport height, leaving space at the sides on wider screens.
-Portrait fills the available width and viewport height.
-In portrait, chord-category tabs appear below the toolbar while exploring,
+Browser visitors see installation instructions and the app. In a wide window the
+app is on the left and the text on the right; otherwise they stack in one column.
+
+The app has a portrait layout only, with vertically scrolling rows of chords.
+It fills the available width and viewport height, and is capped at 3:4 relative
+to the height, leaving space at the sides on wider screens. The installed app
+asks for portrait orientation. Phones and tablets that are held sideways anyway,
+in the installed app or a browser tab, show only a rotate icon. Desktop browsers
+never show it.
+
+Chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
-In landscape, use the grip button in the key, scale, comparison, or chord
-finder toolbar to change chord categories, then close the category toolbar
-to return.
 The hand button hides or shows the fretboard. Show it to select notes
 in the chord and scale finder. The Home page's fretboard, sound and tuning
-controls are also available beside the chords and fretboard in landscape,
-or below them in portrait. Closing tuning returns to the previous view.
+controls are also available below the chords and fretboard. Closing tuning
+returns to the previous view.
 Use the My chords button beside the chord categories to open My chords; its badge
 shows the number of collected chords. Drag chord diagrams onto the plus icon in
 the drag toolbar to add them to the global ordered list, or onto the minus icon
@@ -37,7 +37,7 @@ selection, scale comparison, chord and scale finding, and tuning selection.
 Close or Escape dismisses a dialog until its page is next opened; Got it
 remembers the dismissal in browser storage. Use Configure How-to dialogs on the
 Home page to make all of them appear again (OK) or hide them all (Dismiss all).
-The Home page places its sound and tuning controls above the menu in portrait.
+The Home page places its sound and tuning controls above the menu.
 Add the `browser-only` class to content that should be hidden in installed
 and local app layouts.
 
@@ -54,27 +54,20 @@ Set `SHOW_WELCOME_ON_LOCALHOST` in `main.js` to `false` to show the app layout
 on localhost, or `true` to show the browser page. This does not change PWA
 display-mode detection.
 
-Set `data-browser-layout` on the `html` element in `index.html` to `auto`,
-`portrait`, or `landscape` to choose the embedded browser page's layout.
-`auto` follows the viewport; the override does not rotate the screen and is
-ignored in PWA and local app layouts. The effective layout is
-also reflected by the `layout-portrait` or `layout-landscape` class on `html`.
-
 Font families are defined in `:root` in `style.css`. `--layout-font-size` on
 `#layout` sets the toolbar font size relative to layout width; fretboard
 text uses 90% of that size, and toolbar icons scale from it. `--layout-toolbar-padding`
 sets horizontal spacing relative to that font size, and
 `--layout-toolbar-options-padding-block` controls the options' vertical inset.
-In portrait, `--layout-fretboard-height` is capped at `12rem` and otherwise
-scales with app width (`50cqw`); landscape uses flexible height. The portrait
-layout also caps `--layout-font-size` at `1.2rem`. The portrait chord count
+`--layout-fretboard-height` is capped at `12rem` and otherwise
+scales with app width (`50cqw`), and `--layout-font-size` is capped at `1.2rem`. The chord count
 grows from 5 to 8 per row as the chord area widens. Adjust the `clamp()`
-limits, offset, or `7.5rem` step in the portrait `--chords-per-row` formula;
+limits, offset, or `7.5rem` step in the `--chords-per-row` formula;
 older browsers fall back to the fixed value on `#layout`. Diagrams use a fixed aspect
 ratio and show frets through 12 with single-digit starting labels;
-`--chord-name-scale` sets name size relative to diagram width in each orientation. Names do not
+`--chord-name-scale` sets name size relative to diagram width. Names do not
 wrap, so check that they fit when changing fonts or chord types. Set
-`--layout-gap` in the default and portrait rules to adjust spacing between
+`--layout-gap` to adjust spacing between
 toolbar rows, the main content, and the fretboard.
 
 `npm run build` creates the production app and offline precache; `npm run preview`

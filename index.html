@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="wa-theme-default-" data-theme="default" data-browser-layout="landscape">
+<html lang="en" class="wa-theme-default-" data-theme="default">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,10 +10,13 @@
 	<link rel="stylesheet" href="./themes/default.css">
 	<link rel="stylesheet" href="./style.css">
 </head>
-<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme; document.documentElement.classList.toggle('layout-portrait', isPortrait); document.documentElement.classList.toggle('layout-landscape', !isPortrait)"
+<body x-data="data" x-effect="document.documentElement.dataset.theme = settings.theme"
 	@keydown.escape.window="cancelChordPointer()" @blur.window="finishChordPointer()">
 
-	<section class="browser-only">
+	<div class="rotate-screen" role="img" aria-label="Rotate your device to portrait"
+		:style="`--rotate-icon: url('${icons.rotate}')`"></div>
+
+	<section class="browser-only intro">
 		<h1>Fretchord.app</h1>
 		<p>
 			Aloha!
@@ -25,47 +28,12 @@
 		<h2>Give it a try here</h2>
 		<p>
 			Fretchord was made with phones and tablets in mind, but works on desktop too.
-			Here's the full app interface (use shift-wheel to scroll horizontally).
+			Here's the full app interface.
 		</p>
 	</section>
 
-	<section id="layout" :class="{ 'has-categories': showChordCategories, 'explore-dragging': !isPortrait && draggedChord?.source === 'explore' }">
-		<!-- Chord categories come from chords.js. -->
-		<nav class="explore landscape-only" x-show="toolbar === 'explore'" style="display: none">
-			<div class="group">
-				<wa-radio-group
-					class="tabs"
-					orientation="horizontal"
-					:value="selectedCategory"
-					@change="selectedCategory = $event.target.value"
-				>
-					<template x-for="category in chordCategories" :key="category">
-						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
-					</template>
-				</wa-radio-group>
-				<wa-button class="mychords-toggle" @click="openMychords()"
-					:aria-pressed="toolbar === 'mychords'"
-					:aria-label="mychordsButtonLabel"
-					:title="mychordsButtonLabel"
-					size="m" variant="neutral" appearance="plain">
-					<span class="mychords-icon">
-						<wa-icon :src="icons.list"></wa-icon>
-						<wa-badge pill aria-hidden="true" x-text="mychordsCount"></wa-badge>
-					</span>
-				</wa-button>
-			</div>
-			<div class="group">
-				<wa-button @click="openKeySelection()" size="m" variant="neutral" appearance="plain">
-					<span x-text="scaleKey"></span>&nbsp;
-					<span class="condensed" x-text="settings.scale"></span>
-				</wa-button>
-				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
-				</wa-button>
-			</div>
-		</nav>
-
-		<nav class="explore portrait-only" x-show="toolbar === 'explore'" style="display: none">
+	<section id="layout" :class="{ 'has-categories': showChordCategories }">
+		<nav class="explore" x-show="toolbar === 'explore'" style="display: none">
 			<span class="title">Fretchord</span>
 			<div class="group">
 				<wa-button @click="openKeySelection()" size="m" variant="neutral" appearance="plain">
@@ -79,7 +47,7 @@
 		</nav>
 
 		<!-- key selection toolbar -->
-		<nav class="key" x-show="toolbar === 'keys' && !chordToolbarOpen" style="display: none">
+		<nav class="key" x-show="toolbar === 'keys'" style="display: none">
 			<div class="select-group">
 				<div class="options">
 					<wa-radio-group orientation="horizontal" :value="scaleKey"
@@ -95,9 +63,6 @@
 				<wa-button class="condensed" @click="toolbar = 'scales'" x-text="settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			</div>
 			<div class="group">
-				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
-				</wa-button>
 				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.circleHalfStroke" label="Scale comparison"></wa-icon>
 				</wa-button>
@@ -108,7 +73,7 @@
 		</nav>
 
 		<!-- scale selection toolbar -->
-		<nav class="scale" x-show="toolbar === 'scales' && !chordToolbarOpen" style="display: none">
+		<nav class="scale" x-show="toolbar === 'scales'" style="display: none">
 			<div class="select-group">
 				<wa-button @click="toolbar = 'keys'" x-text="scaleKey" size="m" variant="neutral" appearance="plain"></wa-button>
 				<div class="options">
@@ -124,9 +89,6 @@
 				</div>
 			</div>
 			<div class="group">
-				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
-				</wa-button>
 				<wa-button @click="openComparison('comparison-scales')" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.circleHalfStroke" label="Compare scales"></wa-icon>
 				</wa-button>
@@ -137,7 +99,7 @@
 		</nav>
 
 		<!-- comparison key selection toolbar -->
-		<nav class="key comparison" x-show="toolbar === 'comparison-keys' && !chordToolbarOpen" style="display: none">
+		<nav class="key comparison" x-show="toolbar === 'comparison-keys'" style="display: none">
 			<wa-button class="condensed" @click="swapScales()" title="Swap original and comparison scales" x-text="scaleKey + '&nbsp;' + settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			<div class="select-group">
 				<div class="options">
@@ -154,9 +116,6 @@
 				<wa-button class="condensed" @click="toolbar = 'comparison-scales'" x-text="comparison.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			</div>
 			<div class="group">
-				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
-				</wa-button>
 				<wa-button @click="toolbar = comparisonReturnToolbar" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark" label="Close comparison selection"></wa-icon>
 				</wa-button>
@@ -164,7 +123,7 @@
 		</nav>
 
 		<!-- comparison scale selection toolbar -->
-		<nav class="scale comparison" x-show="toolbar === 'comparison-scales' && !chordToolbarOpen" style="display: none">
+		<nav class="scale comparison" x-show="toolbar === 'comparison-scales'" style="display: none">
 			<wa-button class="condensed" @click="swapScales()" title="Swap original and comparison scales" x-text="scaleKey + '&nbsp;' + settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
 			<div class="select-group">
 				<wa-button @click="toolbar = 'comparison-keys'" x-text="comparisonKey" size="m" variant="neutral" appearance="plain"></wa-button>
@@ -184,9 +143,6 @@
 				</div>
 			</div>
 			<div class="group">
-				<wa-button class="landscape-only" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
-				</wa-button>
 				<wa-button @click="toolbar = comparisonReturnToolbar" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark" label="Close comparison selection"></wa-icon>
 				</wa-button>
@@ -229,7 +185,7 @@
 			</div>
 		</nav>
 
-		<nav class="chordfinder" x-show="toolbar === 'chordfinder' && !chordToolbarOpen" style="display: none">
+		<nav class="chordfinder" x-show="toolbar === 'chordfinder'" style="display: none">
 			<span class="label">Find</span>
 			<div class="select-group">
 				<div class="options">
@@ -241,9 +197,6 @@
 				</div>
 			</div>
 			<div class="group">
-				<wa-button class="landscape-only" x-show="!findingScales" @click="chordToolbarOpen = true" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.grip" label="Select chord category"></wa-icon>
-				</wa-button>
 				<wa-button :disabled="settings.scale === 'Major' && scaleKey === 'C'"
 					@click="finderCMajor = !finderCMajor" :aria-pressed="finderCMajor"
 					:aria-label="finderCMajor ? 'Show selected scale reference notes' : 'Show C Major reference notes'"
@@ -287,46 +240,12 @@
 			</div>
 		</nav>
 
-		<nav class="drop-toolbar landscape-only" x-show="!isPortrait && draggedChord?.source === 'explore'"
-			aria-label="Chord drop actions" style="display: none">
-			<div class="drop-section" :data-drop-action="explorerDropAction"
-				:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
-				role="group" :aria-label="explorerDropAction === 'add' ? 'Drop here to add chord to My chords' : 'Drop here to remove chord from My chords'">
-				<wa-icon :src="explorerDropAction === 'add' ? icons.plus : icons.minus" aria-hidden="true"></wa-icon>
-			</div>
-		</nav>
-
-		<nav class="chord-groups landscape-only" x-show="chordToolbarOpen && !isPortrait" aria-label="Chord categories" style="display: none">
-			<div class="group">
-				<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
-					:value="selectedCategory" @change="selectedCategory = $event.target.value">
-					<template x-for="category in chordCategories" :key="category">
-						<wa-radio appearance="button" :value="category" x-text="category"></wa-radio>
-					</template>
-				</wa-radio-group>
-				<wa-button class="mychords-toggle" @click="openMychords()"
-					:aria-pressed="toolbar === 'mychords'"
-					:aria-label="mychordsButtonLabel"
-					:title="mychordsButtonLabel"
-					size="m" variant="neutral" appearance="plain">
-					<span class="mychords-icon">
-						<wa-icon :src="icons.list"></wa-icon>
-						<wa-badge pill aria-hidden="true" x-text="mychordsCount"></wa-badge>
-					</span>
-				</wa-button>
-			</div>
-			<div class="group">
-				<wa-button @click="chordToolbarOpen = false" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.xmark" label="Close chord categories"></wa-icon>
-				</wa-button>
-			</div>
-		</nav>
-
 		<main class="explore-page"
 			:class="{ 'fretboard-hidden': !fretboardVisible, 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
 			:style="`--placeholder-icon: url('${toolbar === 'mychords' ? icons.list : icons.magnifyingGlass}')`"
 			x-show="toolbar !== 'home'" style="display: none">
-			<nav class="categories portrait-only" aria-label="Chord categories"
+			<!-- Chord categories come from chords.js. -->
+			<nav class="categories" aria-label="Chord categories"
 				x-show="showChordCategories && draggedChord?.source !== 'explore'" style="display: none">
 				<div class="group">
 					<wa-radio-group class="tabs" label="Chord category" orientation="horizontal"
@@ -347,7 +266,7 @@
 					</wa-button>
 				</div>
 			</nav>
-			<nav class="drop-toolbar portrait-only" x-show="showChordCategories && draggedChord?.source === 'explore'"
+			<nav class="drop-toolbar" x-show="showChordCategories && draggedChord?.source === 'explore'"
 				aria-label="Chord drop actions" style="display: none">
 				<div class="drop-section" :data-drop-action="explorerDropAction"
 					:class="{ 'drop-target': dragTarget === `drop:${explorerDropAction}` }"
@@ -571,7 +490,7 @@
 			x-text="activeChordDragPreview.name"></div>
 	</template>
 
-	<section class="browser-only">
+	<section class="browser-only features">
 		<h2>Current features</h2>
 		<p>
 			<ul>
@@ -587,10 +506,6 @@
 				</li>
 				<li>
 					<strong>Compare scales visually</strong>, and see how their notes and chords overlap.
-				</li>
-				<li>
-					Use <strong>landscape</strong> orientation while playing, 
-					and <strong>portrait</strong> for lookup.
 				</li>
 				<li>
 					Comes with a <strong>left-handed</strong> fretboard view.
