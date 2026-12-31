@@ -2,8 +2,9 @@
 Ukulele chords and frets
 
 Browser visitors see installation instructions and the app in a centered
-column. Landscape displays chords in two horizontally scrolling rows,
-filled top to bottom; portrait displays vertically scrolling rows.
+column. Landscape displays chords in two horizontally scrolling rows, or
+three when the fretboard is hidden, filled top to bottom; portrait displays
+vertically scrolling rows.
 Landscape aims for a 5:3 aspect ratio and is capped at 9:4 relative to the
 viewport height, leaving space at the sides on wider screens.
 Portrait fills the available width and viewport height.
@@ -12,6 +13,8 @@ selecting keys, scales or tunings, comparing scales, and finding chords.
 In landscape, use the grip button in the key, scale, comparison, or chord
 finder toolbar to change chord categories, then close the category toolbar
 to return.
+The hand button on Home hides or shows the fretboard. Show it to select notes
+in the chord and scale finder.
 Use the My chords button beside the chord categories to open My chords; its badge
 shows the number of collected chords. Drag chord diagrams onto the plus icon in
 the drag toolbar to add them to the global ordered list, or onto the minus icon

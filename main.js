@@ -2,7 +2,7 @@ import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
 	faCircleHalfStroke, faCircleInfo, faCircleQuestion, faCompass, faEllipsisVertical, faGrip, faGuitar,
-	faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faSquareCheck, faTrash,
+	faHand, faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faSquareCheck, faTrash,
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
@@ -62,6 +62,7 @@ const icons = {
 	xmark: iconSrc(faXmark),
 	circleInfo: iconSrc(faCircleInfo),
 	circleQuestion: iconSrc(faCircleQuestion),
+	hand: iconSrc(faHand),
 	handPointRight: iconSrc(faHandPointRight),
 	keyboard: iconSrc(faKeyboard),
 	squareCheck: iconSrc(faSquareCheck),
@@ -97,6 +98,7 @@ Alpine.data('data', () => {
 	comparisonReturnToolbar: 'explore',
 	isPortrait: isPortraitLayout(window, portraitMode.matches),
 	soundMuted: false,
+	fretboardVisible: true,
 	mychordsIds: [],
 	mychordsError: null,
 	draggedChord: null,

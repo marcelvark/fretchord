@@ -323,7 +323,7 @@
 		</nav>
 
 		<main class="explore-page"
-			:class="{ 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
+			:class="{ 'fretboard-hidden': !fretboardVisible, 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
 			:style="`--placeholder-icon: url('${toolbar === 'mychords' ? icons.list : icons.magnifyingGlass}')`"
 			x-show="toolbar !== 'home'" style="display: none">
 			<nav class="categories portrait-only" aria-label="Chord categories"
@@ -417,7 +417,7 @@
 						x-text="`${scale.key} ${scale.scale}`"></button>
 				</template>
 			</section>
-			<section id="frets">
+			<section id="frets" x-show="fretboardVisible">
 				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && (findingScales || !hasSelectedChordInCurrentMode), 'left-handed': settings.leftHanded }">
 					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
 						<div class="string">
@@ -469,6 +469,12 @@
 				</wa-button>
 			</div>
 			<div class="group">
+				<wa-button @click="fretboardVisible = !fretboardVisible"
+					:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
+					size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.hand" :class="{ off: !fretboardVisible }"
+						:label="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"></wa-icon>
+				</wa-button>
 				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
 						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
