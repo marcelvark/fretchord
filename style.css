@@ -760,6 +760,7 @@ html.layout-portrait {
 				grid-column: 1; grid-row: auto;
 				flex-direction: row;
 				height: var(--layout-toolbar-height);
+				padding-bottom: var(--layout-toolbar-padding);
 				overflow-x: auto; overflow-y: hidden;
 				wa-button { height: 100%; }
 			}
