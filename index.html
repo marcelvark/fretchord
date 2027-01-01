@@ -374,6 +374,9 @@
 						<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
 					</wa-button>
+					<wa-button @click="openFinder()" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.magnifyingGlass" label="Find chords and scales"></wa-icon>
+					</wa-button>
 					<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
 					</wa-button>

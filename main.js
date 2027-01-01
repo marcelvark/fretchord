@@ -163,6 +163,7 @@ Alpine.data('data', () => {
 	},
 
 	openFinder() {
+		if (this.toolbar === 'chordfinder') return;
 		this.finderReturnToolbar = this.toolbar;
 		this.toolbar = 'chordfinder';
 	},
