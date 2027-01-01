@@ -2,7 +2,7 @@ import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
 	faCircleHalfStroke, faCircleInfo, faCompass, faEllipsisVertical, faGuitar,
-	faHand, faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faRotate, faSquareCheck, faTrash,
+	faHand, faHandPointRight, faKey, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faRotate, faSquareCheck, faTrash,
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { chordIndices, chordTypes, filterChordsByCategory, finderChordMatchRank, generateChordShapes, matchesSelectedPitchClasses, mergeScaleChords } from './chords.js';
@@ -61,6 +61,7 @@ const icons = {
 	circleInfo: iconSrc(faCircleInfo),
 	hand: iconSrc(faHand),
 	handPointRight: iconSrc(faHandPointRight),
+	key: iconSrc(faKey),
 	keyboard: iconSrc(faKeyboard),
 	squareCheck: iconSrc(faSquareCheck),
 	compass: iconSrc(faCompass),
@@ -87,6 +88,7 @@ Alpine.data('data', () => {
 
 	return {
 	toolbar: 'explore',
+	keySelectionReturnToolbar: 'home',
 	returnToolbar: 'explore',
 	finderReturnToolbar: 'explore',
 	comparisonReturnToolbar: 'explore',
@@ -156,6 +158,7 @@ Alpine.data('data', () => {
 	},
 
 	openKeySelection() {
+		this.keySelectionReturnToolbar = this.toolbar;
 		this.toolbar = 'keys';
 	},
 

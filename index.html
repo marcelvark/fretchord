@@ -66,7 +66,7 @@
 				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.circleHalfStroke" label="Scale comparison"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="toolbar = keySelectionReturnToolbar" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
@@ -92,7 +92,7 @@
 				<wa-button @click="openComparison('comparison-scales')" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.circleHalfStroke" label="Compare scales"></wa-icon>
 				</wa-button>
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
+				<wa-button @click="toolbar = keySelectionReturnToolbar" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
 			</div>
@@ -383,6 +383,10 @@
 		
 		<main class="home-page" x-show="toolbar === 'home'" style="display: none">
 			<div class="menu">
+				<wa-button @click="openKeySelection()" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" :src="icons.key"></wa-icon>
+					Change key and scale
+				</wa-button>
 				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
 					<wa-icon slot="start" :src="icons.compass"></wa-icon>
 					Explore scales and their chords
@@ -398,6 +402,10 @@
 				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
 					<wa-icon slot="start" :src="icons.circleHalfStroke"></wa-icon>
 					Compare two different scales
+				</wa-button>
+				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
+					<wa-icon slot="start" :src="icons.guitar"></wa-icon>
+					Change ukulele tuning
 				</wa-button>
 			</div>
 		</main>

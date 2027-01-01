@@ -127,9 +127,8 @@ html.local-app .browser-only {
 #layout {
 	--layout-font-size: min(4.9cqw, 1.3rem);
 	--layout-toolbar-icon-font-size: calc(var(--layout-font-size) * 1.4);
-	--layout-toolbar-height: 2.4em;
-	--layout-toolbar-padding: 0.4em;
-	--layout-toolbar-options-padding-block: 0.1em;
+	--layout-toolbar-height: 2.5em;
+	--layout-toolbar-padding: 0.5em;
 	--layout-fretboard-height: min(50cqw, 12rem);
 	--layout-reference-note-scale: 0.8;
 	--chords-per-row: 6;
@@ -191,6 +190,7 @@ html.local-app .browser-only {
 
 		.label,
 		.title {
+			padding: 0 var(--layout-space-md);
 			color: var(--theme-toolbar-labels);
 			font-weight: 600;
 			/* aligns text vertically */
@@ -205,7 +205,7 @@ html.local-app .browser-only {
 			font-size: 50%;
 			font-weight: 500;
 			vertical-align: bottom;
-			margin-left: calc(var(--layout-toolbar-padding) / 0.625);
+			margin-left: var(--layout-space-sm);
 			white-space: nowrap;
 		}
 
@@ -224,7 +224,7 @@ html.local-app .browser-only {
 			.options {
 				background: var(--theme-toolbar-options);
 				flex: 0 1 auto; align-items: stretch; display: flex;
-				padding: var(--layout-toolbar-options-padding-block) calc(var(--layout-toolbar-padding) / 4);
+				padding: var(--layout-space-xs) var(--layout-space-sm);
 				height: 100%; min-width: 0;
 				overflow-x: auto;
 
@@ -422,13 +422,12 @@ html.local-app .browser-only {
 			}
 
 			.menu {
-				display: flex; flex-direction: column; align-items: flex-start;
-				min-width: 0; padding-left: var(--layout-space-md);
+				display: flex; flex-direction: column; align-items: stretch;
+				min-width: 0;
 
 				wa-button {
-					max-width: 100%;
 					&::part(base) {
-						height: auto; min-height: calc(var(--layout-font-size) * 2.5);
+						justify-content: flex-start;
 						white-space: normal;
 					}
 				}
