@@ -2,17 +2,15 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 function buildLabelPlugin(command) {
-	const time = command === 'build'
-		? new Date(Date.now() + 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 16)
-		: null;
-	// year, month-day and time on separate lines, for narrow spaces; development shows the format
-	const lines = (time ?? 'YYYY-MM-DD HH:MM').replace('-', '<br>').replace(' ', '<br>');
+	const label = command === 'build'
+		? `Build ${new Date(Date.now() + 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 16)}`
+		: 'DEVELOPMENT';
 
 	return {
 		name: 'build-label',
 		transformIndexHtml: {
 			order: 'pre',
-			handler: html => html.replace('%BUILD_LINES%', lines),
+			handler: html => html.replace('%BUILD_LABEL%', label),
 		},
 	};
 }

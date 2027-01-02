@@ -49,18 +49,29 @@
 		<wa-drawer class="more" x-ref="moreDrawer" label="More options" placement="end" without-header light-dismiss>
 			<nav class="more">
 				<div class="group">
-					<!-- placeholders for future features -->
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.grip" label="Grip (coming soon)"></wa-icon>
+					<!-- disabled buttons are placeholders for future features -->
+					<wa-button @click="toggleCategories()"
+						:title="categoriesVisible ? 'Hide chord groups' : 'Show chord groups'"
+						size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.grip" :class="{ off: !categoriesVisible }"
+							:label="categoriesVisible ? 'Hide chord groups' : 'Show chord groups'"></wa-icon>
 					</wa-button>
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.hand" label="Hand (coming soon)"></wa-icon>
+					<wa-button @click="fretboardVisible = !fretboardVisible"
+						:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
+						size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.hand" :class="{ off: !fretboardVisible }"
+							:label="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"></wa-icon>
 					</wa-button>
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.list" label="List (coming soon)"></wa-icon>
+					<wa-button class="mychords-toggle" @click="$refs.moreDrawer.open = false; openMychords()"
+						:aria-label="mychordsButtonLabel" :title="mychordsButtonLabel"
+						size="m" variant="neutral" appearance="plain">
+						<span class="mychords-icon">
+							<wa-icon :src="icons.list"></wa-icon>
+							<wa-badge pill aria-hidden="true" x-text="mychordsCount"></wa-badge>
+						</span>
 					</wa-button>
-					<wa-button disabled size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.magnifyingGlass" label="Search (coming soon)"></wa-icon>
+					<wa-button @click="$refs.moreDrawer.open = false; openFinder()" title="Find chords and scales" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.magnifyingGlass" label="Find chords and scales"></wa-icon>
 					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
@@ -73,7 +84,6 @@
 						<wa-icon :src="icons.circleInfo" label="Info (coming soon)"></wa-icon>
 					</wa-button>
 				</div>
-				<span class="build-label">%BUILD_LINES%</span>
 			</nav>
 		</wa-drawer>
 
@@ -266,7 +276,7 @@
 		</nav>
 
 		<main class="explore-page"
-			:class="{ 'fretboard-hidden': !fretboardVisible, 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
+			:class="{ 'fretboard-hidden': !fretboardShown, 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
 			:style="`--placeholder-icon: url('${toolbar === 'mychords' ? icons.list : icons.magnifyingGlass}')`">
 			<!-- Chord categories come from chords.js. -->
 			<nav class="categories" aria-label="Chord categories"
@@ -303,18 +313,18 @@
 					<p class="storage-error" role="alert" x-show="toolbar === 'mychords' && mychordsError"
 						x-text="mychordsErrorMessage" style="display: none"></p>
 					<div class="chord-list"
-						:role="findingScales ? null : comparingScales ? 'group' : 'radiogroup'"
+						:role="findingScales ? null : comparingScales || !fretboardShown ? 'group' : 'radiogroup'"
 						:aria-label="toolbar === 'mychords' ? 'My chords' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'">
 						<template x-for="(chord, index) in displayedChords" :key="chord.name">
 							<section
 								class="chord"
 								:data-chord-id="mychordsId(chord)"
-								:role="comparingScales ? 'button' : 'radio'"
-								:aria-checked="comparingScales ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
+								:role="comparingScales || !fretboardShown ? 'button' : 'radio'"
+								:aria-checked="comparingScales || !fretboardShown ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
 								:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
 								:aria-keyshortcuts="toolbar === 'mychords' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
 								:title="toolbar === 'mychords' ? 'Drag to reorder; drop on toolbar to remove' : mychordsIds.includes(mychordsId(chord)) ? 'Drag to remove from My chords' : 'Press F or drag to add to My chords'"
-								:tabindex="comparingScales || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
+								:tabindex="comparingScales || !fretboardShown || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
 								:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === mychordsId(chord) ? 'dragging' : ''} ${dragTarget === mychordsId(chord) ? 'drop-target' : ''}`"
 								@pointerdown="startChordPointer($event, chord)"
 								@pointermove="moveChordPointer($event)"
@@ -327,7 +337,7 @@
 								@touchend="endChordTouch($event)"
 								@touchcancel="cancelChordTouch()"
 								@contextmenu="if (touchChordDrag) $event.preventDefault()"
-								@click="clickChord(chord)"
+								@click="clickChord(chord, $event.currentTarget)"
 								@keydown="handleChordKeydown($event, chord.name)"
 							>
 								<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
@@ -361,7 +371,7 @@
 						x-text="`${scale.key} ${scale.scale}`"></button>
 				</template>
 			</section>
-			<section id="frets" x-show="fretboardVisible">
+			<section id="frets" x-show="fretboardShown">
 				<section id="fretboard" :class="{ selected: toolbar === 'chordfinder' && (findingScales || !hasSelectedChordInCurrentMode), 'left-handed': settings.leftHanded }">
 					<template x-for="(string, displayStringIndex) in notesPerString" :key="displayStringIndex">
 						<div class="string">
@@ -387,26 +397,6 @@
 					</div>
 				</section>
 			</section>
-			<!-- <nav class="toolbar" aria-label="Quick controls">
-				<div class="group">
-					<wa-button @click="fretboardVisible = !fretboardVisible"
-						:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
-						size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.hand" :class="{ off: !fretboardVisible }"
-							:label="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"></wa-icon>
-					</wa-button>
-					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
-							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
-					</wa-button>
-					<wa-button @click="openFinder()" size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.magnifyingGlass" label="Find chords and scales"></wa-icon>
-					</wa-button>
-					<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
-						<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
-					</wa-button>
-				</div>
-			</nav> -->
 		</main>
 	</section>
 

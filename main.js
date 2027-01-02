@@ -97,6 +97,7 @@ Alpine.data('data', () => {
 	tuningReturnToolbar: 'explore',
 	soundMuted: false,
 	fretboardVisible: true,
+	categoriesVisible: true,
 	mychordsIds: [],
 	mychordsError: null,
 	draggedChord: null,
@@ -336,7 +337,12 @@ Alpine.data('data', () => {
 	},
 
 	get showChordCategories() {
-		return this.toolbar !== 'mychords' && !this.findingScales;
+		return this.categoriesVisible && this.toolbar !== 'mychords' && !this.findingScales;
+	},
+
+	toggleCategories() {
+		this.categoriesVisible = !this.categoriesVisible;
+		if (!this.categoriesVisible) this.selectedCategory = 'All';
 	},
 
 	get displayedChords() {
@@ -385,7 +391,15 @@ Alpine.data('data', () => {
 		});
 	},
 
+	get fretboardShown() {
+		// These views need the fretboard, whatever the hand button is set to.
+		return this.fretboardVisible ||
+			['chordfinder', 'tunings', 'comparison-keys', 'comparison-scales'].includes(this.toolbar);
+	},
+
 	get hasSelectedChordInCurrentMode() {
+		// A selection is only shown on the fretboard; without it, chords are just played.
+		if (!this.fretboardShown) return false;
 		if (this.comparingScales) {
 			return this.comparisonSelectedChord !== null &&
 				this.displayedChords.some(chord => chord.name === this.comparisonSelectedChord);
@@ -785,7 +799,17 @@ Alpine.data('data', () => {
 		}
 	},
 
-	toggleChord(chord) {
+	playChordWithFlash(chord, element) {
+		this.previewChord(chord);
+		element?.animate({ backgroundColor: ['var(--theme-app-focus)', 'transparent'] }, 300);
+	},
+
+	toggleChord(chord, element) {
+		if (!this.fretboardShown) {
+			this.playChordWithFlash(chord, element);
+			return;
+		}
+
 		if (this.comparingScales) {
 			if (this.comparisonSelectedChord === chord.name) {
 				this.comparisonSelectedChord = null;
@@ -844,7 +868,7 @@ Alpine.data('data', () => {
 			case ' ':
 			case 'Enter':
 				event.preventDefault();
-				this.toggleChord(chords[currentIndex]);
+				this.toggleChord(chords[currentIndex], event.currentTarget);
 				return;
 			case 'ArrowDown':
 			case 'ArrowRight':
@@ -865,14 +889,15 @@ Alpine.data('data', () => {
 		}
 
 		event.preventDefault();
-		if (this.comparingScales) {
+		const nextElement = event.currentTarget.parentElement.querySelectorAll('.chord')[nextIndex];
+		if (!this.fretboardShown) {
+			this.playChordWithFlash(chords[nextIndex], nextElement);
+		} else if (this.comparingScales) {
 			this.previewChord(chords[nextIndex]);
 		} else {
 			this.selectChord(chords[nextIndex]);
 		}
-		event.currentTarget.parentElement
-			.querySelectorAll('.chord')[nextIndex]
-			?.focus();
+		nextElement?.focus();
 	},
 
 	getChordShapes(root, chordType) {

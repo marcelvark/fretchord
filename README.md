@@ -13,11 +13,20 @@ never show it.
 
 Chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
-The hand button hides or shows the fretboard. Show it to select notes
-in the chord and scale finder. The three-dot button in the Explore toolbar opens
-a vertical drawer with the sound and tuning buttons over the right side of the
-app. Tap outside the drawer or
-press Escape to close it. Closing tuning returns to the previous view.
+Hiding them from the drawer switches the chord list to All. While they are
+hidden, chords cannot be dragged to My chords; press `F` on a chord instead.
+The three-dot button in the Explore toolbar opens a vertical drawer over the
+right side of the app, with buttons to hide or show the chord-category tabs,
+hide or show the fretboard, open the
+chord and scale finder, open My chords (with the same count badge as beside the
+chord categories), mute or unmute sound, and select a tuning; the disabled
+buttons are placeholders. Show the fretboard to select notes in the finder. Tap
+outside the drawer or press Escape to close it. Closing the finder or tuning
+returns to the previous view.
+
+While the fretboard is hidden, selecting a chord only plays it, with a brief
+flash. An earlier selection is kept and reappears with the fretboard. The
+finder, tuning selection and scale comparison always show the fretboard.
 Use the My chords button beside the chord categories to open My chords; its badge
 shows the number of collected chords. Drag chord diagrams onto the plus icon in
 the drag toolbar to add them to the global ordered list, or onto the minus icon
@@ -70,11 +79,10 @@ serves that build locally. The first visit must be online so the service worker 
 cache the app for later offline use. Toolbar icons are bundled from Font Awesome
 and supplied to Web Awesome as data URLs, rather than fetched from its icon CDN.
 
-The bottom of the three-dot drawer displays the production build date and time
-in CET (UTC+1, without daylight saving time). It is
-generated automatically during each build; the development server shows
-the `YYYY-MM-DD HH:MM` format instead. The package version in `package.json` is
-maintained separately.
+A `%BUILD_LABEL%` placeholder in `index.html` is replaced with the production
+build date and time in CET (UTC+1, without daylight saving time), or
+`DEVELOPMENT` on the development server. The app does not currently display it.
+The package version in `package.json` is maintained separately.
 
 When running in an app display mode, including iOS standalone, the `html`
 element has a `pwa` class for styling. This detects display mode, not whether

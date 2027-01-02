@@ -123,8 +123,8 @@ export const chordDragMethods = {
 		this.moveActiveChordDrag(drag, event);
 	},
 
-	clickChord(chord) {
-		if (!this.suppressChordClick) this.toggleChord(chord);
+	clickChord(chord, element) {
+		if (!this.suppressChordClick) this.toggleChord(chord, element);
 	},
 
 	suppressNextChordClick() {
