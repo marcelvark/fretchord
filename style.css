@@ -146,7 +146,7 @@ html.local-app .browser-only {
 	container-type: inline-size;
 	width: 100%;
 	height: 100dvh;
-	padding: var(--layout-space-md);
+	padding: 0 var(--layout-space-md);
 
 	--layout-hover-color: var(--theme-hover);
 
@@ -154,9 +154,9 @@ html.local-app .browser-only {
 	> main { grid-row: 2; }
 
 	&.has-categories main.explore-page {
-		grid-template-rows: auto minmax(0, 1fr) auto auto;
+		grid-template-rows: auto minmax(0, 1fr) auto;
 
-		&.fretboard-hidden { grid-template-rows: auto minmax(0, 1fr) auto; }
+		&.fretboard-hidden { grid-template-rows: auto minmax(0, 1fr); }
 		&.empty-placeholder::before { grid-row: 1 / 3; }
 	}
 
@@ -367,19 +367,6 @@ html.local-app .browser-only {
 			.group:last-child { margin-left: 0; }
 		}
 
-		&.comparison {
-			> wa-button::part(label),
-			.select-group > wa-button::part(label) {
-				text-decoration-line: underline;
-				text-decoration-thickness: 0.2em;
-				text-underline-offset: 0.4em;
-				text-decoration-skip-ink: none;
-			}
-
-			> wa-button::part(label) { text-decoration-color: var(--theme-frets-notes-note0); }
-			.select-group > wa-button::part(label) { text-decoration-color: var(--theme-frets-notes-note2); }
-		}
-
 		&.tuning {
 			.options {
 				--wa-font-family-body: var(--font-family-condensed);
@@ -393,11 +380,11 @@ html.local-app .browser-only {
 		min-width: 0; min-height: 0;
 
 		&.explore-page {
-			grid-template-rows: minmax(0, 1fr) auto auto;
+			grid-template-rows: minmax(0, 1fr) auto;
 			gap: var(--layout-space-md);
 			position: relative;
 
-			&.fretboard-hidden { grid-template-rows: minmax(0, 1fr) auto; }
+			&.fretboard-hidden { grid-template-rows: minmax(0, 1fr); }
 
 			&.empty-placeholder::before {
 				content: '';
@@ -439,12 +426,12 @@ html.local-app .browser-only {
 			min-width: 0; min-height: 0;
 		}
 
-		.chord-legend {
+		footer {
 			color: var(--theme-app-text); 
 			font-size: 15px;
 			flex: 0 0 auto; white-space: nowrap;
 			margin-top: auto;
-			padding: var(--layout-space-sm);
+			padding: 0 var(--layout-space-sm);
 
 			.note0 { color: var(--theme-frets-notes-note0); }
 			.note1 { color: var(--theme-frets-notes-note1); }

@@ -40,9 +40,12 @@
 					<span x-text="scaleKey"></span>&nbsp;
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
-				<wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
+				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
 				</wa-button>
+				<!-- <wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
+				</wa-button> -->
 			</div>
 		</nav>
 
@@ -99,8 +102,10 @@
 		</nav>
 
 		<!-- comparison key selection toolbar -->
-		<nav class="key comparison" x-show="toolbar === 'comparison-keys'" style="display: none">
-			<wa-button class="condensed" @click="swapScales()" title="Swap original and comparison scales" x-text="scaleKey + '&nbsp;' + settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
+		<nav class="key" x-show="toolbar === 'comparison-keys'" style="display: none">
+			<wa-button @click="swapScales()" aria-label="Swap original and comparison scales" title="Swap original and comparison scales" size="m" variant="neutral" appearance="plain">
+				<wa-icon :src="icons.rightLeft" aria-hidden="true"></wa-icon>
+			</wa-button>
 			<div class="select-group">
 				<div class="options">
 					<wa-radio-group label="Comparison key" orientation="horizontal" :value="comparisonKey"
@@ -123,8 +128,10 @@
 		</nav>
 
 		<!-- comparison scale selection toolbar -->
-		<nav class="scale comparison" x-show="toolbar === 'comparison-scales'" style="display: none">
-			<wa-button class="condensed" @click="swapScales()" title="Swap original and comparison scales" x-text="scaleKey + '&nbsp;' + settings.scale" size="m" variant="neutral" appearance="plain"></wa-button>
+		<nav class="scale" x-show="toolbar === 'comparison-scales'" style="display: none">
+			<wa-button @click="swapScales()" aria-label="Swap original and comparison scales" title="Swap original and comparison scales" size="m" variant="neutral" appearance="plain">
+				<wa-icon :src="icons.rightLeft" aria-hidden="true"></wa-icon>
+			</wa-button>
 			<div class="select-group">
 				<wa-button @click="toolbar = 'comparison-keys'" x-text="comparisonKey" size="m" variant="neutral" appearance="plain"></wa-button>
 				<div class="options">
@@ -137,9 +144,9 @@
 								@keydown.space="if (!$event.repeat && scale === comparison.scale) previewComparison()"></wa-radio>
 						</template>
 					</wa-radio-group>
-					<wa-button aria-label="Scale information" title="Scale information (coming soon)" size="m" variant="neutral" appearance="plain">
+					<!-- <wa-button aria-label="Scale information" title="Scale information (coming soon)" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="icons.circleInfo"></wa-icon>
-					</wa-button>
+					</wa-button> -->
 				</div>
 			</div>
 			<div class="group">
@@ -311,21 +318,22 @@
 							</section>
 						</template>
 					</div>
-					<div class="chord-legend" x-show="!comparingScales && displayedChords.length > 0" style="display: none">
-						<span class="note0" role="img" aria-label="red">⬤</span>
-						<span class="note1" role="img" aria-label="yellow">⬤</span>
-						<span class="note2" role="img" aria-label="green">⬤</span>
-						<span class="note3" role="img" aria-label="blue">⬤</span>
-						<span> = 1234</span>
-					</div>
-					<div class="chord-legend" x-show="comparingScales" style="display: none">
-						<span class="note0" role="img" aria-label="red">⬤</span>
-						<span class="note2" role="img" aria-label="green">⬤</span>
-						<span> either </span>
-						<span class="note1" role="img" aria-label="yellow">⬤</span>
-						<span> both</span>
-					</div>
 				</section>
+				<footer x-show="!comparingScales && displayedChords.length > 0" style="display: none">
+					<span class="note0" role="img" aria-label="red">⬤</span>
+					<span class="note1" role="img" aria-label="yellow">⬤</span>
+					<span class="note2" role="img" aria-label="green">⬤</span>
+					<span class="note3" role="img" aria-label="blue">⬤</span>
+					<span> = 1234</span>
+				</footer>
+				<footer x-show="comparingScales" style="display: none">
+					<span class="note0" role="img" aria-label="red">⬤</span>
+					<span x-text="`${scaleKey} ${settings.scale}`"></span>
+					<span class="note2" role="img" aria-label="green">⬤</span>
+					<span x-text="`${comparisonKey} ${comparison.scale}`"></span>
+					<span class="note1" role="img" aria-label="yellow">⬤</span>
+					<span> both</span>
+				</footer>
 			</div>
 			<section id="finder-scales" x-show="findingScales" aria-label="Matching scales" style="display: none">
 				<template x-for="scale in finderScales" :key="`${scale.key}:${scale.scale}`">
@@ -362,7 +370,7 @@
 					</div>
 				</section>
 			</section>
-			<nav class="toolbar" aria-label="Quick controls">
+			<!-- <nav class="toolbar" aria-label="Quick controls">
 				<div class="group">
 					<wa-button @click="fretboardVisible = !fretboardVisible"
 						:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
@@ -381,7 +389,7 @@
 						<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
 					</wa-button>
 				</div>
-			</nav>
+			</nav> -->
 		</main>
 		
 		<main class="home-page" x-show="toolbar === 'home'" style="display: none">
