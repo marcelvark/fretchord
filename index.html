@@ -56,6 +56,13 @@
 						<wa-icon :src="icons.grip" :class="{ off: !categoriesVisible }"
 							:label="categoriesVisible ? 'Hide chord groups' : 'Show chord groups'"></wa-icon>
 					</wa-button>
+					<wa-button @click="alignChordRoots = !alignChordRoots"
+						:aria-pressed="alignChordRoots"
+						:title="alignChordRoots ? 'Disable root-aligned chords' : 'Enable root-aligned chords'"
+						size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.alignLeft" :class="{ off: !alignChordRoots }"
+							:label="alignChordRoots ? 'Disable root-aligned chords' : 'Enable root-aligned chords'"></wa-icon>
+					</wa-button>
 					<wa-button @click="fretboardVisible = !fretboardVisible"
 						:title="fretboardVisible ? 'Hide fretboard' : 'Show fretboard'"
 						size="m" variant="neutral" appearance="plain">
@@ -313,36 +320,39 @@
 					<p class="storage-error" role="alert" x-show="toolbar === 'mychords' && mychordsError"
 						x-text="mychordsErrorMessage" style="display: none"></p>
 					<div class="chord-list"
+						:class="{ 'root-aligned': alignChordRoots && selectedCategory === 'All' && toolbar !== 'mychords' }"
 						:role="findingScales ? null : comparingScales || !fretboardShown ? 'group' : 'radiogroup'"
 						:aria-label="toolbar === 'mychords' ? 'My chords' : findingScales ? null : toolbar === 'chordfinder' ? 'Chords matching selected notes' : comparingScales ? 'Chords for both scales' : 'Chords for the selected scale'">
 						<template x-for="(chord, index) in displayedChords" :key="chord.name">
-							<section
-								class="chord"
-								:data-chord-id="mychordsId(chord)"
-								:role="comparingScales || !fretboardShown ? 'button' : 'radio'"
-								:aria-checked="comparingScales || !fretboardShown ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
-								:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
-								:aria-keyshortcuts="toolbar === 'mychords' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
-								:title="toolbar === 'mychords' ? 'Drag to reorder; drop on toolbar to remove' : mychordsIds.includes(mychordsId(chord)) ? (chordDragDisabled ? null : 'Drag to remove from My chords') : chordDragDisabled ? 'Press F to add to My chords' : 'Press F or drag to add to My chords'"
-								:tabindex="comparingScales || !fretboardShown || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
-								:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === mychordsId(chord) ? 'dragging' : ''} ${dragTarget === mychordsId(chord) ? 'drop-target' : ''} ${chordDragDisabled ? 'no-drag' : ''}`"
-								@pointerdown="startChordPointer($event, chord)"
-								@pointermove="moveChordPointer($event)"
-								@pointerup="endChordPointer($event)"
-								@pointercancel="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
-								@lostpointercapture="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
-								@dragstart.prevent
-								@touchstart="startChordTouch($event, chord)"
-								@touchmove="moveChordTouch($event)"
-								@touchend="endChordTouch($event)"
-								@touchcancel="cancelChordTouch()"
-								@contextmenu="if (touchChordDrag) $event.preventDefault()"
-								@click="clickChord(chord, $event.currentTarget)"
-								@keydown="handleChordKeydown($event, chord.name)"
-							>
-								<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
-								<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
-							</section>
+							<div class="chord-item" :class="{ 'new-root': index > 0 && chord.root !== displayedChords[index - 1].root }">
+								<section
+									class="chord"
+									:data-chord-id="mychordsId(chord)"
+									:role="comparingScales || !fretboardShown ? 'button' : 'radio'"
+									:aria-checked="comparingScales || !fretboardShown ? null : hasSelectedChordInCurrentMode && selectedChord === chord.name"
+									:aria-pressed="comparingScales ? hasSelectedChordInCurrentMode && activeSelectedChord === chord.name : null"
+									:aria-keyshortcuts="toolbar === 'mychords' ? 'Delete Alt+ArrowLeft Alt+ArrowRight' : 'F'"
+									:title="toolbar === 'mychords' ? 'Drag to reorder; drop on toolbar to remove' : mychordsIds.includes(mychordsId(chord)) ? (chordDragDisabled ? null : 'Drag to remove from My chords') : chordDragDisabled ? 'Press F to add to My chords' : 'Press F or drag to add to My chords'"
+									:tabindex="comparingScales || !fretboardShown || selectedChordIndex === index || (selectedChordIndex === -1 && index === 0) ? 0 : -1"
+									:class="`${chord.comparisonClass || ''} ${hasSelectedChordInCurrentMode && activeSelectedChord === chord.name ? 'selected' : ''} ${draggedChord?.id === mychordsId(chord) ? 'dragging' : ''} ${dragTarget === mychordsId(chord) ? 'drop-target' : ''} ${chordDragDisabled ? 'no-drag' : ''}`"
+									@pointerdown="startChordPointer($event, chord)"
+									@pointermove="moveChordPointer($event)"
+									@pointerup="endChordPointer($event)"
+									@pointercancel="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
+									@lostpointercapture="if (pointerChordDrag?.pointerId === $event.pointerId) finishChordPointer()"
+									@dragstart.prevent
+									@touchstart="startChordTouch($event, chord)"
+									@touchmove="moveChordTouch($event)"
+									@touchend="endChordTouch($event)"
+									@touchcancel="cancelChordTouch()"
+									@contextmenu="if (touchChordDrag) $event.preventDefault()"
+									@click="clickChord(chord, $event.currentTarget)"
+									@keydown="handleChordKeydown($event, chord.name)"
+								>
+									<span class="name"><span x-text="chord.root"></span><span class="type" x-text="chord.type"></span></span>
+									<div class="diagram" x-html="chordDiagramSvg(chord)"></div>
+								</section>
+							</div>
 						</template>
 					</div>
 				</section>

@@ -25,6 +25,11 @@ buttons are placeholders. Show the fretboard to select notes in the finder. Tap
 outside the drawer or press Escape to close it. Closing the finder or tuning
 returns to the previous view.
 
+The drawer's align-left button starts each consecutive root in the All chord
+group on a new, separated row. It is on by default, preserves the existing
+chord order, applies to the finder and scale comparison too, and resets on
+reload. Other categories and My chords keep their usual layout.
+
 While the fretboard is hidden, selecting a chord only plays it, with a brief
 flash. An earlier selection is kept and reappears with the fretboard. The
 finder, tuning selection and scale comparison always show the fretboard.

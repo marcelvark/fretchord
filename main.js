@@ -1,7 +1,7 @@
 import Alpine from 'alpinejs';
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
-	faCircleHalfStroke, faCircleInfo, faCircleQuestion, faEllipsisVertical, faGrip, faGuitar,
+	faAlignLeft, faCircleHalfStroke, faCircleInfo, faCircleQuestion, faEllipsisVertical, faGrip, faGuitar,
 	faHand, faHandPointRight, faKeyboard, faList, faMagnifyingGlass, faMinus, faPlus, faRightLeft, faRotate, faSquareCheck, faTrash,
 	faVolume, faXmark
 } from '@fortawesome/free-solid-svg-icons';
@@ -53,6 +53,7 @@ const chordTypesByExtension = new Map(allChordTypes.map(chordType => [chordType.
 const generatedShapes = new Map();
 const iconSrc = definition => `data:image/svg+xml,${encodeURIComponent(icon(definition, { attributes: { xmlns: 'http://www.w3.org/2000/svg' } }).html.join(''))}`;
 const icons = {
+	alignLeft: iconSrc(faAlignLeft),
 	list: iconSrc(faList),
 	magnifyingGlass: iconSrc(faMagnifyingGlass),
 	ellipsisVertical: iconSrc(faEllipsisVertical),
@@ -98,6 +99,7 @@ Alpine.data('data', () => {
 	soundMuted: false,
 	fretboardVisible: true,
 	categoriesVisible: true,
+	alignChordRoots: true,
 	mychordsIds: [],
 	mychordsError: null,
 	draggedChord: null,
@@ -894,7 +896,7 @@ Alpine.data('data', () => {
 		}
 
 		event.preventDefault();
-		const nextElement = event.currentTarget.parentElement.querySelectorAll('.chord')[nextIndex];
+		const nextElement = event.currentTarget.closest('.chord-list').querySelectorAll('.chord')[nextIndex];
 		if (!this.fretboardShown) {
 			this.playChordWithFlash(chords[nextIndex], nextElement);
 		} else if (this.comparingScales) {
