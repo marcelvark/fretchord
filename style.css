@@ -146,7 +146,7 @@ html.local-app .browser-only {
 	container-type: inline-size;
 	width: 100%;
 	height: 100dvh;
-	padding: 0 var(--layout-space-md);
+	padding: var(--layout-space-md);
 
 	--layout-hover-color: var(--theme-hover);
 
@@ -428,7 +428,7 @@ html.local-app .browser-only {
 
 		footer {
 			color: var(--theme-app-text); 
-			font-size: 15px;
+			font-size: 80%;
 			flex: 0 0 auto; white-space: nowrap;
 			margin-top: auto;
 			padding: 0 var(--layout-space-sm);
