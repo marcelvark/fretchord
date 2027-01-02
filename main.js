@@ -753,7 +753,7 @@ Alpine.data('data', () => {
 	},
 
 	handleFretClick(stringIndex, fret) {
-		if (this.toolbar === 'explore') {
+		if (['explore', 'keys', 'scales', 'tunings'].includes(this.toolbar)) {
 			this.selectedFrets = Array(this.tuning.length).fill(null);
 			this.selectedScaleFrets = Array.from({ length: this.tuning.length }, () => []);
 			this.selectedFinderScale = null;

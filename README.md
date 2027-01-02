@@ -156,6 +156,9 @@ the size of smaller reference notes.
 
 ### Scale finder
 
+Select a fret in Explore, the key or scale selector, or tuning selection to
+open the finder. Closing it returns to the view where it was opened.
+
 The Scales option in the finder displays the selected scale's note names as
 smaller circles. Select or deselect any fret by clicking it; multiple frets can
 be selected on each string. After three distinct pitches are selected, matching
