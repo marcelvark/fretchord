@@ -203,14 +203,6 @@ html.local-app .browser-only {
 			font-size: 125%;
 		}
 
-		.build-label {
-			font-size: 50%;
-			font-weight: 500;
-			vertical-align: bottom;
-			margin-left: var(--layout-space-sm);
-			white-space: nowrap;
-		}
-
 		.group {
 			flex: 0 0 auto; align-items: stretch; display: flex;
 
@@ -392,12 +384,22 @@ html.local-app .browser-only {
 				/* side padding would make the icons overflow the narrow drawer */
 				&::part(base) { width: 100%; padding: 0; }
 			}
+
+
+			.build-label {
+				margin: auto 0 0;
+				padding-bottom: var(--layout-space-md);
+				color: var(--theme-toolbar-labels);
+				font-size: 50%;
+				text-align: center;
+				white-space: nowrap;
+			}
 		}
 	}
 
 	wa-drawer.more {
 		/* larger than the other toolbars, for bigger click targets; sets the width and button height */
-		--layout-toolbar-height: 3em;
+		--layout-toolbar-height: 3.5em;
 		--size: var(--layout-toolbar-height);
 		--spacing: 0;
 		/* keeps the open drawer from taking up a cell in the layout grid */
@@ -436,32 +438,6 @@ html.local-app .browser-only {
 				background: var(--placeholder-icon) center / contain no-repeat;
 				opacity: 0.25;
 				pointer-events: none;
-			}
-		}
-
-		&.home-page {
-			background: var(--theme-toolbar);
-
-			align-content: start; justify-items: start;
-			color: var(--theme-app-text);
-			font-size: var(--layout-font-size);
-
-			wa-button { font-size: inherit; }
-			wa-button::part(base) {
-				color: var(--theme-app-text);
-				font-size: var(--layout-font-size); font-weight: 500;
-			}
-
-			.menu {
-				display: flex; flex-direction: column; align-items: stretch;
-				min-width: 0;
-
-				wa-button {
-					&::part(base) {
-						justify-content: flex-start;
-						white-space: normal;
-					}
-				}
 			}
 		}
 

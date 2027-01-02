@@ -43,15 +43,25 @@
 				<wa-button @click="$refs.moreDrawer.open = true" title="More options" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.ellipsisVertical" label="More options"></wa-icon>
 				</wa-button>
-				<!-- <wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
-				</wa-button> -->
 			</div>
 		</nav>
 
 		<wa-drawer class="more" x-ref="moreDrawer" label="More options" placement="end" without-header light-dismiss>
 			<nav class="more">
 				<div class="group">
+					<!-- placeholders for future features -->
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.grip" label="Grip (coming soon)"></wa-icon>
+					</wa-button>
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.hand" label="Hand (coming soon)"></wa-icon>
+					</wa-button>
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.list" label="List (coming soon)"></wa-icon>
+					</wa-button>
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.magnifyingGlass" label="Search (coming soon)"></wa-icon>
+					</wa-button>
 					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
 							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
@@ -59,7 +69,11 @@
 					<wa-button @click="$refs.moreDrawer.open = false; openTuning()" title="Select tuning" size="m" variant="neutral" appearance="plain">
 						<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
 					</wa-button>
+					<wa-button disabled size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.circleInfo" label="Info (coming soon)"></wa-icon>
+					</wa-button>
 				</div>
+				<span class="build-label">%BUILD_LINES%</span>
 			</nav>
 		</wa-drawer>
 
@@ -197,15 +211,6 @@
 			</div>
 		</nav>
 
-		<nav class="home" x-show="toolbar === 'home'" style="display: none">
-			<span class="title">Fretchord <span class="build-label">%BUILD_LABEL%</span></span>
-			<div class="group">
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.xmark" label="Close Fretchord home"></wa-icon>
-				</wa-button>
-			</div>
-		</nav>
-
 		<nav class="chordfinder" x-show="toolbar === 'chordfinder'" style="display: none">
 			<span class="label">Find</span>
 			<div class="select-group">
@@ -244,8 +249,7 @@
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.trash" aria-hidden="true"></wa-icon>
 				</wa-button>
-				<wa-button @click="closeMychords()" :aria-label="returnToolbar === 'home' ? 'Return to Home' : 'Return to Explore'"
-					:title="returnToolbar === 'home' ? 'Return to Home' : 'Return to Explore'"
+				<wa-button @click="closeMychords()" aria-label="Return to Explore" title="Return to Explore"
 					size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.xmark"></wa-icon>
 				</wa-button>
@@ -263,8 +267,7 @@
 
 		<main class="explore-page"
 			:class="{ 'fretboard-hidden': !fretboardVisible, 'empty-placeholder': (toolbar === 'chordfinder' && (findingScales ? finderScales.length === 0 : selectedFretCount < 2)) || (toolbar === 'mychords' && mychordsIds.length === 0) }"
-			:style="`--placeholder-icon: url('${toolbar === 'mychords' ? icons.list : icons.magnifyingGlass}')`"
-			x-show="toolbar !== 'home'" style="display: none">
+			:style="`--placeholder-icon: url('${toolbar === 'mychords' ? icons.list : icons.magnifyingGlass}')`">
 			<!-- Chord categories come from chords.js. -->
 			<nav class="categories" aria-label="Chord categories"
 				x-show="showChordCategories && draggedChord?.source !== 'explore'" style="display: none">
@@ -404,35 +407,6 @@
 					</wa-button>
 				</div>
 			</nav> -->
-		</main>
-		
-		<main class="home-page" x-show="toolbar === 'home'" style="display: none">
-			<div class="menu">
-				<wa-button @click="openKeySelection()" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" :src="icons.key"></wa-icon>
-					Change key and scale
-				</wa-button>
-				<wa-button @click="toolbar = 'explore'" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" :src="icons.compass"></wa-icon>
-					Explore scales and their chords
-				</wa-button>
-				<wa-button @click="openMychords()" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" :src="icons.list"></wa-icon>
-					View and arrange My chords
-				</wa-button>
-				<wa-button @click="openFinder()" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" :src="icons.magnifyingGlass"></wa-icon>
-					Find chords and scales
-				</wa-button>
-				<wa-button @click="openComparison('comparison-keys')" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" :src="icons.circleHalfStroke"></wa-icon>
-					Compare two different scales
-				</wa-button>
-				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
-					<wa-icon slot="start" :src="icons.guitar"></wa-icon>
-					Change ukulele tuning
-				</wa-button>
-			</div>
 		</main>
 	</section>
 
