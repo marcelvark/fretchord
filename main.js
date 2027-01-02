@@ -340,6 +340,11 @@ Alpine.data('data', () => {
 		return this.categoriesVisible && this.toolbar !== 'mychords' && !this.findingScales;
 	},
 
+	// Without the chord groups there is no add/remove toolbar to drop on; My chords has its own.
+	get chordDragDisabled() {
+		return !this.categoriesVisible && this.toolbar !== 'mychords';
+	},
+
 	toggleCategories() {
 		this.categoriesVisible = !this.categoriesVisible;
 		if (!this.categoriesVisible) this.selectedCategory = 'All';

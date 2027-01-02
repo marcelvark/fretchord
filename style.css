@@ -435,6 +435,7 @@ html.local-app .browser-only {
 		footer {
 			color: var(--theme-app-text); 
 			font-size: 80%;
+			font-size: min(3cqw, 1rem);
 			flex: 0 0 auto; white-space: nowrap;
 			margin-top: auto;
 			padding: 0 var(--layout-space-sm);
@@ -486,6 +487,8 @@ html.local-app .browser-only {
 				cursor: grab;
 				user-select: none;
 				-webkit-touch-callout: none;
+
+				&.no-drag { cursor: pointer; }
 
 				.diagram {
 					width: var(--diagram-width);

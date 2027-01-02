@@ -102,7 +102,7 @@ export const chordDragMethods = {
 	},
 
 	startChordPointer(event, chord) {
-		if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0 ||
+		if (this.chordDragDisabled || event.pointerType === 'touch' || !event.isPrimary || event.button !== 0 ||
 			this.pointerChordDrag || this.touchChordDrag) return;
 		this.pointerChordDrag = {
 			...this.createChordDrag(event.currentTarget, event, chord),
@@ -165,7 +165,7 @@ export const chordDragMethods = {
 	},
 
 	startChordTouch(event, chord) {
-		if (this.pointerChordDrag) return;
+		if (this.chordDragDisabled || this.pointerChordDrag) return;
 		if (event.touches.length !== 1 || this.touchChordDrag) {
 			this.cancelChordTouch();
 			return;

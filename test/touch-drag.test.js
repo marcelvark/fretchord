@@ -191,6 +191,18 @@ test('touch tap and movement before the hold do not prevent selection or scrolli
 	equal(subject.draggedChord, null);
 });
 
+test('disabled chord dragging starts neither a pointer nor a touch drag', t => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	const subject = dragSubject();
+	subject.chordDragDisabled = true;
+	subject.startChordPointer(pointerEvent(10, 10), { root: 'C', type: '' });
+	subject.startChordTouch(touchEvent(10, 10), { root: 'C', type: '' });
+	t.mock.timers.tick(400);
+	equal(subject.pointerChordDrag, null);
+	equal(subject.touchChordDrag, null);
+	equal(subject.draggedChord, null);
+});
+
 test('holding and dragging to the toolbar drops the chord and suppresses a tap', t => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
 	const subject = dragSubject();

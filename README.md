@@ -14,7 +14,8 @@ never show it.
 Chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
 Hiding them from the drawer switches the chord list to All. While they are
-hidden, chords cannot be dragged to My chords; press `F` on a chord instead.
+hidden, dragging is off outside My chords; press `F` on a chord to add it
+instead.
 The three-dot button in the Explore toolbar opens a vertical drawer over the
 right side of the app, with buttons to hide or show the chord-category tabs,
 hide or show the fretboard, open the
