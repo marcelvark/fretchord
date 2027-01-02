@@ -150,6 +150,8 @@ html.local-app .browser-only {
 
 	--layout-hover-color: var(--theme-hover);
 
+	anchor-name: --app;
+
 	> nav { grid-row: 1; }
 	> main { grid-row: 2; }
 
@@ -371,6 +373,48 @@ html.local-app .browser-only {
 			.options {
 				--wa-font-family-body: var(--font-family-condensed);
 				font-family: var(--wa-font-family-body);
+			}
+		}
+
+		&.more {
+			flex-direction: column;
+			width: 100%; height: 100%;
+
+			.group {
+				flex-direction: column;
+				margin-left: 0;
+			}
+
+			/* inherit the font size, so the em-based height matches the toolbar's */
+			wa-button {
+				font-size: inherit; height: var(--layout-toolbar-height);
+
+				/* side padding would make the icons overflow the narrow drawer */
+				&::part(base) { width: 100%; padding: 0; }
+			}
+		}
+	}
+
+	wa-drawer.more {
+		/* larger than the other toolbars, for bigger click targets; sets the width and button height */
+		--layout-toolbar-height: 3em;
+		--size: var(--layout-toolbar-height);
+		--spacing: 0;
+		/* keeps the open drawer from taking up a cell in the layout grid */
+		position: absolute;
+		font-size: var(--layout-font-size);
+
+		&::part(dialog) { background: var(--theme-toolbar); }
+		&::part(body) { display: flex; }
+
+		/* cover the app's right side, as on a phone, also when the app is only part of the page */
+		@supports (anchor-name: --app) {
+			&::part(dialog) {
+				position-anchor: --app;
+				top: anchor(top);
+				right: anchor(right);
+				left: auto;
+				height: anchor-size(height);
 			}
 		}
 	}

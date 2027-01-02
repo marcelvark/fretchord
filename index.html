@@ -40,18 +40,28 @@
 					<span x-text="scaleKey"></span>&nbsp;
 					<span class="condensed" x-text="settings.scale"></span>
 				</wa-button>
-				<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
-						:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
-				</wa-button>
-				<wa-button @click="openTuning()" size="m" variant="neutral" appearance="plain">
-					<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
+				<wa-button @click="$refs.moreDrawer.open = true" title="More options" size="m" variant="neutral" appearance="plain">
+					<wa-icon :src="icons.ellipsisVertical" label="More options"></wa-icon>
 				</wa-button>
 				<!-- <wa-button @click="toolbar = 'home'" size="m" variant="neutral" appearance="plain">
 					<wa-icon :src="icons.ellipsisVertical" label="Open Fretchord home"></wa-icon>
 				</wa-button> -->
 			</div>
 		</nav>
+
+		<wa-drawer class="more" x-ref="moreDrawer" label="More options" placement="end" without-header light-dismiss>
+			<nav class="more">
+				<div class="group">
+					<wa-button @click="toggleSound()" :title="soundMuted ? 'Unmute sound' : 'Mute sound'" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.sound" :class="{ 'off': soundMuted }"
+							:label="soundMuted ? 'Unmute sound' : 'Mute sound'"></wa-icon>
+					</wa-button>
+					<wa-button @click="$refs.moreDrawer.open = false; openTuning()" title="Select tuning" size="m" variant="neutral" appearance="plain">
+						<wa-icon :src="icons.guitar" label="Select tuning"></wa-icon>
+					</wa-button>
+				</div>
+			</nav>
+		</wa-drawer>
 
 		<!-- key selection toolbar -->
 		<nav class="key" x-show="toolbar === 'keys'" style="display: none">

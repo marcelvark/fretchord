@@ -14,8 +14,10 @@ never show it.
 Chord-category tabs appear below the toolbar while exploring,
 selecting keys, scales or tunings, comparing scales, and finding chords.
 The hand button hides or shows the fretboard. Show it to select notes
-in the chord and scale finder. The fretboard, sound and tuning buttons are
-below the chords and fretboard. Closing tuning returns to the previous view.
+in the chord and scale finder. The three-dot button in the Explore toolbar opens
+a vertical drawer with the sound and tuning buttons over the right side of the
+app. Tap outside the drawer or
+press Escape to close it. Closing tuning returns to the previous view.
 Use the My chords button beside the chord categories to open My chords; its badge
 shows the number of collected chords. Drag chord diagrams onto the plus icon in
 the drag toolbar to add them to the global ordered list, or onto the minus icon
